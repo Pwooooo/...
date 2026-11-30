@@ -255,7 +255,7 @@ function SidebarContent({
           <span className="truncate">{item.label}</span>
         </div>
         {item.badge !== undefined && (
-          <span className="ml-auto flex-shrink-0 bg-[#e51d42] text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md min-w-[20px] text-center leading-tight shadow-sm">
+          <span className="ml-auto flex-shrink-0 bg-[#f1f1f1] text-[#0f0f0f] text-[11px] font-bold px-1.5 py-0.5 rounded-md min-w-[20px] text-center leading-tight shadow-sm">
             {item.badge}
           </span>
         )}
@@ -400,7 +400,7 @@ function SidebarContent({
                           strokeWidth={isActive ? 2.1 : 1.8}
                         />
                         {item.badge !== undefined && (
-                          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#e51d42] ring-2 ring-[#111111]" />
+                          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#f1f1f1] ring-2 ring-[#0f0f0f]" />
                         )}
                       </Link>
                     );
