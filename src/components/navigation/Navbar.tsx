@@ -218,7 +218,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </div>
 
           {searchSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl bg-[#212121] border border-white/[0.08] py-1.5 shadow-2xl z-50 overflow-hidden">
+            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl bg-[#212121] border border-white/[0.08] p-1.5 shadow-2xl z-50 overflow-hidden space-y-0.5">
               {searchSuggestions.map((v) => {
                 const href = isShortVideo(v) ? `/shorts?id=${v.id}` : `/watch?v=${v.id}`;
                 return (
@@ -226,15 +226,26 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     key={v.id}
                     href={href}
                     onClick={() => setSearchFocused(false)}
-                    className="flex items-center gap-3 px-3.5 py-2 hover:bg-[#303030] transition-colors"
+                    className="flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-[#2e2e2e] transition-colors"
                   >
-                    <Search className="h-3.5 w-3.5 text-[#aaaaaa] flex-shrink-0" />
-                    <span className="truncate text-[13px] text-[#f1f1f1] flex-1">{v.title}</span>
-                    {v.channel?.displayName && (
-                      <span className="text-[11px] text-[#888888] flex-shrink-0 truncate max-w-[110px]">
-                        {v.channel.displayName}
-                      </span>
-                    )}
+                    <div className="relative h-8 w-14 flex-shrink-0 overflow-hidden rounded-md bg-[#161616] border border-white/[0.06]">
+                      <img
+                        src={v.thumbnailUrl || "/placeholder-thumb.jpg"}
+                        alt={v.title}
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = "/placeholder-thumb.jpg";
+                        }}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <span className="truncate text-[13px] font-medium text-[#f1f1f1]">{v.title}</span>
+                      {v.channel?.displayName && (
+                        <span className="truncate text-[11px] text-[#aaaaaa]">
+                          {v.channel.displayName}
+                        </span>
+                      )}
+                    </div>
                   </Link>
                 );
               })}
