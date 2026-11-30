@@ -503,10 +503,26 @@ function invalidateVideosCache() {
   videosResponseCache = null;
 }
 
-export async function GET() {
+function toSummaryPayload(payload: { success: boolean; storageStatus: Record<string, unknown>; videos: VideoItem[] }) {
+  return {
+    ...payload,
+    videos: payload.videos.map((v) => ({
+      ...v,
+      description: "",
+      comments: [],
+    })),
+  };
+}
+
+export async function GET(req: NextRequest) {
   try {
+    const isSummary = new URL(req.url).searchParams.get("summary") === "1";
+
     if (videosResponseCache && Date.now() - videosResponseCache.cachedAt < VIDEOS_CACHE_TTL_MS) {
-      return NextResponse.json(videosResponseCache.payload, {
+      const responsePayload = isSummary
+        ? toSummaryPayload(videosResponseCache.payload)
+        : videosResponseCache.payload;
+      return NextResponse.json(responsePayload, {
         headers: {
           "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
         },
@@ -570,7 +586,8 @@ export async function GET() {
     const payload = { success: true, storageStatus, videos: all };
     videosResponseCache = { payload, cachedAt: Date.now() };
 
-    return NextResponse.json(payload, {
+    const responsePayload = isSummary ? toSummaryPayload(payload) : payload;
+    return NextResponse.json(responsePayload, {
       headers: {
         "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
       },

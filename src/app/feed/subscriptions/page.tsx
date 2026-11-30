@@ -52,7 +52,7 @@ export default function SubscriptionsPage() {
     };
 
     updateVideos();
-    fetchServerVideos().then(updateVideos);
+    fetchServerVideos(false, true).then(updateVideos);
 
     window.addEventListener("entropy_videos_updated", updateVideos);
     window.addEventListener("entropy_user_updated", updateVideos);

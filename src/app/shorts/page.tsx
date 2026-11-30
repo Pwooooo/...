@@ -231,7 +231,7 @@ export default function ShortsPage() {
 
     syncShorts(getAllCombinedVideos());
 
-    fetchServerVideos().then(() => {
+    fetchServerVideos(false, true).then(() => {
       syncShorts(getAllCombinedVideos());
     });
 

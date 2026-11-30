@@ -35,7 +35,7 @@ export default function HomePage() {
     setAllVideos(getAllCombinedVideos());
 
     // Fetch server videos
-    fetchServerVideos().then((vids) => {
+    fetchServerVideos(false, true).then((vids) => {
       if (Array.isArray(vids) && vids.length > 0) {
         setAllVideos(vids);
       } else {

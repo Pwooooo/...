@@ -23,7 +23,7 @@ export default function TrendingPage() {
 
   useEffect(() => {
     setVideos(getAllCombinedVideos());
-    fetchServerVideos().then(() => {
+    fetchServerVideos(false, true).then(() => {
       setVideos(getAllCombinedVideos());
     });
     const update = () => setVideos(getAllCombinedVideos());

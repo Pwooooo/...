@@ -237,7 +237,7 @@ export default function StudioUploadPage() {
       const finalVideo: VideoItem = srvResult.video;
       setCreatedVideoId(finalVideo.id);
       saveUserUploadedVideo(finalVideo);
-      await fetchServerVideos();
+      await fetchServerVideos(true);
 
       // Dispatch real-time notification
       addNotification({

@@ -47,17 +47,17 @@ function findLocalVideoFile(id: string): string | null {
   const extensions = [".mp4", ".webm", ".mov", ".mkv", ".m4v"];
 
   for (const dir of dirs) {
-    if (!fs.existsSync(dir)) continue;
+    if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) continue;
 
     for (const ext of extensions) {
-      const candidate = path.join(dir, `${id}${ext}`);
-      if (fs.existsSync(candidate)) return candidate;
+      const candidate = path.join(/*turbopackIgnore: true*/ dir, `${id}${ext}`);
+      if (fs.existsSync(/*turbopackIgnore: true*/ candidate)) return candidate;
     }
 
     try {
-      const files = fs.readdirSync(dir);
+      const files = fs.readdirSync(/*turbopackIgnore: true*/ dir);
       const match = files.find((f) => f.startsWith(`${id}.`));
-      if (match) return path.join(dir, match);
+      if (match) return path.join(/*turbopackIgnore: true*/ dir, match);
     } catch {}
   }
 
@@ -71,8 +71,8 @@ export async function HEAD(
   const { id } = await params;
   const localFile = findLocalVideoFile(id);
 
-  if (localFile && fs.existsSync(localFile)) {
-    const stat = fs.statSync(localFile);
+  if (localFile && fs.existsSync(/*turbopackIgnore: true*/ localFile)) {
+    const stat = fs.statSync(/*turbopackIgnore: true*/ localFile);
     const ext = path.extname(localFile).toLowerCase();
     const contentType = MIME_MAP[ext] || "video/mp4";
 
@@ -125,15 +125,15 @@ export async function GET(
   const localFile = findLocalVideoFile(id);
 
   // 1. Stream from local server storage with YouTube-grade HTTP 206 Partial Content byte ranges
-  if (localFile && fs.existsSync(localFile)) {
-    const stat = fs.statSync(localFile);
+  if (localFile && fs.existsSync(/*turbopackIgnore: true*/ localFile)) {
+    const stat = fs.statSync(/*turbopackIgnore: true*/ localFile);
     const fileSize = stat.size;
     const ext = path.extname(localFile).toLowerCase();
     const contentType = MIME_MAP[ext] || "video/mp4";
     const rangeHeader = req.headers.get("range");
 
     if (!rangeHeader) {
-      const nodeStream = fs.createReadStream(localFile);
+      const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ localFile);
       const webStream = Readable.toWeb(nodeStream);
       return new Response(webStream as unknown as BodyInit, {
         status: 200,
@@ -160,7 +160,7 @@ export async function GET(
     }
 
     const chunkSize = end - start + 1;
-    const nodeStream = fs.createReadStream(localFile, { start, end });
+    const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ localFile, { start, end });
     const webStream = Readable.toWeb(nodeStream);
 
     return new Response(webStream as unknown as BodyInit, {

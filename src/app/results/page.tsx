@@ -19,7 +19,7 @@ function SearchResultsContent() {
 
   useEffect(() => {
     setAllVideos(getAllCombinedVideos());
-    fetchServerVideos().then(() => {
+    fetchServerVideos(false, true).then(() => {
       setAllVideos(getAllCombinedVideos());
     });
 

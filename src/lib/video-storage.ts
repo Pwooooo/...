@@ -339,15 +339,32 @@ export function saveUserVideoMetadata(video: VideoItem): void {
 }
 
 // ----------------- Server-Driven Video Operations -----------------
-export async function fetchServerVideos(forceFresh = false): Promise<VideoItem[]> {
+const inflightServerFetches = new Map<string, Promise<VideoItem[]>>();
+const recentServerFetches = new Map<string, { videos: VideoItem[]; at: number }>();
+const CLIENT_FETCH_MEMO_MS = 5000;
+
+export async function fetchServerVideos(forceFresh = false, summary = false): Promise<VideoItem[]> {
   if (typeof window === "undefined") return getBaseVideos();
-  try {
-    const res = forceFresh
-      ? await fetch(`/api/videos?t=${Date.now()}`, {
-          cache: "no-store",
-          headers: { "Cache-Control": "no-cache, no-store, must-revalidate" },
-        })
-      : await fetch("/api/videos");
+
+  const cacheKey = summary ? "summary" : "full";
+  if (!forceFresh) {
+    const recent = recentServerFetches.get(cacheKey);
+    if (recent && Date.now() - recent.at < CLIENT_FETCH_MEMO_MS) {
+      return recent.videos;
+    }
+    const inflight = inflightServerFetches.get(cacheKey);
+    if (inflight) return inflight;
+  }
+
+  const runFetch = async (): Promise<VideoItem[]> => {
+    try {
+      const endpoint = summary ? "/api/videos?summary=1" : "/api/videos";
+      const res = forceFresh
+        ? await fetch(`${endpoint}${summary ? "&" : "?"}t=${Date.now()}`, {
+            cache: "no-store",
+            headers: { "Cache-Control": "no-cache, no-store, must-revalidate" },
+          })
+        : await fetch(endpoint);
     const data = await res.json();
     if (data.success && Array.isArray(data.videos)) {
       const serverVideoIds = new Set(data.videos.map((v: VideoItem) => v.id));
@@ -409,12 +426,23 @@ export async function fetchServerVideos(forceFresh = false): Promise<VideoItem[]
         localStorage.setItem(SERVER_CACHE_KEY, JSON.stringify(cleanVideos));
       } catch {}
       window.dispatchEvent(new Event("entropy_videos_updated"));
-      return cleanVideos.length > 0 ? cleanVideos : getAllCombinedVideos();
+      const result = cleanVideos.length > 0 ? cleanVideos : getAllCombinedVideos();
+      recentServerFetches.set(cacheKey, { videos: result, at: Date.now() });
+      return result;
     }
   } catch (err) {
     console.warn("Could not fetch server videos:", err);
+  } finally {
+    inflightServerFetches.delete(cacheKey);
   }
   return getAllCombinedVideos();
+  };
+
+  const promise = runFetch();
+  if (!forceFresh) {
+    inflightServerFetches.set(cacheKey, promise);
+  }
+  return promise;
 }
 
 async function uploadToTigrisPresigned(
