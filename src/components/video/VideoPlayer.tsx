@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { formatDuration } from "@/lib/utils";
 import { VideoChapter, VideoHighlight } from "@/types";
+import { loadImaSdk, VAST_TAG_URL } from "@/lib/ads";
 
 export interface VideoPlayerHandle {
   seekTo: (seconds: number) => void;
@@ -48,6 +49,7 @@ interface VideoPlayerProps {
   isTheaterMode?: boolean;
   onToggleTheater?: () => void;
   onToggleMiniPlayer?: () => void;
+  adTagUrl?: string;
 }
 
 const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
@@ -64,6 +66,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       isTheaterMode = false,
       onToggleTheater,
       onToggleMiniPlayer,
+      adTagUrl,
     },
     ref
   ) => {
@@ -85,6 +88,10 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     const [hoverPos, setHoverPos] = useState<number>(0);
     const [playbackError, setPlaybackError] = useState<string | null>(null);
     const hasRetriedRef = useRef(false);
+    const adContainerRef = useRef<HTMLDivElement>(null);
+    const [isAdPlaying, setIsAdPlaying] = useState(false);
+    const [adReady, setAdReady] = useState(() => !(adTagUrl || VAST_TAG_URL));
+    const effectiveAdTagUrl = (adTagUrl || VAST_TAG_URL || "").trim();
 
     // Expose seekTo method to parent components
     useImperativeHandle(ref, () => ({
@@ -110,10 +117,139 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       isPaused: () => videoRef.current?.paused ?? true,
     }));
 
+    // Google IMA SDK VAST Pre-Roll Ads ("Skip Ad in 5s")
+    useEffect(() => {
+      if (!effectiveAdTagUrl || !src) {
+        setIsAdPlaying(false);
+        setAdReady(true);
+        return;
+      }
+
+      let cancelled = false;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let adsManager: any = null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let adsLoader: any = null;
+      setAdReady(false);
+
+      const finishAd = () => {
+        if (cancelled) return;
+        setIsAdPlaying(false);
+        setAdReady(true);
+        try {
+          adsManager?.destroy();
+        } catch {}
+        adsManager = null;
+      };
+
+      const fallbackTimer = window.setTimeout(finishAd, 3800);
+
+      (async () => {
+        const loaded = await loadImaSdk();
+        if (cancelled || !loaded || !adContainerRef.current || !videoRef.current) {
+          window.clearTimeout(fallbackTimer);
+          finishAd();
+          return;
+        }
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const ima = (window as unknown as { google?: { ima?: any } }).google?.ima;
+        if (!ima) {
+          window.clearTimeout(fallbackTimer);
+          finishAd();
+          return;
+        }
+
+        try {
+          const adDisplayContainer = new ima.AdDisplayContainer(
+            adContainerRef.current,
+            videoRef.current
+          );
+          adDisplayContainer.initialize();
+
+          adsLoader = new ima.AdsLoader(adDisplayContainer);
+
+          adsLoader.addEventListener(
+            ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (evt: any) => {
+              if (cancelled) return;
+              window.clearTimeout(fallbackTimer);
+
+              const settings = new ima.AdsRenderingSettings();
+              settings.restoreCustomPlaybackStateOnAdBreakComplete = true;
+              adsManager = evt.getAdsManager(videoRef.current, settings);
+
+              adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, finishAd);
+              adsManager.addEventListener(ima.AdEvent.Type.CONTENT_PAUSE_REQUESTED, () => {
+                if (cancelled) return;
+                setIsAdPlaying(true);
+                videoRef.current?.pause();
+              });
+              adsManager.addEventListener(ima.AdEvent.Type.CONTENT_RESUME_REQUESTED, finishAd);
+              adsManager.addEventListener(ima.AdEvent.Type.ALL_ADS_COMPLETED, finishAd);
+
+              const rect = containerRef.current?.getBoundingClientRect();
+              const w = Math.max(300, Math.floor(rect?.width || 640));
+              const h = Math.max(180, Math.floor(rect?.height || 360));
+              adsManager.init(w, h, ima.ViewMode.NORMAL);
+              adsManager.start();
+            },
+            false
+          );
+
+          adsLoader.addEventListener(
+            ima.AdErrorEvent.Type.AD_ERROR,
+            () => {
+              window.clearTimeout(fallbackTimer);
+              finishAd();
+            },
+            false
+          );
+
+          const adsRequest = new ima.AdsRequest();
+          adsRequest.adTagUrl = effectiveAdTagUrl;
+          const rect = containerRef.current?.getBoundingClientRect();
+          adsRequest.linearAdSlotWidth = Math.max(300, Math.floor(rect?.width || 640));
+          adsRequest.linearAdSlotHeight = Math.max(180, Math.floor(rect?.height || 360));
+          adsLoader.requestAds(adsRequest);
+        } catch {
+          window.clearTimeout(fallbackTimer);
+          finishAd();
+        }
+      })();
+
+      const handleResize = () => {
+        if (!adsManager || !containerRef.current) return;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const ima = (window as unknown as { google?: { ima?: any } }).google?.ima;
+        if (!ima) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        adsManager.resize(
+          Math.floor(rect.width),
+          Math.floor(rect.height),
+          document.fullscreenElement ? ima.ViewMode.FULLSCREEN : ima.ViewMode.NORMAL
+        );
+      };
+      window.addEventListener("resize", handleResize);
+
+      return () => {
+        cancelled = true;
+        window.clearTimeout(fallbackTimer);
+        window.removeEventListener("resize", handleResize);
+        try {
+          adsManager?.destroy();
+        } catch {}
+        try {
+          adsLoader?.destroy();
+        } catch {}
+      };
+    }, [src, effectiveAdTagUrl]);
+
     // Initialize Video & HLS
     useEffect(() => {
       const video = videoRef.current;
-      if (!video || !src) return;
+      if (!video || !src || !adReady) return;
 
       hasRetriedRef.current = false;
       setPlaybackError(null);
@@ -156,7 +292,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
           video.play().catch(() => {});
         }
       }
-    }, [src, autoPlay]);
+    }, [src, autoPlay, adReady]);
 
     const togglePlay = useCallback(() => {
       const video = videoRef.current;
@@ -376,7 +512,14 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
           </div>
         )}
 
+        {/* Google IMA VAST Ad Overlay */}
+        <div
+          ref={adContainerRef}
+          className={`absolute inset-0 z-40 ${isAdPlaying ? "pointer-events-auto" : "pointer-events-none opacity-0"}`}
+        />
+
         {/* Control Overlay */}
+        {!isAdPlaying && (
         <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/90 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span className="font-mono bg-black/60 px-2 py-0.5 rounded-md border border-white/10">
@@ -620,6 +763,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
             </div>
           </div>
         </div>
+        )}
 
         {/* In-Player YouTube Chapters & Most Watched Drawer */}
         {showChaptersDrawer && chapters.length > 0 && (
