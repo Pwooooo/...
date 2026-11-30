@@ -39,6 +39,11 @@ export default function RootLayout({
         <link rel="icon" href="/entropy-icon.png" type="image/png" sizes="any" />
         <link rel="shortcut icon" href="/entropy-icon.png" />
         <link rel="apple-touch-icon" href="/entropy-icon.png" />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5926012054334512"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className={`min-h-full flex flex-col bg-background text-foreground ${titilliumWeb.className} selection:bg-[#f1f1f1] selection:text-[#0f0f0f]`}>
         {/* Subtle matte vignette & micro-grain for a softer gray canvas */}
