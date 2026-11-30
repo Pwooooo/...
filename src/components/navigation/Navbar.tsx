@@ -61,24 +61,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       }
     };
     window.addEventListener("keydown", handleGlobalKey);
-    const searchSuggestions = React.useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q || !searchFocused) return [];
-    try {
-      return getAllCombinedVideos()
-        .filter(
-          (v) =>
-            v.title?.toLowerCase().includes(q) ||
-            v.channel?.displayName?.toLowerCase().includes(q) ||
-            v.channel?.handle?.toLowerCase().includes(q)
-        )
-        .slice(0, 6);
-    } catch {
-      return [];
-    }
-  }, [searchQuery, searchFocused]);
-
-  return () => window.removeEventListener("keydown", handleGlobalKey);
+    return () => window.removeEventListener("keydown", handleGlobalKey);
   }, []);
 
   useEffect(() => {
@@ -87,24 +70,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     };
     syncSidebar();
     window.addEventListener("entropy_sidebar_layout", syncSidebar);
-    const searchSuggestions = React.useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q || !searchFocused) return [];
-    try {
-      return getAllCombinedVideos()
-        .filter(
-          (v) =>
-            v.title?.toLowerCase().includes(q) ||
-            v.channel?.displayName?.toLowerCase().includes(q) ||
-            v.channel?.handle?.toLowerCase().includes(q)
-        )
-        .slice(0, 6);
-    } catch {
-      return [];
-    }
-  }, [searchQuery, searchFocused]);
-
-  return () => window.removeEventListener("entropy_sidebar_layout", syncSidebar);
+    return () => window.removeEventListener("entropy_sidebar_layout", syncSidebar);
   }, []);
 
   useEffect(() => {
@@ -135,24 +101,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("touchstart", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
-    const searchSuggestions = React.useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q || !searchFocused) return [];
-    try {
-      return getAllCombinedVideos()
-        .filter(
-          (v) =>
-            v.title?.toLowerCase().includes(q) ||
-            v.channel?.displayName?.toLowerCase().includes(q) ||
-            v.channel?.handle?.toLowerCase().includes(q)
-        )
-        .slice(0, 6);
-    } catch {
-      return [];
-    }
-  }, [searchQuery, searchFocused]);
-
-  return () => {
+    return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
