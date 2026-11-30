@@ -1233,10 +1233,10 @@ function WatchContent() {
           {/* Action Pills */}
           <div className="flex items-center gap-2">
             {/* Like / Dislike with Visible Dislike Count */}
-            <div className="flex items-center rounded-full bg-[#181818] p-1 text-white border border-white/[0.08]">
+            <div className="flex items-center rounded-lg bg-[#181818] p-1 text-white border border-white/[0.08]">
               <button
                 onClick={handleLike}
-                className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   hasLiked ? "text-white font-bold bg-white/[0.12]" : "text-zinc-300 hover:bg-white/[0.08]"
                 }`}
                 title="I like this"
@@ -1249,7 +1249,7 @@ function WatchContent() {
 
               <button
                 onClick={handleDislike}
-                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   hasDisliked ? "text-white font-bold bg-white/[0.12]" : "text-zinc-300 hover:bg-white/[0.08]"
                 }`}
                 title="I dislike this"
@@ -1262,7 +1262,7 @@ function WatchContent() {
             {/* Share */}
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 rounded-full bg-[#181818] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#222222] border border-white/[0.08] transition-colors cursor-pointer"
+              className="flex items-center gap-2 rounded-lg bg-[#181818] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#222222] border border-white/[0.08] transition-colors cursor-pointer"
             >
               <Share2 className="h-4 w-4" />
               <span>Share</span>
@@ -1274,7 +1274,7 @@ function WatchContent() {
                 setIsSaved(!isSaved);
                 showToast(!isSaved ? "Saved to Watch Later" : "Removed from Watch Later");
               }}
-              className={`hidden sm:flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold border border-white/[0.08] transition-colors cursor-pointer ${
+              className={`hidden sm:flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold border border-white/[0.08] transition-colors cursor-pointer ${
                 isSaved ? "bg-white text-black" : "bg-[#181818] text-zinc-200 hover:bg-[#222222]"
               }`}
             >
@@ -1286,7 +1286,7 @@ function WatchContent() {
             <div className="relative">
               <button
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className={`rounded-full p-2 transition-colors cursor-pointer border ${
+                className={`rounded-lg p-2 transition-colors cursor-pointer border ${
                   isMoreMenuOpen
                     ? "bg-white text-black border-white"
                     : "bg-[#181818] text-zinc-300 hover:bg-[#222222] border-white/[0.08]"
