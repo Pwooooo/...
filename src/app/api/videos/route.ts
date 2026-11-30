@@ -496,14 +496,20 @@ async function saveR2VideosIndex(videos: VideoItem[]): Promise<void> {
   }
 }
 
+type VideosPayload = {
+  success: boolean;
+  storageStatus: Record<string, unknown>;
+  videos: VideoItem[];
+};
+
 const VIDEOS_CACHE_TTL_MS = 60 * 1000;
-let videosResponseCache: { payload: unknown; cachedAt: number } | null = null;
+let videosResponseCache: { payload: VideosPayload; cachedAt: number } | null = null;
 
 function invalidateVideosCache() {
   videosResponseCache = null;
 }
 
-function toSummaryPayload(payload: { success: boolean; storageStatus: Record<string, unknown>; videos: VideoItem[] }) {
+function toSummaryPayload(payload: VideosPayload): VideosPayload {
   return {
     ...payload,
     videos: payload.videos.map((v) => ({
