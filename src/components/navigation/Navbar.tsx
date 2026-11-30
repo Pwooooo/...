@@ -20,6 +20,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 import NotificationDropdown from "./NotificationDropdown";
+import { getAllCombinedVideos, isShortVideo } from "@/lib/video-storage";
 
 interface NavbarProps {
   onToggleSidebar?: () => void;
@@ -27,6 +28,7 @@ interface NavbarProps {
 
 export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -38,6 +40,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const createMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -58,7 +61,24 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       }
     };
     window.addEventListener("keydown", handleGlobalKey);
-    return () => window.removeEventListener("keydown", handleGlobalKey);
+    const searchSuggestions = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || !searchFocused) return [];
+    try {
+      return getAllCombinedVideos()
+        .filter(
+          (v) =>
+            v.title?.toLowerCase().includes(q) ||
+            v.channel?.displayName?.toLowerCase().includes(q) ||
+            v.channel?.handle?.toLowerCase().includes(q)
+        )
+        .slice(0, 6);
+    } catch {
+      return [];
+    }
+  }, [searchQuery, searchFocused]);
+
+  return () => window.removeEventListener("keydown", handleGlobalKey);
   }, []);
 
   useEffect(() => {
@@ -67,7 +87,24 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     };
     syncSidebar();
     window.addEventListener("entropy_sidebar_layout", syncSidebar);
-    return () => window.removeEventListener("entropy_sidebar_layout", syncSidebar);
+    const searchSuggestions = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || !searchFocused) return [];
+    try {
+      return getAllCombinedVideos()
+        .filter(
+          (v) =>
+            v.title?.toLowerCase().includes(q) ||
+            v.channel?.displayName?.toLowerCase().includes(q) ||
+            v.channel?.handle?.toLowerCase().includes(q)
+        )
+        .slice(0, 6);
+    } catch {
+      return [];
+    }
+  }, [searchQuery, searchFocused]);
+
+  return () => window.removeEventListener("entropy_sidebar_layout", syncSidebar);
   }, []);
 
   useEffect(() => {
@@ -82,6 +119,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       if (notificationsRef.current && !notificationsRef.current.contains(target)) {
         setIsNotificationsOpen(false);
       }
+      if (searchContainerRef.current && !searchContainerRef.current.contains(target)) {
+        setSearchFocused(false);
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -95,7 +135,24 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("touchstart", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
-    return () => {
+    const searchSuggestions = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || !searchFocused) return [];
+    try {
+      return getAllCombinedVideos()
+        .filter(
+          (v) =>
+            v.title?.toLowerCase().includes(q) ||
+            v.channel?.displayName?.toLowerCase().includes(q) ||
+            v.channel?.handle?.toLowerCase().includes(q)
+        )
+        .slice(0, 6);
+    } catch {
+      return [];
+    }
+  }, [searchQuery, searchFocused]);
+
+  return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
@@ -134,6 +191,23 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     }
   };
 
+  const searchSuggestions = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || !searchFocused) return [];
+    try {
+      return getAllCombinedVideos()
+        .filter(
+          (v) =>
+            v.title?.toLowerCase().includes(q) ||
+            v.channel?.displayName?.toLowerCase().includes(q) ||
+            v.channel?.handle?.toLowerCase().includes(q)
+        )
+        .slice(0, 6);
+    } catch {
+      return [];
+    }
+  }, [searchQuery, searchFocused]);
+
   return (
     <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,0px)+1rem)] text-foreground font-taskbar transition-[padding] duration-200">
       {/* Smoothly fading top backdrop so there is no hard horizontal seam */}
@@ -166,27 +240,57 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
       {/* Center: Search Bar (Subtle Outline) */}
       <form onSubmit={handleSearch} className="flex max-w-[540px] flex-1 items-center justify-center px-4">
-        <div className="relative flex w-full max-w-[440px] items-center rounded-full bg-[#121212] border border-[#303030] hover:border-[#444444] focus-within:border-[#3ea6ff]/70 transition-all overflow-hidden">
-          <input
-            ref={searchInputRef}
-            type="text"
-            placeholder="Search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent px-3.5 py-1 text-[13px] text-[#f1f1f1] placeholder-[#888888] outline-none border-none focus:ring-0"
-          />
-          {!searchQuery && (
-            <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded border border-[#383838] bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#888888]">
-              /
-            </kbd>
+        <div ref={searchContainerRef} className="relative w-full max-w-[440px]">
+          <div className="relative flex w-full items-center rounded-full bg-[#121212] border border-[#303030] hover:border-[#444444] focus-within:border-[#3ea6ff]/70 transition-all overflow-hidden">
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search"
+              value={searchQuery}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              className="w-full bg-transparent px-3.5 py-1 text-[13px] text-[#f1f1f1] placeholder-[#888888] outline-none border-none focus:ring-0"
+            />
+            {!searchQuery && (
+              <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded border border-[#383838] bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#888888]">
+                /
+              </kbd>
+            )}
+            <button
+              type="submit"
+              className="flex h-8 w-12 items-center justify-center bg-[#222222] hover:bg-[#303030] text-[#f1f1f1] border-l border-[#303030] transition-colors cursor-pointer"
+              title="Search"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {searchSuggestions.length > 0 && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl bg-[#212121] border border-white/[0.08] py-1.5 shadow-2xl z-50 overflow-hidden">
+              {searchSuggestions.map((v) => {
+                const href = isShortVideo(v) ? `/shorts?id=${v.id}` : `/watch?v=${v.id}`;
+                return (
+                  <Link
+                    key={v.id}
+                    href={href}
+                    onClick={() => setSearchFocused(false)}
+                    className="flex items-center gap-3 px-3.5 py-2 hover:bg-[#303030] transition-colors"
+                  >
+                    <Search className="h-3.5 w-3.5 text-[#aaaaaa] flex-shrink-0" />
+                    <span className="truncate text-[13px] text-[#f1f1f1] flex-1">{v.title}</span>
+                    {v.channel?.displayName && (
+                      <span className="text-[11px] text-[#888888] flex-shrink-0 truncate max-w-[110px]">
+                        {v.channel.displayName}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           )}
-          <button
-            type="submit"
-            className="flex h-8 w-12 items-center justify-center bg-[#222222] hover:bg-[#303030] text-[#f1f1f1] border-l border-[#303030] transition-colors cursor-pointer"
-            title="Search"
-          >
-            <Search className="h-3.5 w-3.5" />
-          </button>
         </div>
 
         <button

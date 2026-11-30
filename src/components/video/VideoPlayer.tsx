@@ -28,6 +28,7 @@ import {
 import { formatDuration } from "@/lib/utils";
 import { VideoChapter, VideoHighlight } from "@/types";
 import { loadImaSdk, VAST_TAG_URL } from "@/lib/ads";
+import { getWatchProgress, saveWatchProgress } from "@/lib/watch-progress";
 
 export interface VideoPlayerHandle {
   seekTo: (seconds: number) => void;
@@ -38,6 +39,7 @@ export interface VideoPlayerHandle {
 }
 
 interface VideoPlayerProps {
+  videoId?: string;
   src: string;
   poster?: string;
   autoPlay?: boolean;
@@ -55,6 +57,7 @@ interface VideoPlayerProps {
 const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
   (
     {
+      videoId,
       src,
       poster,
       autoPlay = false,
@@ -88,6 +91,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     const [hoverPos, setHoverPos] = useState<number>(0);
     const [playbackError, setPlaybackError] = useState<string | null>(null);
     const hasRetriedRef = useRef(false);
+    const lastSavedTimeRef = useRef(0);
     const adContainerRef = useRef<HTMLDivElement>(null);
     const [isAdPlaying, setIsAdPlaying] = useState(false);
     const [adReady, setAdReady] = useState(() => !(adTagUrl || VAST_TAG_URL));
@@ -383,6 +387,10 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       if (!video) return;
       setCurrentTime(video.currentTime);
       if (onTimeChange) onTimeChange(video.currentTime);
+      if (videoId && video.duration > 5 && Math.abs(video.currentTime - lastSavedTimeRef.current) >= 3) {
+        lastSavedTimeRef.current = video.currentTime;
+        saveWatchProgress(videoId, video.currentTime, video.duration);
+      }
     };
 
     const handleLoadedMetadata = () => {
@@ -391,6 +399,12 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       setDuration(video.duration);
       if (initialTime && initialTime > 0) {
         video.currentTime = initialTime;
+      } else if (videoId) {
+        const saved = getWatchProgress(videoId);
+        if (saved && saved.time >= 3 && video.duration - saved.time > 6) {
+          video.currentTime = saved.time;
+          setCurrentTime(saved.time);
+        }
       }
     };
 

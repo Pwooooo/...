@@ -1156,6 +1156,7 @@ function WatchContent() {
             ) : (
               <VideoPlayer
                 ref={playerRef}
+                videoId={currentVideo.id}
                 src={resolvedVideoUrl || currentVideo.rawVideoUrl || currentVideo.masterPlaylistUrl || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}
                 poster={currentVideo.thumbnailUrl || undefined}
                 autoPlay={true}

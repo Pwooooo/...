@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { resolveChannelAvatar } from "@/lib/user-validation";
 import { MoreVertical, Clock, Check, Link2 } from "lucide-react";
 import VerifiedBadge from "@/components/common/VerifiedBadge";
+import { getWatchProgressPercent } from "@/lib/watch-progress";
 
 const WATCH_LATER_KEY = "entropy_watch_later_ids";
 
@@ -19,6 +20,7 @@ export default function VideoCard({ video }: VideoCardProps) {
   const { user } = useAuth();
   const [timeAgo, setTimeAgo] = useState<string>("Recently");
   const [isWatchLater, setIsWatchLater] = useState(false);
+  const [watchProgressPct, setWatchProgressPct] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -29,6 +31,9 @@ export default function VideoCard({ video }: VideoCardProps) {
       if (raw && video?.id) {
         const ids = JSON.parse(raw);
         if (Array.isArray(ids)) setIsWatchLater(ids.includes(video.id));
+      }
+      if (video?.id) {
+        setWatchProgressPct(getWatchProgressPercent(video.id));
       }
     } catch {}
   }, [video?.id]);
@@ -139,6 +144,14 @@ export default function VideoCard({ video }: VideoCardProps) {
           <span className="absolute bottom-2 right-2 rounded bg-black/85 px-1.5 py-0.5 text-xs font-semibold text-[#f1f1f1] tracking-wide tabular-nums">
             {formatDuration(duration)}
           </span>
+        )}
+        {watchProgressPct > 0 && (
+          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/20">
+            <div
+              className="h-full bg-[#f1f1f1] transition-all"
+              style={{ width: `${watchProgressPct}%` }}
+            />
+          </div>
         )}
       </Link>
 
