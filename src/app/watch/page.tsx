@@ -1108,8 +1108,8 @@ function WatchContent() {
       <div
         className={`grid gap-6 ${
           isTheaterMode
-            ? "grid-cols-1 lg:grid-cols-[1fr_400px] max-w-[1920px] mx-auto"
-            : "grid-cols-1 lg:grid-cols-[1fr_400px]"
+            ? "grid-cols-1 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] max-w-[1920px] mx-auto"
+            : "grid-cols-1 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr]"
         }`}
       >
         {/* 1. Video Player Container */}
