@@ -592,7 +592,7 @@ export async function uploadVideoToServer(
     // 1. Try Tigris direct browser upload first (globally distributed S3 object storage)
     if (file && typeof window !== "undefined") {
       try {
-        if (onProgress) onProgress("Uploading to Tigris Storage", 10);
+        if (onProgress) onProgress("Uploading", 10);
         const tigrisRes = await uploadToTigrisPresigned(
           file,
           file.name,
@@ -601,7 +601,7 @@ export async function uploadVideoToServer(
           videoId,
           (pct) => {
             const currentPct = Math.min(85, Math.max(10, Math.round(10 + pct * 0.75)));
-            if (onProgress) onProgress("Uploading to Tigris Storage", currentPct);
+            if (onProgress) onProgress("Uploading", currentPct);
           }
         );
 
