@@ -339,13 +339,15 @@ export function saveUserVideoMetadata(video: VideoItem): void {
 }
 
 // ----------------- Server-Driven Video Operations -----------------
-export async function fetchServerVideos(): Promise<VideoItem[]> {
+export async function fetchServerVideos(forceFresh = false): Promise<VideoItem[]> {
   if (typeof window === "undefined") return getBaseVideos();
   try {
-    const res = await fetch(`/api/videos?t=${Date.now()}`, {
-      cache: "no-store",
-      headers: { "Cache-Control": "no-cache, no-store, must-revalidate" },
-    });
+    const res = forceFresh
+      ? await fetch(`/api/videos?t=${Date.now()}`, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache, no-store, must-revalidate" },
+        })
+      : await fetch("/api/videos");
     const data = await res.json();
     if (data.success && Array.isArray(data.videos)) {
       const serverVideoIds = new Set(data.videos.map((v: VideoItem) => v.id));
@@ -808,7 +810,7 @@ export async function uploadVideoToServer(
       const data = await res.json();
       if (data.success && data.video) {
         saveUserUploadedVideo(data.video);
-        await fetchServerVideos();
+        await fetchServerVideos(true);
         return { success: true, video: data.video };
       } else if (data && !data.success) {
         return { success: false, error: data.error || "Server rejected video save" };

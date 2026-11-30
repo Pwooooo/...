@@ -15,14 +15,14 @@ export async function GET(req: NextRequest) {
       }
       return NextResponse.json(
         { success: true, user },
-        { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } }
+        { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
       );
     }
 
-    const users = await getAllKvUsers();
+    const users = (await getAllKvUsers()).map(({ email: _email, ...publicUser }) => publicUser);
     return NextResponse.json(
       { success: true, users },
-      { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } }
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Error fetching users";

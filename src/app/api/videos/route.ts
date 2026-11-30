@@ -20,7 +20,6 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 export const maxDuration = 60;
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -563,7 +562,6 @@ export async function GET() {
       userVideosCount: userCloudVideos.length,
       blobVideosCount: blobVideos.length,
       rawBlobCount: lastDiscoveredBlobs.length,
-      rawBlobs: lastDiscoveredBlobs,
       listError: lastListError,
       r2VideosCount: r2Videos.length,
       localVideosCount: localVideos.length,
