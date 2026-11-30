@@ -163,7 +163,7 @@ export default function ChannelProfileView({
           }
         } else if (isOwnProfile) {
           setChannelLinks([
-            { title: "Website", url: "https://entropy.video" },
+            { title: "Website", url: "https://entropyy.vercel.app" },
             { title: "GitHub", url: "https://github.com/YourUsername/YourProject" },
           ]);
         }

@@ -31,7 +31,7 @@ export default function StudioCustomizationPage() {
   const [watermarkEnabled, setWatermarkEnabled] = useState(true);
 
   const [links, setLinks] = useState<{ title: string; url: string }[]>([
-    { title: "Website", url: "https://entropy.video" },
+    { title: "Website", url: "https://entropyy.vercel.app" },
     { title: "GitHub", url: "https://github.com/YourUsername/YourProject" },
   ]);
 
@@ -381,7 +381,7 @@ export default function StudioCustomizationPage() {
                 />
               </div>
               <p className="text-[11px] text-zinc-500 mt-1">
-                https://entropy.video/@{handle || "handle"}
+                https://entropyy.vercel.app/profile/@{handle || "handle"}
               </p>
             </div>
 

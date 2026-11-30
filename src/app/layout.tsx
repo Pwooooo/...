@@ -10,6 +10,7 @@ const titilliumWeb = Titillium_Web({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://entropyy.vercel.app"),
   title: "Entropy",
   description: "Next-generation video streaming platform",
   icons: {
