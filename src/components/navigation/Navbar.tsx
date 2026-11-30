@@ -38,6 +38,28 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const createMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if (e.key === "/" && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInputRef.current) {
+        searchInputRef.current?.blur();
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKey);
+    return () => window.removeEventListener("keydown", handleGlobalKey);
+  }, []);
 
   useEffect(() => {
     const syncSidebar = () => {
@@ -144,14 +166,20 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
       {/* Center: Search Bar (Subtle Outline) */}
       <form onSubmit={handleSearch} className="flex max-w-[540px] flex-1 items-center justify-center px-4">
-        <div className="flex w-full max-w-[440px] items-center rounded-full bg-[#121212] border border-[#303030] hover:border-[#444444] focus-within:border-[#3ea6ff]/70 transition-all overflow-hidden">
+        <div className="relative flex w-full max-w-[440px] items-center rounded-full bg-[#121212] border border-[#303030] hover:border-[#444444] focus-within:border-[#3ea6ff]/70 transition-all overflow-hidden">
           <input
+            ref={searchInputRef}
             type="text"
             placeholder="Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-transparent px-3.5 py-1 text-[13px] text-[#f1f1f1] placeholder-[#888888] outline-none border-none focus:ring-0"
           />
+          {!searchQuery && (
+            <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded border border-[#383838] bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#888888]">
+              /
+            </kbd>
+          )}
           <button
             type="submit"
             className="flex h-8 w-12 items-center justify-center bg-[#222222] hover:bg-[#303030] text-[#f1f1f1] border-l border-[#303030] transition-colors cursor-pointer"

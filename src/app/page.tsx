@@ -23,6 +23,7 @@ const CATEGORIES = [
 export default function HomePage() {
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [isLoadingFeed, setIsLoadingFeed] = useState(true);
   const [allVideos, setAllVideos] = useState<VideoItem[]>(() => {
     if (typeof window !== "undefined") {
       return getAllCombinedVideos();
@@ -32,7 +33,9 @@ export default function HomePage() {
 
   useEffect(() => {
     // Immediately after mount, sync with client-side localStorage
-    setAllVideos(getAllCombinedVideos());
+    const initial = getAllCombinedVideos();
+    setAllVideos(initial);
+    if (initial.length > 0) setIsLoadingFeed(false);
 
     // Fetch server videos
     fetchServerVideos(false, true).then((vids) => {
@@ -41,6 +44,7 @@ export default function HomePage() {
       } else {
         setAllVideos(getAllCombinedVideos());
       }
+      setIsLoadingFeed(false);
     });
 
     const loadVideos = () => {
@@ -188,6 +192,21 @@ export default function HomePage() {
                   ))}
                 </div>
               )}
+            </div>
+          ) : isLoadingFeed && allVideos.length === 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-8">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="flex flex-col gap-3 animate-pulse">
+                  <div className="aspect-video w-full rounded-xl bg-[#1a1a1a]" />
+                  <div className="flex gap-3 px-1">
+                    <div className="h-9 w-9 rounded-full bg-[#1a1a1a] flex-shrink-0" />
+                    <div className="flex-1 space-y-2 pt-0.5">
+                      <div className="h-3.5 w-5/6 rounded bg-[#1a1a1a]" />
+                      <div className="h-3 w-1/2 rounded bg-[#1a1a1a]" />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : allVideos.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-28 text-center max-w-md mx-auto animate-in fade-in duration-300">
