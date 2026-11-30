@@ -18,9 +18,99 @@ import {
   ExternalLink,
   History,
   Eye,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 import Link from "next/link";
 import { validateDisplayName, validateHandle } from "@/lib/user-validation";
+
+const QUALITY_OPTIONS = [
+  { value: "Auto", label: "Auto (Adaptive)" },
+  { value: "1080p", label: "1080p (Full HD)" },
+  { value: "720p", label: "720p (HD)" },
+  { value: "480p", label: "480p (Standard)" },
+];
+
+function QualitySelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  const activeOption = QUALITY_OPTIONS.find((opt) => opt.value === value) || QUALITY_OPTIONS[0];
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex items-center justify-between gap-2.5 min-w-[164px] rounded-xl bg-[#212121] hover:bg-[#2a2a2a] border border-white/[0.08] px-3 py-1.5 text-xs font-semibold text-[#f1f1f1] transition-colors cursor-pointer"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span>{activeOption.label}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-[#aaaaaa] transition-transform duration-150 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 top-full mt-1.5 w-48 rounded-2xl bg-[#212121] border border-white/[0.08] p-1.5 shadow-2xl z-30 space-y-0.5"
+        >
+          {QUALITY_OPTIONS.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer ${
+                  isSelected
+                    ? "bg-[#2e2e2e] text-[#f1f1f1] font-semibold"
+                    : "text-[#aaaaaa] hover:bg-[#2a2a2a] hover:text-[#f1f1f1]"
+                }`}
+              >
+                <span>{opt.label}</span>
+                {isSelected && <Check className="h-3.5 w-3.5 text-[#f1f1f1]" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function BoxToggle({
   checked,
@@ -476,16 +566,10 @@ export default function SettingsPage() {
                   <p className="text-sm font-semibold text-white">Default Video Quality</p>
                   <p className="text-xs text-zinc-400">Choose preferred resolution for new video playbacks</p>
                 </div>
-                <select
+                <QualitySelect
                   value={settings.defaultQuality}
-                  onChange={(e) => updateSetting("defaultQuality", e.target.value)}
-                  className="rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-1.5 text-xs font-semibold text-white outline-none cursor-pointer"
-                >
-                  <option value="Auto">Auto (Adaptive)</option>
-                  <option value="1080p">1080p (Full HD)</option>
-                  <option value="720p">720p (HD)</option>
-                  <option value="480p">480p (Standard)</option>
-                </select>
+                  onChange={(val) => updateSetting("defaultQuality", val)}
+                />
               </div>
 
               {/* Autoplay Next */}
