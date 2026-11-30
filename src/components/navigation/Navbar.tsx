@@ -117,7 +117,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       {/* Smoothly fading top backdrop so there is no hard horizontal seam */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-20 -z-10 bg-gradient-to-b from-[#0f0f0f] via-[#0f0f0f]/90 to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-14 -z-10 bg-[#0f0f0f]/95 backdrop-blur-md"
       />
       {/* Left: Sidebar Toggle + Logo (hidden on md+ when full sidebar already shows brand) */}
       <div className={`flex items-center gap-3 ${sidebarExpanded ? "md:hidden" : ""}`}>

@@ -99,7 +99,7 @@ export default function HomePage() {
         {/* Content Area */}
         <main className="flex-1 min-w-0 px-4 md:px-8 pb-12">
           {/* Smooth Category Chips Bar */}
-          <div className="sticky top-14 z-30 bg-gradient-to-b from-[#0f0f0f]/95 via-[#0f0f0f]/75 to-transparent py-3 -mx-4 md:-mx-8 px-4 md:px-8 mb-6">
+          <div className="sticky top-14 z-30 bg-[#0f0f0f]/95 backdrop-blur-md py-3 -mx-4 md:-mx-8 px-4 md:px-8 mb-6">
             <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none">
               {CATEGORIES.map((cat) => (
                 <button
