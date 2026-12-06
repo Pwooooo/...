@@ -158,16 +158,21 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   }, [searchQuery, searchFocused]);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,0px)+1rem)] bg-[#d3cbbd] text-[#000000] border-b-2 border-[#141414] shadow-[inset_0_1px_0_#ffffff] font-taskbar transition-[padding] duration-200">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,0px)+1rem)] text-foreground font-taskbar transition-[padding] duration-200">
+      {/* Smoothly fading top backdrop so there is no hard horizontal seam */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-14 -z-10 bg-[#0f0f0f]/95 backdrop-blur-md"
+      />
       {/* Left: Sidebar Toggle + Logo (hidden on md+ when full sidebar already shows brand) */}
       <div className={`flex items-center gap-3 ${sidebarExpanded ? "md:hidden" : ""}`}>
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="kax-button rounded-[2px] p-1.5 focus:outline-none transition-colors cursor-pointer"
+          className="rounded-full p-2 hover:bg-white/[0.08] focus:outline-none transition-colors cursor-pointer"
           aria-label="Toggle menu"
         >
-          <Menu className="h-5 w-5 text-[#000000]" />
+          <Menu className="h-5 w-5 text-zinc-300" />
         </button>
         <Link href="/" className="-ml-1.5 flex items-center gap-0 group">
           <img
@@ -175,17 +180,17 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
             alt="Entropy"
             className="h-12 w-12 object-contain group-hover:scale-105 transition-transform"
           />
-          <span className="-ml-1.5 font-bold text-[17px] tracking-tight text-[#000000] hidden sm:inline">
+          <span className="-ml-1.5 font-bold text-[17px] tracking-tight text-white hidden sm:inline">
             Entropy
           </span>
         </Link>
       </div>
       {sidebarExpanded && <div className="hidden md:block w-24 flex-shrink-0" aria-hidden="true" />}
 
-      {/* Center: Search Bar (Kax Retro Sunken Input) */}
+      {/* Center: Search Bar (Subtle Outline) */}
       <form onSubmit={handleSearch} className="flex max-w-[540px] flex-1 items-center justify-center px-4">
         <div ref={searchContainerRef} className="relative w-full max-w-[440px]">
-          <div className="relative flex w-full items-center rounded-[2px] bg-[#ffffff] border border-[#141414] shadow-[inset_1px_1px_0_#9c9e9f] transition-all overflow-hidden">
+          <div className="relative flex w-full items-center rounded-full bg-[#121212] border border-[#303030] hover:border-[#444444] focus-within:border-[#3ea6ff]/70 transition-all overflow-hidden">
             <input
               ref={searchInputRef}
               type="text"
@@ -196,16 +201,16 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                 setSearchQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              className="w-full bg-transparent px-3 py-1 text-[13px] text-[#000000] placeholder-[#594d46] outline-none border-none focus:ring-0"
+              className="w-full bg-transparent px-3.5 py-1 text-[13px] text-[#f1f1f1] placeholder-[#888888] outline-none border-none focus:ring-0"
             />
             {!searchQuery && (
-              <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded-[2px] border border-[#141414] bg-[#c5c6c6] px-1.5 py-0.5 text-[10px] font-mono text-[#000000]">
+              <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded border border-[#383838] bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#888888]">
                 /
               </kbd>
             )}
             <button
               type="submit"
-              className="flex h-8 w-11 items-center justify-center bg-[#c5c6c6] hover:bg-[#d6dadc] text-[#000000] border-l border-[#141414] shadow-[inset_1px_1px_0_#ffffff] transition-colors cursor-pointer"
+              className="flex h-8 w-12 items-center justify-center bg-[#222222] hover:bg-[#303030] text-[#f1f1f1] border-l border-[#303030] transition-colors cursor-pointer"
               title="Search"
             >
               <Search className="h-3.5 w-3.5" />
@@ -213,7 +218,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </div>
 
           {searchSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-[2px] bg-[#c5c6c6] border-2 border-[#141414] p-1 shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#9c9e9f] z-50 overflow-hidden space-y-0.5">
+            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl bg-[#212121] border border-white/[0.08] p-1.5 shadow-2xl z-50 overflow-hidden space-y-0.5">
               {searchSuggestions.map((v) => {
                 const href = isShortVideo(v) ? `/shorts?id=${v.id}` : `/watch?v=${v.id}`;
                 return (
@@ -221,9 +226,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     key={v.id}
                     href={href}
                     onClick={() => setSearchFocused(false)}
-                    className="group/item flex items-center gap-3 px-2 py-1.5 rounded-[2px] hover:bg-[#7c909f] text-[#000000] hover:text-[#ffffff] transition-colors"
+                    className="flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-[#2e2e2e] transition-colors"
                   >
-                    <div className="relative h-8 w-14 flex-shrink-0 overflow-hidden rounded-[2px] bg-[#655561] border border-[#141414]">
+                    <div className="relative h-8 w-14 flex-shrink-0 overflow-hidden rounded-md bg-[#161616] border border-white/[0.06]">
                       <img
                         src={v.thumbnailUrl || "/placeholder-thumb.jpg"}
                         alt={v.title}
@@ -234,9 +239,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                       />
                     </div>
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className="truncate text-[13px] font-bold">{v.title}</span>
+                      <span className="truncate text-[13px] font-medium text-[#f1f1f1]">{v.title}</span>
                       {v.channel?.displayName && (
-                        <span className="truncate text-[11px] opacity-75">
+                        <span className="truncate text-[11px] text-[#aaaaaa]">
                           {v.channel.displayName}
                         </span>
                       )}
@@ -250,7 +255,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
         <button
           type="button"
-          className="ml-2.5 hidden sm:flex h-8 w-8 items-center justify-center rounded-[2px] kax-button transition-colors cursor-pointer"
+          className="ml-2.5 hidden sm:flex h-8 w-8 items-center justify-center rounded-full bg-[#272727] hover:bg-[#3f3f3f] text-[#f1f1f1] transition-colors cursor-pointer"
           title="Search with your voice"
         >
           <Mic className="h-3.5 w-3.5" />
@@ -264,9 +269,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           <button
             type="button"
             onClick={handleCreateClick}
-            className="kax-button flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 rounded-full bg-[#272727] hover:bg-[#3f3f3f] px-3.5 py-1.5 text-xs font-semibold text-[#f1f1f1] transition-colors cursor-pointer"
           >
-            <VideoIcon className="h-4 w-4 text-[#000000]" />
+            <VideoIcon className="h-4 w-4 text-[#f1f1f1]" />
             <span className="hidden md:inline">Create</span>
           </button>
 

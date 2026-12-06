@@ -91,7 +91,7 @@ export default function HomePage() {
   const secondBatchVideos = useMemo(() => regularVideos.slice(4), [regularVideos]);
 
   return (
-    <div className="min-h-screen bg-[#655561] text-[#000000] flex flex-col relative">
+    <div className="min-h-screen bg-black text-zinc-100 flex flex-col relative">
       {/* Top Navbar */}
       <Navbar onToggleSidebar={() => setCollapsedSidebar(!collapsedSidebar)} />
 
@@ -102,17 +102,17 @@ export default function HomePage() {
 
         {/* Content Area */}
         <main className="flex-1 min-w-0 px-4 md:px-8 pb-12">
-          {/* Kax TabBar Category Strip */}
-          <div className="sticky top-14 z-30 bg-[#d3cbbd] border-b-2 border-[#141414] shadow-[inset_0_1px_0_#ffffff] pt-2 pb-0 -mx-4 md:-mx-8 px-4 md:px-8 mb-6">
-            <div className="flex items-end gap-1 overflow-x-auto scrollbar-none">
+          {/* Smooth Category Chips Bar */}
+          <div className="sticky top-14 z-30 bg-[#0f0f0f]/95 backdrop-blur-md py-3 -mx-4 md:-mx-8 px-4 md:px-8 mb-6">
+            <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`flex-shrink-0 px-3 text-xs font-bold border-t border-x border-[#141414] transition-colors cursor-pointer outline-none ${
+                  className={`flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150 ease-out cursor-pointer outline-none ${
                     activeCategory === cat
-                      ? "bg-[#7d929e] text-white py-1.5 -mb-[2px] border-b-2 border-b-[#7d929e] shadow-[inset_0_1px_0_#c9dae8]"
-                      : "bg-[#c5c6c6] text-[#000000] py-1 mb-0.5 shadow-[inset_1px_1px_0_#ffffff] hover:bg-[#d6dadc]"
+                      ? "bg-white/[0.1] text-[#f1f1f1] font-semibold"
+                      : "bg-transparent text-[#aaaaaa] hover:bg-white/[0.06] hover:text-[#f1f1f1]"
                   }`}
                 >
                   {cat}
@@ -133,22 +133,21 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* Dedicated Shorts Section (Kax Window) */}
+              {/* Dedicated Shorts Section (like YouTube) */}
               {shortsVideos.length > 0 && activeCategory === "All" && (
-                <div className="my-8 kax-panel">
-                  <div className="flex items-center justify-between bg-[#7c909f] px-3 py-1.5 border-b border-[#141414] shadow-[inset_0_1px_0_#c9dae8]">
+                <div className="my-8 py-6 border-y border-white/[0.04]">
+                  <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <Flame className="h-4 w-4 text-white" />
-                      <h2 className="text-xs font-bold text-white tracking-wide uppercase">Shorts</h2>
+                      <Flame className="h-5 w-5 text-white" />
+                      <h2 className="text-xl font-bold text-white tracking-tight">Shorts</h2>
                     </div>
                     <Link
                       href="/shorts"
-                      className="text-[11px] font-bold text-white hover:underline"
+                      className="text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
                     >
                       View all
                     </Link>
                   </div>
-                  <div className="p-4">
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
                     {shortsVideos.slice(0, 6).map((short) => (
@@ -181,7 +180,6 @@ export default function HomePage() {
                         </div>
                       </Link>
                     ))}
-                  </div>
                   </div>
                 </div>
               )}

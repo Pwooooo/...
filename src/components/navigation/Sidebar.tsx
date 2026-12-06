@@ -206,9 +206,27 @@ function SidebarContent({
   ];
 
   // Render individual navigation item
-  const getActiveIconClass = (_label: string, isActive: boolean) => {
-    if (!isActive) return "text-[#000000]";
-    return "text-white";
+  const getActiveIconClass = (label: string, isActive: boolean) => {
+    if (!isActive) return "text-zinc-400 group-hover:text-white";
+    switch (label) {
+      case "Home":
+        return "text-white fill-current [&>path:first-child]:stroke-[#181818] [&>path:first-child]:fill-[#181818]";
+      case "Subscriptions":
+        return "text-white fill-current [&>path]:fill-[#181818] [&>path]:stroke-[#181818]";
+      case "Watch Later":
+        return "text-white fill-current [&>polyline]:stroke-[#181818]";
+      case "Trending":
+        return "text-white fill-current [&>polygon]:fill-[#181818] [&>polygon]:stroke-[#181818]";
+      case "Settings":
+        return "text-white fill-current [&>circle]:fill-[#181818] [&>circle]:stroke-[#181818]";
+      case "News":
+        return "text-white fill-current [&>path:not(:first-child)]:stroke-[#181818] [&>rect]:fill-[#181818] [&>rect]:stroke-[#181818]";
+      case "History":
+      case "Playlists":
+        return "text-white";
+      default:
+        return "text-white fill-current";
+    }
   };
 
   const renderItem = (item: NavItem, isDrawerMode = false) => {
@@ -220,10 +238,10 @@ function SidebarContent({
         href={item.href}
         onClick={isDrawerMode ? onClose : undefined}
         className={cn(
-          "group flex items-center justify-between px-3 py-[7px] rounded-[2px] text-[13px] font-medium transition-all duration-100 select-none border",
+          "group flex items-center justify-between px-3 py-[7px] rounded-[10px] text-[13.5px] font-medium transition-all duration-150 select-none",
           isActive
-            ? "bg-[#7d929e] text-white font-bold border-[#141414] shadow-[inset_0_1px_0_#c9dae8]"
-            : "text-[#000000] border-transparent hover:bg-[#d6dadc] hover:border-[#141414]"
+            ? "bg-[#272727] text-[#f1f1f1] font-semibold"
+            : "text-[#f1f1f1] hover:bg-white/[0.1]"
         )}
       >
         <div className="flex items-center gap-3.5 min-w-0">
@@ -263,7 +281,7 @@ function SidebarContent({
         />
 
         {/* Slide-over Drawer */}
-        <aside className="relative flex h-full w-60 flex-col bg-[#d3cbbd] text-[#000000] border-r-2 border-[#141414] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
+        <aside className="relative flex h-full w-60 flex-col bg-[#0f0f0f] text-[#f1f1f1] border-r border-white/[0.06] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_120%_70%_at_50%_0%,rgba(255,255,255,0.025)_0%,transparent_55%,rgba(0,0,0,0.22)_100%)]"
@@ -328,7 +346,7 @@ function SidebarContent({
     return (
       <>
         <div className="hidden md:block flex-shrink-0 w-16" aria-hidden="true" />
-        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#d3cbbd] text-[#000000] border-r-2 border-[#141414] select-none scrollbar-none overflow-y-auto font-sidebar">
+        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#0f0f0f] text-[#f1f1f1] border-r border-white/[0.04] select-none scrollbar-none overflow-y-auto font-sidebar">
           <div
             aria-hidden="true"
             className="pointer-events-none fixed left-0 top-0 bottom-0 w-16 bg-[radial-gradient(ellipse_140%_70%_at_50%_0%,rgba(255,255,255,0.025)_0%,transparent_55%,rgba(0,0,0,0.22)_100%)]"
@@ -372,8 +390,8 @@ function SidebarContent({
                         className={cn(
                           "relative flex items-center justify-center w-10 h-10 rounded-md transition-all duration-150",
                           isActive
-                            ? "bg-[#7d929e] text-white border border-[#141414] shadow-[inset_0_1px_0_#c9dae8]"
-                            : "text-[#000000] hover:bg-[#d6dadc]"
+                            ? "bg-[#272727] text-[#f1f1f1]"
+                            : "text-[#aaaaaa] hover:text-[#f1f1f1] hover:bg-white/[0.1]"
                         )}
                         title={item.label}
                       >
@@ -400,7 +418,7 @@ function SidebarContent({
   return (
     <>
       <div className="hidden md:block flex-shrink-0 w-60" aria-hidden="true" />
-      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#d3cbbd] text-[#000000] border-r-2 border-[#141414] select-none scrollbar-none font-sidebar">
+      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#0f0f0f] text-[#f1f1f1] border-r border-white/[0.04] select-none scrollbar-none font-sidebar">
         <div
           aria-hidden="true"
           className="pointer-events-none fixed left-0 top-0 bottom-0 w-60 bg-[radial-gradient(ellipse_120%_70%_at_50%_0%,rgba(255,255,255,0.025)_0%,transparent_55%,rgba(0,0,0,0.22)_100%)]"
@@ -418,7 +436,7 @@ function SidebarContent({
               alt="Entropy"
               className="h-14 w-14 object-contain group-hover:scale-105 transition-transform"
             />
-            <span className="-ml-1.5 font-bold text-[18px] tracking-tight text-[#000000]">
+            <span className="-ml-1.5 font-bold text-[18px] tracking-tight text-white">
               Entropy
             </span>
           </Link>
@@ -444,16 +462,16 @@ function SidebarContent({
                   {section.href ? (
                     <Link
                       href={section.href}
-                      className="group inline-flex items-center gap-1.5 text-[14px] font-bold text-[#000000] hover:underline transition-colors select-none"
+                      className="group inline-flex items-center gap-1.5 text-[14px] font-bold text-white hover:text-zinc-200 transition-colors select-none"
                     >
                       <span>{section.title}</span>
                       <ChevronRight
-                        className="h-3.5 w-3.5 text-[#4f4640] group-hover:text-[#000000] group-hover:translate-x-0.5 transition-all"
+                        className="h-3.5 w-3.5 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-all"
                         strokeWidth={2}
                       />
                     </Link>
                   ) : (
-                    <span className="text-[13px] font-bold text-[#4f4640] tracking-wide select-none">
+                    <span className="text-[13px] font-bold text-zinc-300 tracking-wide select-none">
                       {section.title}
                     </span>
                   )}
