@@ -26,7 +26,6 @@ export const metadata: Metadata = {
 import { AuthProvider } from "@/context/AuthContext";
 import { NotificationProvider } from "@/context/NotificationContext";
 import { MiniPlayerProvider } from "@/context/MiniPlayerContext";
-import KaxMenuBar from "@/components/kax/KaxMenuBar";
 import KaxStatusBar from "@/components/kax/KaxStatusBar";
 
 export default function RootLayout({
@@ -48,7 +47,6 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#655561] text-[#000000] selection:bg-[#7c909f] selection:text-white">
-        <KaxMenuBar />
         <AuthProvider>
           <NotificationProvider>
             <MiniPlayerProvider>
