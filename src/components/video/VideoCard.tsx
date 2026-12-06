@@ -115,12 +115,23 @@ export default function VideoCard({ video }: VideoCardProps) {
   };
 
   return (
-    <div className="group flex flex-col gap-2.5 kax-panel rounded-[2px] p-2 hover:bg-[#d6dadc] transition-colors">
-      {/* Thumbnail Container */}
-      <Link
-        href={targetUrl}
-        className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-[#655561] border border-[#141414] transition-all"
-      >
+    <div className="group flex flex-col kax-panel rounded-none hover:bg-[#d6dadc] transition-colors">
+      {/* Kax Window Titlebar */}
+      <div className="flex h-[18px] items-center justify-between bg-[#7d929e] px-1.5 border-b border-[#141414] shadow-[inset_0_1px_0_#c9dae8] select-none">
+        <span className="truncate text-[10px] font-bold text-[#ffffff] leading-none">
+          {displayName}.vid
+        </span>
+        <span className="flex items-center gap-0.5 flex-shrink-0">
+          <span className="inline-block h-[9px] w-[9px] bg-[#c5c6c6] border border-[#141414] shadow-[inset_1px_1px_0_#ffffff]" />
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-2 p-2">
+        {/* Thumbnail Container */}
+        <Link
+          href={targetUrl}
+          className="relative aspect-video w-full overflow-hidden rounded-none bg-[#655561] border border-[#141414] transition-all"
+        >
         <img
           src={video.thumbnailUrl || "/placeholder-thumb.jpg"}
           alt={video.title || "Video thumbnail"}
@@ -236,6 +247,7 @@ export default function VideoCard({ video }: VideoCardProps) {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
