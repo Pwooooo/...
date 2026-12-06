@@ -115,11 +115,11 @@ export default function VideoCard({ video }: VideoCardProps) {
   };
 
   return (
-    <div className="group flex flex-col gap-3">
+    <div className="group flex flex-col gap-2.5 kax-panel rounded-[2px] p-2 hover:bg-[#d6dadc] transition-colors">
       {/* Thumbnail Container */}
       <Link
         href={targetUrl}
-        className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#181818] border border-white/[0.05] group-hover:border-white/[0.14] transition-all"
+        className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-[#655561] border border-[#141414] transition-all"
       >
         <img
           src={video.thumbnailUrl || "/placeholder-thumb.jpg"}
@@ -179,20 +179,20 @@ export default function VideoCard({ video }: VideoCardProps) {
         <div className="flex flex-1 flex-col min-w-0">
           <Link
             href={targetUrl}
-            className="line-clamp-2 text-sm font-semibold text-[#f1f1f1] group-hover:text-white transition-colors"
+            className="line-clamp-2 text-sm font-bold text-[#000000] group-hover:underline transition-colors"
           >
             {video.title || "Untitled Video"}
           </Link>
 
           <Link
             href={`/@${cleanHandle}`}
-            className="mt-1 flex items-center gap-1 text-xs text-[#aaaaaa] hover:text-[#f1f1f1] transition-colors"
+            className="mt-1 flex items-center gap-1 text-xs text-[#4f4640] hover:text-[#000000] transition-colors"
           >
             <span className="truncate">{displayName}</span>
             <VerifiedBadge subscribersCount={video.channel?.subscribersCount} className="h-3 w-3 flex-shrink-0" />
           </Link>
 
-          <div className="flex items-center text-xs text-[#aaaaaa] gap-1.5 mt-0.5 tabular-nums">
+          <div className="flex items-center text-xs text-[#4f4640] gap-1.5 mt-0.5 tabular-nums">
             <span>{formatViews(views)}</span>
             <span>•</span>
             <span>{timeAgo}</span>
@@ -204,8 +204,8 @@ export default function VideoCard({ video }: VideoCardProps) {
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`p-1 hover:bg-[#272727] rounded-lg text-[#aaaaaa] hover:text-[#f1f1f1] transition-opacity cursor-pointer ${
-              menuOpen ? "opacity-100 bg-[#272727]" : "opacity-0 group-hover:opacity-100"
+            className={`p-1 hover:bg-[#d6dadc] rounded-[2px] text-[#4f4640] hover:text-[#000000] transition-opacity cursor-pointer ${
+              menuOpen ? "opacity-100 bg-[#d6dadc] border border-[#141414]" : "opacity-0 group-hover:opacity-100"
             }`}
             aria-label="Options"
           >
@@ -213,22 +213,22 @@ export default function VideoCard({ video }: VideoCardProps) {
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-44 rounded-xl bg-[#212121] border border-white/[0.08] p-1 shadow-xl z-30 text-xs text-[#f1f1f1]">
+            <div className="absolute right-0 top-full mt-1 w-44 rounded-[2px] bg-[#c5c6c6] border-2 border-[#141414] p-1 shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#9c9e9f] z-30 text-xs text-[#000000]">
               <button
                 type="button"
                 onClick={() => {
                   toggleWatchLater();
                   setMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#303030] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[2px] hover:bg-[#7c909f] hover:text-white transition-colors text-left cursor-pointer"
               >
-                {isWatchLater ? <Check className="h-3.5 w-3.5 text-[#3ea6ff]" /> : <Clock className="h-3.5 w-3.5 text-[#aaaaaa]" />}
+                {isWatchLater ? <Check className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
                 <span>{isWatchLater ? "Saved to Watch Later" : "Save to Watch Later"}</span>
               </button>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#303030] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[2px] hover:bg-[#7c909f] hover:text-white transition-colors text-left cursor-pointer"
               >
                 {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5 text-[#aaaaaa]" />}
                 <span>{copiedLink ? "Link copied!" : "Copy link"}</span>

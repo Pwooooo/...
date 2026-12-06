@@ -1,41 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f0f0f;
-  --foreground: #f1f1f1;
-  --card: #212121;
-  --card-foreground: #f1f1f1;
-  --popover: #282828;
-  --popover-foreground: #f1f1f1;
-  --primary: #f1f1f1;
-  --primary-foreground: #0f0f0f;
-  --secondary: #272727;
-  --secondary-foreground: #f1f1f1;
-  --muted: #272727;
-  --muted-foreground: #aaaaaa;
-  --accent: #3f3f3f;
-  --accent-foreground: #f1f1f1;
-  --destructive: #ff0033;
+  --background: #655561;
+  --foreground: #000000;
+  --card: #c5c6c6;
+  --card-foreground: #000000;
+  --popover: #d3cbbd;
+  --popover-foreground: #000000;
+  --primary: #7d929e;
+  --primary-foreground: #ffffff;
+  --secondary: #c5c6c6;
+  --secondary-foreground: #000000;
+  --muted: #8c8c8c;
+  --muted-foreground: #4f4640;
+  --accent: #d6dadc;
+  --accent-foreground: #000000;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #ffffff1a;
-  --input: #303030;
-  --ring: #ffffff29;
-  --sidebar: #0f0f0f;
-  --sidebar-foreground: #aaaaaa;
-  --sidebar-primary: #f1f1f1;
-  --sidebar-primary-foreground: #0f0f0f;
-  --sidebar-accent: #272727;
-  --sidebar-accent-foreground: #f1f1f1;
-  --sidebar-border: #ffffff0f;
-  --sidebar-ring: #ffffff29;
-  --button-secondary: #272727;
-  --button-secondary-border: #ffffff0a;
-  --button-secondary-hover: #3f3f3f;
-  --button-secondary-hover-border: #ffffff1a;
+  --border: #141414;
+  --input: #d6dadc;
+  --ring: #7c909f;
+  --sidebar: #d3cbbd;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #7d929e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #7d929e;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #141414;
+  --sidebar-ring: #7c909f;
+  --button-secondary: #c5c6c6;
+  --button-secondary-border: #141414;
+  --button-secondary-hover: #d6dadc;
+  --button-secondary-hover-border: #141414;
 }
 
 @theme {
-  --color-black: #0f0f0f;
+  --color-black: #655561;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -72,7 +72,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-titillium), "Titillium Web", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Consolas", "Courier New", monospace;
   margin: 0;
   padding: 0;
 }
@@ -95,8 +95,30 @@ body {
 
 .font-sidebar,
 .font-taskbar {
-  font-family: 'LuduvoTitillium', var(--font-titillium), "Titillium Web", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-family: "Consolas", "Courier New", monospace !important;
   letter-spacing: -0.01em;
+}
+
+.kax-panel {
+  background: #c5c6c6;
+  border: 2px solid #141414;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9c9e9f;
+}
+
+.kax-button {
+  background: #c5c6c6;
+  color: #000000;
+  border: 1px solid #141414;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9c9e9f;
+}
+
+.kax-button:hover {
+  background: #d6dadc;
+}
+
+.kax-button:active {
+  background: #8c8c8c;
+  box-shadow: inset 1px 1px 0 #666666, inset -1px -1px 0 #ffffff;
 }
 
 .bg-matte-grain {

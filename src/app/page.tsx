@@ -91,7 +91,7 @@ export default function HomePage() {
   const secondBatchVideos = useMemo(() => regularVideos.slice(4), [regularVideos]);
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col relative">
+    <div className="min-h-screen bg-[#655561] text-[#000000] flex flex-col relative">
       {/* Top Navbar */}
       <Navbar onToggleSidebar={() => setCollapsedSidebar(!collapsedSidebar)} />
 
@@ -103,16 +103,16 @@ export default function HomePage() {
         {/* Content Area */}
         <main className="flex-1 min-w-0 px-4 md:px-8 pb-12">
           {/* Smooth Category Chips Bar */}
-          <div className="sticky top-14 z-30 bg-[#0f0f0f]/95 backdrop-blur-md py-3 -mx-4 md:-mx-8 px-4 md:px-8 mb-6">
-            <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none">
+          <div className="sticky top-14 z-30 bg-[#d3cbbd] border-b-2 border-[#141414] shadow-[inset_0_1px_0_#ffffff] py-2.5 -mx-4 md:-mx-8 px-4 md:px-8 mb-6">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150 ease-out cursor-pointer outline-none ${
+                  className={`flex-shrink-0 px-3 py-1 rounded-[2px] text-xs font-bold border border-[#141414] transition-colors cursor-pointer outline-none ${
                     activeCategory === cat
-                      ? "bg-white/[0.1] text-[#f1f1f1] font-semibold"
-                      : "bg-transparent text-[#aaaaaa] hover:bg-white/[0.06] hover:text-[#f1f1f1]"
+                      ? "bg-[#7d929e] text-white shadow-[inset_0_1px_0_#c9dae8]"
+                      : "bg-[#c5c6c6] text-[#000000] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#9c9e9f] hover:bg-[#d6dadc]"
                   }`}
                 >
                   {cat}
