@@ -623,17 +623,8 @@ export default function GlobalNewsPage() {
       <div className="flex flex-1 relative">
         <Sidebar collapsed={collapsedSidebar} />
 
-        <main className="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8 relative overflow-hidden">
-          {/* Subtle topographic contour backdrop */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.04]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='600' height='600' viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 120 Q150 60 300 130 T600 110 M0 220 Q180 150 340 230 T600 200 M0 340 Q140 280 310 350 T600 320 M0 460 Q200 390 360 470 T600 440 M80 0 Q130 180 70 340 T120 600 M260 0 Q210 190 290 360 T240 600 M440 0 Q500 170 420 350 T470 600' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E")`,
-              backgroundSize: "600px 600px",
-            }}
-          />
-
-          <div className="max-w-5xl mx-auto w-full relative z-10">
+        <main className="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8">
+          <div className="max-w-5xl mx-auto w-full">
             {toastMessage && (
               <div className="fixed bottom-6 right-6 z-50 bg-white text-black px-4 py-2.5 rounded-xl font-semibold text-xs shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
                 <CheckCircle2 className="h-4 w-4" />
