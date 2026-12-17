@@ -522,9 +522,11 @@ function toSummaryPayload(payload: VideosPayload): VideosPayload {
 
 export async function GET(req: NextRequest) {
   try {
-    const isSummary = new URL(req.url).searchParams.get("summary") === "1";
+    const searchParams = new URL(req.url).searchParams;
+    const isSummary = searchParams.get("summary") === "1";
+    const isForceFresh = searchParams.has("t");
 
-    if (videosResponseCache && Date.now() - videosResponseCache.cachedAt < VIDEOS_CACHE_TTL_MS) {
+    if (!isForceFresh && videosResponseCache && Date.now() - videosResponseCache.cachedAt < VIDEOS_CACHE_TTL_MS) {
       const responsePayload = isSummary
         ? toSummaryPayload(videosResponseCache.payload)
         : videosResponseCache.payload;
@@ -595,7 +597,9 @@ export async function GET(req: NextRequest) {
     const responsePayload = isSummary ? toSummaryPayload(payload) : payload;
     return NextResponse.json(responsePayload, {
       headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        "Cache-Control": isForceFresh
+          ? "no-store, no-cache, must-revalidate"
+          : "public, s-maxage=60, stale-while-revalidate=300",
       },
     });
   } catch (err: unknown) {

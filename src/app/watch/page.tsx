@@ -178,7 +178,7 @@ function WatchContent() {
       applyVideo(found);
     }
 
-    fetchServerVideos().then((serverVideos) => {
+    fetchServerVideos(true).then((serverVideos) => {
       if (isCancelled) return;
       const allCurrent = getAllCombinedVideos();
       const srvFound = allCurrent.find((v) => v.id === videoId);
@@ -1054,13 +1054,18 @@ function WatchContent() {
       : user?.name
       ? user.name.toLowerCase().replace(/\s+/g, "_")
       : "guest";
+    const rawAvatar = user?.avatarUrl || user?.avatar || "/default-avatar.png";
+    const safeAvatar =
+      rawAvatar.startsWith("data:") && rawAvatar.length > 4096
+        ? "/default-avatar.png"
+        : rawAvatar;
     const now = Date.now();
     const newComment: CommentItem = {
       id: `c-${now}`,
       user: user ? user.name : "Guest User",
       userHandle,
       userId: user?.id,
-      avatar: user?.avatarUrl || user?.avatar || "/default-avatar.png",
+      avatar: safeAvatar,
       content: commentText.trim(),
       createdAt: now,
       timeAgo: "Just now",
