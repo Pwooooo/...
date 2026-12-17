@@ -99,8 +99,8 @@ export default function ShopPage() {
                   className="rounded-xl bg-[#111111] hover:bg-[#151515] border border-white/[0.07] p-4 flex flex-col justify-between gap-4 transition-colors cursor-pointer group select-none"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="relative h-16 w-16 flex items-center justify-center">
-                      <div className="h-11 w-11 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
+                    <div className="relative h-20 w-20 flex-shrink-0">
+                      <div className="absolute left-[49.66%] top-[46.75%] -translate-x-1/2 -translate-y-1/2 h-[46px] w-[46px] rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
                         {user?.avatarUrl &&
                         (user.avatarUrl.startsWith("data:video/") ||
                           /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
@@ -144,7 +144,7 @@ export default function ShopPage() {
                         src="/decorations/entropy-decoration.gif"
                         alt="Entropy Decoration"
                         draggable={false}
-                        className="absolute inset-0 h-16 w-16 object-contain pointer-events-none select-none"
+                        className="absolute inset-0 h-20 w-20 object-contain pointer-events-none select-none"
                       />
                     </div>
                     <span className="rounded bg-white/[0.08] text-zinc-200 px-2 py-0.5 text-[10px] font-medium">
