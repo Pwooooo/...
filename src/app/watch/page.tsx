@@ -1234,7 +1234,7 @@ function WatchContent() {
           {/* Action Pills */}
           <div className="flex items-center gap-2">
             {/* Like / Dislike with Visible Dislike Count */}
-            <div className="flex items-center rounded-lg bg-[#181818] p-1 text-white border border-white/[0.08]">
+            <div className="flex items-center rounded-lg bg-[#181818] p-1 text-white">
               <button
                 onClick={handleLike}
                 className={`flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
@@ -1263,7 +1263,7 @@ function WatchContent() {
             {/* Share */}
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 rounded-lg bg-[#181818] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#222222] border border-white/[0.08] transition-colors cursor-pointer"
+              className="flex items-center gap-2 rounded-lg bg-[#181818] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#222222] transition-colors cursor-pointer"
             >
               <Share2 className="h-4 w-4" />
               <span>Share</span>
@@ -1275,7 +1275,7 @@ function WatchContent() {
                 setIsSaved(!isSaved);
                 showToast(!isSaved ? "Saved to Watch Later" : "Removed from Watch Later");
               }}
-              className={`hidden sm:flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold border border-white/[0.08] transition-colors cursor-pointer ${
+              className={`hidden sm:flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 isSaved ? "bg-white text-black" : "bg-[#181818] text-zinc-200 hover:bg-[#222222]"
               }`}
             >
@@ -1287,10 +1287,10 @@ function WatchContent() {
             <div className="relative">
               <button
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className={`rounded-lg p-2 transition-colors cursor-pointer border ${
+                className={`rounded-lg p-2 transition-colors cursor-pointer ${
                   isMoreMenuOpen
-                    ? "bg-white text-black border-white"
-                    : "bg-[#181818] text-zinc-300 hover:bg-[#222222] border-white/[0.08]"
+                    ? "bg-white text-black"
+                    : "bg-[#181818] text-zinc-300 hover:bg-[#222222]"
                 }`}
                 title="More actions"
               >
@@ -1354,7 +1354,7 @@ function WatchContent() {
         </div>
 
         {/* YouTube-Style Description Box */}
-        <div className="mt-4 rounded-2xl bg-[#111111] hover:bg-[#141414] p-4 text-xs text-zinc-300 transition-colors border border-white/[0.08]">
+        <div className="mt-4 rounded-xl bg-[#111111] hover:bg-[#141414] p-4 text-xs text-zinc-300 transition-colors">
           {/* Views, Date & Hashtags Header */}
           <div className="flex flex-wrap items-center gap-2 font-semibold text-white mb-2">
             <span>{formatViews(currentVideo.viewCount)}</span>
