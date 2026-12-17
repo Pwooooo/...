@@ -4,37 +4,11 @@ import React, { useState } from "react";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
+import { AVATAR_DECORATIONS } from "@/lib/decorations";
 import {
   Check,
   CheckCircle2,
 } from "lucide-react";
-
-const AVATAR_DECORATIONS = [
-  {
-    id: "entropy-decoration",
-    title: "Entropy Decoration",
-    price: "Free",
-    src: "/decorations/entropy-decoration.gif",
-    avatarPosClass: "left-[49.66%] top-[46.75%] w-[57.5%] h-[57.5%]",
-    decoClass: "",
-  },
-  {
-    id: "halo",
-    title: "Halo",
-    price: "Free",
-    src: "/decorations/halo.gif",
-    avatarPosClass: "left-1/2 top-[61%] w-[50%] h-[50%]",
-    decoClass: "scale-[1.15]",
-  },
-  {
-    id: "frozen",
-    title: "Frozen",
-    price: "Free",
-    src: "/decorations/frozen.webp",
-    avatarPosClass: "left-[50.9%] top-[48.6%] w-[62%] h-[62%]",
-    decoClass: "",
-  },
-];
 
 const SUBSCRIPTION_PERKS = [
   "Ad-free viewing across all videos and Shorts",
@@ -44,7 +18,7 @@ const SUBSCRIPTION_PERKS = [
 ];
 
 export default function ShopPage() {
-  const { user } = useAuth();
+  const { user, updateUser, openAuthModal } = useAuth();
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -90,12 +64,24 @@ export default function ShopPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
-                {AVATAR_DECORATIONS.map((deco) => (
+                {AVATAR_DECORATIONS.map((deco) => {
+                  const isEquipped = user?.avatarDecoration === deco.id;
+                  return (
                   <div
                     key={deco.id}
-                    onClick={() => showToast(`${deco.title} equipping is coming soon!`)}
+                    onClick={() => {
+                      if (!user) {
+                        openAuthModal();
+                        return;
+                      }
+                      const next = isEquipped ? "" : deco.id;
+                      updateUser({ avatarDecoration: next });
+                      showToast(next ? `Equipped ${deco.title}!` : `Unequipped ${deco.title}`);
+                    }}
                     onContextMenu={(e) => e.preventDefault()}
-                    className="rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none"
+                    className={`rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none ${
+                      isEquipped ? "ring-1 ring-white/30" : ""
+                    }`}
                   >
                     <div className="flex items-center justify-center py-1.5">
                       <div className="relative h-24 w-24 flex-shrink-0">
@@ -150,12 +136,20 @@ export default function ShopPage() {
                       </div>
                     </div>
 
-                    <div>
-                      <h3 className="text-xs font-semibold text-white">{deco.title}</h3>
-                      <p className="text-xs font-bold text-white mt-0.5">{deco.price}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-semibold text-white">{deco.title}</h3>
+                        <p className="text-xs font-bold text-white mt-0.5">{deco.price}</p>
+                      </div>
+                      {isEquipped && (
+                        <span className="rounded bg-white/[0.1] text-white px-2 py-0.5 text-[10px] font-medium">
+                          Equipped
+                        </span>
+                      )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
 

@@ -18,6 +18,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 import { useNotifications } from "@/context/NotificationContext";
 import NotificationDropdown from "./NotificationDropdown";
 import { getAllCombinedVideos, isShortVideo } from "@/lib/video-storage";
@@ -386,6 +387,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   />
                 )}
               </div>
+              <AvatarDecorationOverlay decorationId={user.avatarDecoration} />
             </button>
 
             {isUserMenuOpen && (

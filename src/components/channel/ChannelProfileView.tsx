@@ -33,6 +33,8 @@ import Link from "next/link";
 import CommunityTab from "@/components/channel/CommunityTab";
 import { getAllCombinedVideos, fetchServerVideos, isUserVideoOwner } from "@/lib/video-storage";
 import VerifiedBadge from "@/components/common/VerifiedBadge";
+import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
+import { AVATAR_DECORATIONS } from "@/lib/decorations";
 import MediaPositionModal, { MediaPosition } from "@/components/channel/MediaPositionModal";
 import { formatSubscribers } from "@/lib/utils";
 import {
@@ -78,6 +80,7 @@ export default function ChannelProfileView({
   const [editAvatarUrl, setEditAvatarUrl] = useState("");
   const [editBannerUrl, setEditBannerUrl] = useState("");
   const [editAvatarPos, setEditAvatarPos] = useState<MediaPosition>({ x: 50, y: 50, zoom: 1 });
+  const [editDecoration, setEditDecoration] = useState("");
   const [editBannerPos, setEditBannerPos] = useState<MediaPosition>({ x: 50, y: 50, zoom: 1 });
   const [positionModal, setPositionModal] = useState<{
     mode: "avatar" | "banner";
@@ -151,6 +154,7 @@ export default function ChannelProfileView({
       setEditAvatarUrl(user.avatarUrl || user.avatar || "");
       setEditBannerUrl(user.bannerUrl || "");
       setEditAvatarPos(user.avatarPosition || { x: 50, y: 50, zoom: 1 });
+      setEditDecoration(user.avatarDecoration || "");
       setEditBannerPos(user.bannerPosition || { x: 50, y: 50, zoom: 1 });
     }
   }, [user, isOwnProfile]);
@@ -312,6 +316,7 @@ export default function ChannelProfileView({
         displayName: user.name || cleanHandle,
         avatarUrl: user.avatarUrl || user.avatar || "",
         avatarPosition: user.avatarPosition,
+        avatarDecoration: user.avatarDecoration || "",
         bannerUrl: user.bannerUrl || "",
         bannerPosition: user.bannerPosition,
         description: user.bio || "Welcome to my Entropy channel!",
@@ -326,6 +331,7 @@ export default function ChannelProfileView({
         displayName: registeredUser.name || cleanHandle,
         avatarUrl: registeredUser.avatarUrl || registeredUser.avatar || "",
         avatarPosition: registeredUser.avatarPosition,
+        avatarDecoration: registeredUser.avatarDecoration || "",
         bannerUrl: registeredUser.bannerUrl || "",
         bannerPosition: registeredUser.bannerPosition,
         description: registeredUser.bio || `Official channel for @${registeredUser.handle}.`,
@@ -339,6 +345,7 @@ export default function ChannelProfileView({
         displayName: channelVideos[0]?.channel?.displayName || cleanHandle,
         avatarUrl: channelVideos[0]?.channel?.avatarUrl || "",
         avatarPosition: undefined,
+        avatarDecoration: "",
         bannerUrl: "",
         bannerPosition: undefined,
         description: `Official channel for @${cleanHandle}. Watch the latest releases and live streams.`,
@@ -492,6 +499,7 @@ export default function ChannelProfileView({
       country: editCountry.trim(),
       avatarUrl: editAvatarUrl.trim(),
       avatarPosition: editAvatarPos,
+      avatarDecoration: editDecoration,
       bannerUrl: editBannerUrl.trim(),
       bannerPosition: editBannerPos,
     });
@@ -618,6 +626,7 @@ export default function ChannelProfileView({
                           <span className="text-[10px] font-semibold">Change</span>
                         </div>
                       </div>
+                      <AvatarDecorationOverlay decorationId={channel.avatarDecoration} />
                       {/* Sky Blue Active Indicator Dot */}
                       <span
                         className="absolute bottom-1 right-1.5 h-4 w-4 rounded-full bg-[#00a8ff] border-2 border-black shadow-md ring-2 ring-[#00a8ff]/20"
@@ -663,6 +672,7 @@ export default function ChannelProfileView({
                           />
                         )}
                       </div>
+                      <AvatarDecorationOverlay decorationId={channel.avatarDecoration} />
                       <span
                         className="absolute bottom-1 right-1.5 h-4 w-4 rounded-full bg-[#00a8ff] border-2 border-black shadow-md ring-2 ring-[#00a8ff]/20"
                         title="Online"
@@ -1116,41 +1126,44 @@ export default function ChannelProfileView({
                   {/* Overlapping Avatar + Controls */}
                   <div className="-mt-9 px-3 flex flex-wrap items-end justify-between gap-3 relative z-10">
                     <div className="flex items-end gap-3.5">
-                      <button
-                        type="button"
-                        disabled={isUploadingMedia !== null}
-                        onClick={() => fileInputRef.current?.click()}
-                        className="relative h-20 w-20 rounded-full border-4 border-[#111111] bg-[#0a0a0a] overflow-hidden flex items-center justify-center flex-shrink-0 group cursor-pointer shadow-lg"
-                        title="Change profile picture"
-                      >
-                        {isVideoMedia(editAvatarUrl) ? (
-                          <video
-                            src={editAvatarUrl}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            style={{
-                              objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
-                              transform: `scale(${editAvatarPos.zoom})`,
-                            }}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <img
-                            src={editAvatarUrl || "/default-avatar.png"}
-                            alt="Avatar Preview"
-                            style={{
-                              objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
-                              transform: `scale(${editAvatarPos.zoom})`,
-                            }}
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                        <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                          <Camera className="h-5 w-5 text-white" />
-                        </div>
-                      </button>
+                      <div className="relative h-20 w-20 flex-shrink-0">
+                        <button
+                          type="button"
+                          disabled={isUploadingMedia !== null}
+                          onClick={() => fileInputRef.current?.click()}
+                          className="relative h-20 w-20 rounded-full border-4 border-[#111111] bg-[#0a0a0a] overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg"
+                          title="Change profile picture"
+                        >
+                          {isVideoMedia(editAvatarUrl) ? (
+                            <video
+                              src={editAvatarUrl}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              style={{
+                                objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
+                                transform: `scale(${editAvatarPos.zoom})`,
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={editAvatarUrl || "/default-avatar.png"}
+                              alt="Avatar Preview"
+                              style={{
+                                objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
+                                transform: `scale(${editAvatarPos.zoom})`,
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Camera className="h-5 w-5 text-white" />
+                          </div>
+                        </button>
+                        <AvatarDecorationOverlay decorationId={editDecoration} />
+                      </div>
 
                       <div className="pb-1">
                         <p className="text-sm font-semibold text-white leading-tight truncate max-w-[180px]">
@@ -1200,6 +1213,52 @@ export default function ChannelProfileView({
                         </>
                       )}
                     </div>
+                  </div>
+                </div>
+
+                {/* Avatar Decoration Picker */}
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-2">
+                    Avatar Decoration
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditDecoration("")}
+                      className={`rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        editDecoration === ""
+                          ? "bg-[#1e1e1e] text-white ring-1 ring-white/30"
+                          : "bg-[#0a0a0a] text-zinc-400 hover:bg-[#171717] hover:text-zinc-200"
+                      }`}
+                    >
+                      <div className="h-9 w-9 rounded-full border border-dashed border-white/20 flex items-center justify-center text-[10px] text-zinc-500">
+                        Off
+                      </div>
+                      <span>None</span>
+                    </button>
+                    {AVATAR_DECORATIONS.map((deco) => {
+                      const active = editDecoration === deco.id;
+                      return (
+                        <button
+                          key={deco.id}
+                          type="button"
+                          onClick={() => setEditDecoration(deco.id)}
+                          className={`rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#1e1e1e] text-white ring-1 ring-white/30"
+                              : "bg-[#0a0a0a] text-zinc-400 hover:bg-[#171717] hover:text-zinc-200"
+                          }`}
+                        >
+                          <img
+                            src={deco.src}
+                            alt={deco.title}
+                            draggable={false}
+                            className="h-9 w-9 object-contain pointer-events-none select-none"
+                          />
+                          <span className="truncate max-w-full">{deco.title.replace(" Decoration", "")}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
