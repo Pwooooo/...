@@ -1295,7 +1295,7 @@ export default function ChannelProfileView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+                  className="btn-white px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
                   Save Changes
                 </button>

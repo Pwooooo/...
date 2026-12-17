@@ -254,7 +254,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="rounded-lg bg-white hover:bg-zinc-200 text-black px-6 py-2 text-xs font-bold transition-all cursor-pointer"
+                className="btn-white px-6 py-2 text-xs font-semibold cursor-pointer"
               >
                 Sign In
               </button>

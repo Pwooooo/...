@@ -463,7 +463,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-white hover:bg-zinc-200 text-black py-2.5 text-xs font-bold transition-all cursor-pointer mt-2"
+                className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer mt-2"
               >
                 {authMode === "signin" ? "Sign In" : "Create Account"}
               </button>

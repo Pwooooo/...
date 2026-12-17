@@ -1235,7 +1235,7 @@ function WatchContent() {
                 className={`ml-3 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                   isSubscribed
                     ? "bg-[#181818] text-zinc-300 hover:bg-[#222222] border border-white/[0.08] flex items-center gap-1.5"
-                    : "bg-white text-black hover:bg-zinc-200"
+                    : "btn-white"
                 }`}
               >
                 {isSubscribed && <Bell className="h-3.5 w-3.5" />}
@@ -1441,7 +1441,7 @@ function WatchContent() {
                   </button>
                   <button
                     type="submit"
-                    className="rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                    className="btn-white px-4 py-1.5 text-xs font-semibold cursor-pointer"
                   >
                     Comment
                   </button>
