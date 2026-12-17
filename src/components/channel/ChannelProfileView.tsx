@@ -23,6 +23,9 @@ import {
   UserX,
   ExternalLink,
   Link as LinkIcon,
+  ImagePlus,
+  Move,
+  Trash2,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { VideoItem } from "@/types";
@@ -972,135 +975,40 @@ export default function ChannelProfileView({
           />
 
           <div
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#141414] border border-white/[0.08] p-6 shadow-2xl text-white z-10 animate-in zoom-in-95 duration-200"
+            className="relative w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl bg-[#111111] border border-white/[0.08] shadow-2xl text-white z-10 animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Pencil className="h-4 w-4 text-zinc-400" />
-                <span>Edit Profile</span>
-              </h3>
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#111111] shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] border border-white/[0.06]">
+                  <Pencil className="h-3.5 w-3.5 text-zinc-300" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-white leading-tight">Edit Profile</h3>
+                  <p className="text-[11px] text-zinc-500">Customize how your channel appears</p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {editError && (
-              <div className="mt-3 p-3 rounded-xl bg-red-950/60 border border-red-500/30 text-xs text-red-200">
-                {editError}
-              </div>
-            )}
+            <form onSubmit={handleSaveProfile} className="flex flex-col min-h-0 flex-1">
+              <div className="overflow-y-auto px-6 py-5 space-y-5">
+                {editError && (
+                  <div className="p-3 rounded-lg bg-red-950/50 border border-red-500/30 text-xs text-red-200">
+                    {editError}
+                  </div>
+                )}
 
-            <form onSubmit={handleSaveProfile} className="space-y-4 pt-4">
-              <div>
-                <div className="flex justify-between items-center mb-1.5">
-                  <label className="block text-xs font-semibold text-zinc-400">
-                    Display Name
-                  </label>
-                  <span className="text-[11px] text-zinc-500 font-mono">
-                    {editName.length}/20
-                  </span>
-                </div>
-                <input
-                  type="text"
-                  required
-                  minLength={3}
-                  maxLength={20}
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between items-center mb-1.5">
-                  <label className="block text-xs font-semibold text-zinc-400">
-                    Channel Handle
-                  </label>
-                  <span className="text-[11px] text-zinc-500 font-mono">
-                    {editHandle.replace(/^@/, "").length}/30
-                  </span>
-                </div>
-                <div className="flex items-center rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 focus-within:border-white/20 transition-colors">
-                  <span className="text-zinc-500 text-xs font-mono select-none">@</span>
-                  <input
-                    type="text"
-                    required
-                    minLength={3}
-                    maxLength={30}
-                    value={editHandle.replace(/^@/, "")}
-                    onChange={(e) => setEditHandle(e.target.value)}
-                    className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none ml-1 font-mono"
-                  />
-                </div>
-                <p className="text-[10px] text-zinc-500 mt-1">
-                  3–30 chars. Letters, numbers, and _ - . · (cannot start or end with separators).
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-400 mb-1.5">
-                  Bio / Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={editBio}
-                  onChange={(e) => setEditBio(e.target.value)}
-                  placeholder="Tell your viewers about yourself..."
-                  className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-400 mb-1.5">
-                  Country / Location
-                </label>
-                <input
-                  type="text"
-                  value={editCountry}
-                  onChange={(e) => setEditCountry(e.target.value)}
-                  placeholder="e.g. United States, Germany, Japan"
-                  className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
-                />
-              </div>
-
-              {/* Channel Banner (static or animated) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-zinc-400">
-                    Channel Banner
-                  </label>
-                  <span className="text-[10px] text-zinc-500">
-                    PNG, JPG, GIF, WebP, MP4, WebM
-                  </span>
-                </div>
-                <div className="relative h-24 w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] overflow-hidden mb-2 flex items-center justify-center">
-                  {editBannerUrl ? (
-                    isVideoMedia(editBannerUrl) ? (
-                      <video
-                        src={editBannerUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={editBannerUrl}
-                        alt="Banner Preview"
-                        className="h-full w-full object-cover"
-                      />
-                    )
-                  ) : (
-                    <span className="text-[11px] text-zinc-500">No banner set</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
+                {/* Visual Channel Header Editor (Banner + Overlapping Avatar) */}
+                <div>
                   <input
                     type="file"
                     ref={bannerInputRef}
@@ -1108,72 +1016,6 @@ export default function ChannelProfileView({
                     onChange={(e) => handleMediaFileSelect(e, "banner")}
                     className="hidden"
                   />
-                  <button
-                    type="button"
-                    disabled={isUploadingMedia !== null}
-                    onClick={() => bannerInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
-                  >
-                    {isUploadingMedia === "banner" ? "Uploading..." : "Upload Banner"}
-                  </button>
-                  {editBannerUrl && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPositionModal({
-                          mode: "banner",
-                          previewUrl: editBannerUrl,
-                          isVideo: isVideoMedia(editBannerUrl),
-                          isAnimated: true,
-                          file: null,
-                        })
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-[#0a0a0a] hover:bg-zinc-900 border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      Reposition
-                    </button>
-                  )}
-                  {editBannerUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setEditBannerUrl("")}
-                      className="px-3 py-1.5 rounded-lg bg-[#0a0a0a] hover:bg-zinc-900 border border-white/[0.08] text-zinc-400 hover:text-red-400 text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Profile Picture (static or animated) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-zinc-400">
-                    Profile Picture
-                  </label>
-                  <span className="text-[10px] text-zinc-500">
-                    PNG, JPG, GIF, WebP, MP4, WebM
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-full border border-white/10 bg-zinc-900 overflow-hidden flex items-center justify-center flex-shrink-0">
-                    {isVideoMedia(editAvatarUrl) ? (
-                      <video
-                        src={editAvatarUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={editAvatarUrl || "/default-avatar.png"}
-                        alt="Avatar Preview"
-                        className="h-full w-full object-cover"
-                      />
-                    )}
-                  </div>
                   <input
                     type="file"
                     ref={fileInputRef}
@@ -1181,54 +1023,279 @@ export default function ChannelProfileView({
                     onChange={(e) => handleMediaFileSelect(e, "avatar")}
                     className="hidden"
                   />
-                  <button
-                    type="button"
-                    disabled={isUploadingMedia !== null}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
-                  >
-                    {isUploadingMedia === "avatar" ? "Uploading..." : "Upload New Image"}
-                  </button>
-                  {editAvatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPositionModal({
-                          mode: "avatar",
-                          previewUrl: editAvatarUrl,
-                          isVideo: isVideoMedia(editAvatarUrl),
-                          isAnimated: true,
-                          file: null,
-                        })
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-[#0a0a0a] hover:bg-zinc-900 border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      Reposition
-                    </button>
-                  )}
-                  {editAvatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setEditAvatarUrl("")}
-                      className="px-3 py-1.5 rounded-lg bg-[#0a0a0a] hover:bg-zinc-900 border border-white/[0.08] text-zinc-400 hover:text-red-400 text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  )}
+
+                  {/* Banner Preview */}
+                  <div className="relative h-32 w-full rounded-xl bg-[#0a0a0a] border border-white/[0.07] overflow-hidden group flex items-center justify-center">
+                    {editBannerUrl ? (
+                      isVideoMedia(editBannerUrl) ? (
+                        <video
+                          src={editBannerUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          style={{
+                            objectPosition: `${editBannerPos.x}% ${editBannerPos.y}%`,
+                            transform: `scale(${editBannerPos.zoom})`,
+                          }}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={editBannerUrl}
+                          alt="Banner Preview"
+                          style={{
+                            objectPosition: `${editBannerPos.x}% ${editBannerPos.y}%`,
+                            transform: `scale(${editBannerPos.zoom})`,
+                          }}
+                          className="h-full w-full object-cover"
+                        />
+                      )
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isUploadingMedia !== null}
+                        onClick={() => bannerInputRef.current?.click()}
+                        className="flex flex-col items-center gap-1.5 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+                      >
+                        <ImagePlus className="h-5 w-5" />
+                        <span className="text-xs font-medium">
+                          {isUploadingMedia === "banner" ? "Uploading banner..." : "Add channel banner"}
+                        </span>
+                        <span className="text-[10px] text-zinc-600">PNG, JPG, GIF, WebP, MP4, WebM</span>
+                      </button>
+                    )}
+
+                    {/* Subtle gradient for action legibility */}
+                    {editBannerUrl && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
+                    )}
+
+                    {/* Banner Action Controls */}
+                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isUploadingMedia !== null}
+                        onClick={() => bannerInputRef.current?.click()}
+                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm border border-white/10 text-white text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Camera className="h-3.5 w-3.5" />
+                        <span>{isUploadingMedia === "banner" ? "Uploading..." : editBannerUrl ? "Change" : "Upload"}</span>
+                      </button>
+                      {editBannerUrl && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPositionModal({
+                                mode: "banner",
+                                previewUrl: editBannerUrl,
+                                isVideo: isVideoMedia(editBannerUrl),
+                                isAnimated: true,
+                                file: null,
+                              })
+                            }
+                            className="p-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm border border-white/10 text-zinc-200 hover:text-white transition-colors cursor-pointer"
+                            title="Reposition banner"
+                          >
+                            <Move className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditBannerUrl("")}
+                            className="p-1.5 rounded-lg bg-black/70 hover:bg-red-950/90 backdrop-blur-sm border border-white/10 text-zinc-300 hover:text-red-400 transition-colors cursor-pointer"
+                            title="Remove banner"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Overlapping Avatar + Controls */}
+                  <div className="-mt-9 px-3 flex flex-wrap items-end justify-between gap-3 relative z-10">
+                    <div className="flex items-end gap-3.5">
+                      <button
+                        type="button"
+                        disabled={isUploadingMedia !== null}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="relative h-20 w-20 rounded-full border-4 border-[#111111] bg-[#0a0a0a] overflow-hidden flex items-center justify-center flex-shrink-0 group cursor-pointer shadow-lg"
+                        title="Change profile picture"
+                      >
+                        {isVideoMedia(editAvatarUrl) ? (
+                          <video
+                            src={editAvatarUrl}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            style={{
+                              objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
+                              transform: `scale(${editAvatarPos.zoom})`,
+                            }}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={editAvatarUrl || "/default-avatar.png"}
+                            alt="Avatar Preview"
+                            style={{
+                              objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
+                              transform: `scale(${editAvatarPos.zoom})`,
+                            }}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                          <Camera className="h-5 w-5 text-white" />
+                        </div>
+                      </button>
+
+                      <div className="pb-1">
+                        <p className="text-sm font-semibold text-white leading-tight truncate max-w-[180px]">
+                          {editName || "Your Name"}
+                        </p>
+                        <p className="text-xs text-zinc-500 font-mono truncate max-w-[180px]">
+                          @{editHandle.replace(/^@/, "") || "handle"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 pb-1">
+                      <button
+                        type="button"
+                        disabled={isUploadingMedia !== null}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] border border-white/[0.08] disabled:opacity-50 text-white text-[11px] font-medium transition-colors cursor-pointer"
+                      >
+                        {isUploadingMedia === "avatar" ? "Uploading..." : "Change Avatar"}
+                      </button>
+                      {editAvatarUrl && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPositionModal({
+                                mode: "avatar",
+                                previewUrl: editAvatarUrl,
+                                isVideo: isVideoMedia(editAvatarUrl),
+                                isAnimated: true,
+                                file: null,
+                              })
+                            }
+                            className="p-1.5 rounded-lg bg-[#0a0a0a] hover:bg-[#1a1a1a] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                            title="Reposition avatar"
+                          >
+                            <Move className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditAvatarUrl("")}
+                            className="p-1.5 rounded-lg bg-[#0a0a0a] hover:bg-red-950/60 border border-white/[0.08] text-zinc-400 hover:text-red-400 transition-colors cursor-pointer"
+                            title="Remove avatar"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Name & Handle Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                  <div>
+                    <div className="flex justify-between items-center mb-1.5">
+                      <label className="block text-xs font-medium text-zinc-300">
+                        Display Name
+                      </label>
+                      <span className="text-[11px] text-zinc-500 font-mono">
+                        {editName.length}/20
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      minLength={3}
+                      maxLength={20}
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none focus:border-white/25 transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-center mb-1.5">
+                      <label className="block text-xs font-medium text-zinc-300">
+                        Channel Handle
+                      </label>
+                      <span className="text-[11px] text-zinc-500 font-mono">
+                        {editHandle.replace(/^@/, "").length}/30
+                      </span>
+                    </div>
+                    <div className="flex items-center rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 focus-within:border-white/25 transition-colors">
+                      <span className="text-zinc-500 text-xs font-mono select-none">@</span>
+                      <input
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={30}
+                        value={editHandle.replace(/^@/, "")}
+                        onChange={(e) => setEditHandle(e.target.value)}
+                        className="w-full bg-transparent text-xs text-white placeholder-zinc-600 outline-none ml-1 font-mono"
+                      />
+                    </div>
+                    <p className="text-[10px] text-zinc-500 mt-1">
+                      3–30 chars · letters, numbers, _ - . ·
+                    </p>
+                  </div>
+                </div>
+
+                {/* Bio */}
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Bio / Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editBio}
+                    onChange={(e) => setEditBio(e.target.value)}
+                    placeholder="Tell your viewers about yourself..."
+                    className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2.5 text-xs text-white placeholder-zinc-600 outline-none focus:border-white/25 transition-colors resize-none leading-relaxed"
+                  />
+                </div>
+
+                {/* Country / Location */}
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Country / Location
+                  </label>
+                  <div className="flex items-center gap-2 rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 focus-within:border-white/25 transition-colors">
+                    <Globe className="h-3.5 w-3.5 text-zinc-500 flex-shrink-0" />
+                    <input
+                      type="text"
+                      value={editCountry}
+                      onChange={(e) => setEditCountry(e.target.value)}
+                      placeholder="e.g. United States, Germany, Japan"
+                      className="w-full bg-transparent text-xs text-white placeholder-zinc-600 outline-none"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/[0.08]">
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-white/[0.07] bg-[#111111] shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-bold transition-colors cursor-pointer shadow-md"
+                  className="px-5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition-colors cursor-pointer shadow-sm"
                 >
                   Save Changes
                 </button>
