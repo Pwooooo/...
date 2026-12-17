@@ -1188,7 +1188,7 @@ function WatchContent() {
         </h1>
 
         {/* Channel & Engagement Actions Bar */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-zinc-900">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-4 pb-1">
           {/* Channel Info & Subscribe */}
           <div className="flex items-center gap-3">
             <Link href={`/@${(currentVideo.channel.handle || currentVideo.channel.displayName).replace(/^@/, "")}`}>
