@@ -21,6 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 import NotificationDropdown from "./NotificationDropdown";
 import { getAllCombinedVideos, isShortVideo } from "@/lib/video-storage";
+import { useChristmasMode } from "@/lib/christmas-mode";
 
 interface NavbarProps {
   onToggleSidebar?: () => void;
@@ -35,6 +36,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const { user, openAuthModal, logout } = useAuth();
   const { unreadCount } = useNotifications();
+  const [christmasMode] = useChristmasMode();
   const router = useRouter();
 
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -174,13 +176,15 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
         >
           <Menu className="h-5 w-5 text-zinc-300" />
         </button>
-        <Link href="/" className="-ml-1.5 flex items-center gap-0 group">
+        <Link href="/" className={`flex items-center group ${christmasMode ? "-ml-1.5 gap-0" : "gap-2"}`}>
           <img
-            src="/christmas-entropy.png"
+            src={christmasMode ? "/christmas-entropy.png" : "/entropy-icon.png"}
             alt="Entropy"
-            className="h-12 w-12 object-contain group-hover:scale-105 transition-transform"
+            className={`object-contain group-hover:scale-105 transition-transform ${
+              christmasMode ? "h-12 w-12" : "h-8 w-8"
+            }`}
           />
-          <span className="-ml-1.5 font-bold text-[17px] tracking-tight text-white hidden sm:inline">
+          <span className={`font-bold text-[17px] tracking-tight text-white hidden sm:inline ${christmasMode ? "-ml-1.5" : ""}`}>
             Entropy
           </span>
         </Link>

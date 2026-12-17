@@ -22,11 +22,13 @@ import {
   PanelLeft,
   ExternalLink,
   ChevronRight,
+  Snowflake,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 import SnowOverlay from "@/components/ambient/SnowOverlay";
+import { useChristmasMode } from "@/lib/christmas-mode";
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -64,6 +66,7 @@ function SidebarContent({
   const router = useRouter();
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
+  const [christmasMode, setChristmasMode] = useChristmasMode();
 
   const [isCollapsed, setIsCollapsed] = useState(collapsed);
 
@@ -282,7 +285,9 @@ function SidebarContent({
 
         {/* Slide-over Drawer */}
         <aside className="relative flex h-full w-60 flex-col bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
-          <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
+          {christmasMode && (
+            <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
+          )}
           {/* Header: Collapse Icon */}
           <div className="flex items-center justify-end px-2 pt-1 pb-3 mb-1">
             <button
@@ -339,7 +344,9 @@ function SidebarContent({
       <>
         <div className="hidden md:block flex-shrink-0 w-16" aria-hidden="true" />
         <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none overflow-y-auto font-sidebar">
-          <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-16 z-10 select-none" />
+          {christmasMode && (
+            <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-16 z-10 select-none" />
+          )}
           <button
             type="button"
             onClick={handleToggleCollapse}
@@ -347,7 +354,11 @@ function SidebarContent({
             title="Expand sidebar"
             aria-label="Expand sidebar"
           >
-            <img src="/christmas-entropy.png" alt="Expand sidebar" className="h-10 w-10 scale-125 object-contain" />
+            <img
+              src={christmasMode ? "/christmas-entropy.png" : "/entropy-icon.png"}
+              alt="Expand sidebar"
+              className={christmasMode ? "h-10 w-10 scale-125 object-contain" : "h-7 w-7 object-contain"}
+            />
           </button>
           <button
             type="button"
@@ -403,16 +414,21 @@ function SidebarContent({
     <>
       <div className="hidden md:block flex-shrink-0 w-60" aria-hidden="true" />
       <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none font-sidebar">
-        <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
+        {christmasMode && (
+          <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
+        )}
         {/* Top Header: Brand Logo + Collapse Button */}
-        <div className="flex items-center justify-between pl-0 pr-3 pt-0.5 pb-4 mb-1">
-          <Link href="/" className="-ml-1 flex items-center gap-0 group">
+        <div className={cn("flex items-center justify-between pt-0.5 pb-4 mb-1", christmasMode ? "pl-0 pr-3" : "px-3")}>
+          <Link href="/" className={cn("flex items-center group", christmasMode ? "-ml-1 gap-0" : "gap-2.5")}>
             <img
-              src="/christmas-entropy.png"
+              src={christmasMode ? "/christmas-entropy.png" : "/entropy-icon.png"}
               alt="Entropy"
-              className="h-14 w-14 object-contain group-hover:scale-105 transition-transform"
+              className={cn(
+                "object-contain group-hover:scale-105 transition-transform",
+                christmasMode ? "h-14 w-14" : "h-8 w-8"
+              )}
             />
-            <span className="-ml-1.5 font-bold text-[18px] tracking-tight text-white">
+            <span className={cn("font-bold text-[18px] tracking-tight text-white", christmasMode && "-ml-1.5")}>
               Entropy
             </span>
           </Link>
@@ -457,6 +473,27 @@ function SidebarContent({
             </div>
           );
         })}
+      </div>
+      <div className="mt-auto pt-4">
+        <button
+          type="button"
+          onClick={() => setChristmasMode(!christmasMode)}
+          className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-xs font-medium text-[#aaaaaa] hover:text-[#f1f1f1] hover:bg-white/[0.06] transition-colors cursor-pointer"
+          title={christmasMode ? "Switch to standard mode" : "Switch to Christmas mode"}
+        >
+          <span className="flex items-center gap-3">
+            <Snowflake className={cn("h-4 w-4", christmasMode ? "text-white" : "text-[#666666]")} />
+            <span>{christmasMode ? "Christmas Mode" : "Standard Mode"}</span>
+          </span>
+          <span
+            className={cn(
+              "text-[10px] font-semibold px-1.5 py-0.5 rounded",
+              christmasMode ? "bg-white/[0.12] text-[#f1f1f1]" : "bg-white/[0.04] text-[#777777]"
+            )}
+          >
+            {christmasMode ? "ON" : "OFF"}
+          </span>
+        </button>
       </div>
     </aside>
     </>

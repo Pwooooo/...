@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { validateDisplayName, validateHandle } from "@/lib/user-validation";
+import { useChristmasMode } from "@/lib/christmas-mode";
 
 const QUALITY_OPTIONS = [
   { value: "Auto", label: "Auto (Adaptive)" },
@@ -175,6 +176,7 @@ const SETTINGS_SECTIONS = [
 export default function SettingsPage() {
   const { user, openAuthModal, updateUser } = useAuth();
   const [activeSection, setActiveSection] = useState("profile");
+  const [christmasMode, setChristmasMode] = useChristmasMode();
 
   // Profile form state
   const [name, setName] = useState("");
@@ -608,6 +610,19 @@ export default function SettingsPage() {
                   checked={settings.ambientGlow}
                   onChange={() => updateSetting("ambientGlow", !settings.ambientGlow)}
                   label="Ambient Glow Lighting"
+                />
+              </div>
+
+              {/* Christmas Mode */}
+              <div className="flex items-center justify-between py-3">
+                <div>
+                  <p className="text-sm font-semibold text-white">Christmas Mode</p>
+                  <p className="text-xs text-zinc-400">Show winter snowfall in the sidebar and Christmas Entropy logo</p>
+                </div>
+                <BoxToggle
+                  checked={christmasMode}
+                  onChange={() => setChristmasMode(!christmasMode)}
+                  label="Christmas Mode"
                 />
               </div>
             </div>
