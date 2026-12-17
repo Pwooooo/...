@@ -534,26 +534,20 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
 
         {/* Control Overlay */}
         {!isAdPlaying && (
-        <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/90 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="font-mono bg-black/60 px-2 py-0.5 rounded-md border border-white/10">
-              Press [Space] to pause • [F] for Fullscreen
-            </span>
-          </div>
-
-          {/* Center Big Play/Pause Button on Pause */}
+        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 p-3 sm:p-4">
+          {/* Center Big Play Button on Pause */}
           {!isPlaying && (
             <button
               onClick={togglePlay}
-              className="self-center rounded-full bg-white text-black p-4 shadow-2xl hover:scale-110 transition-transform cursor-pointer"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md text-white p-4 shadow-2xl hover:scale-105 transition-all cursor-pointer"
               aria-label="Play video"
             >
-              <Play className="h-8 w-8 fill-black translate-x-0.5" />
+              <Play className="h-7 w-7 fill-white translate-x-0.5" />
             </button>
           )}
 
           {/* Bottom Bar */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
             {/* YouTube-Style Segmented Timeline with Chapter Gaps and Hover Preview */}
             <div
               className="group/timeline relative w-full h-4 flex items-center cursor-pointer select-none py-1"
@@ -563,7 +557,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               {/* Hover Tooltip with Chapter Title and Most Watched Indicator */}
               {hoverTime !== null && (
                 <div
-                  className="absolute bottom-6 -translate-x-1/2 bg-black/95 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-xl text-xs text-white pointer-events-none shadow-2xl z-30 flex flex-col items-center gap-0.5"
+                  className="absolute bottom-6 -translate-x-1/2 bg-[#111111]/95 backdrop-blur-md border border-white/[0.1] px-2.5 py-1.5 rounded-lg text-xs text-white pointer-events-none shadow-2xl z-30 flex flex-col items-center gap-0.5"
                   style={{ left: `${hoverPos}%` }}
                 >
                   {hoverTime >= 480 && hoverTime <= 680 && (
@@ -571,7 +565,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       Most watched
                     </span>
                   )}
-                  <span className="font-mono text-xs font-bold">{formatDuration(Math.floor(hoverTime))}</span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">{formatDuration(Math.floor(hoverTime))}</span>
                   {chapters.length > 0 && (
                     <span className="text-[10px] text-zinc-400 max-w-[160px] truncate">
                       {(chapters.slice().reverse().find((c) => hoverTime >= c.seconds) || chapters[0]).title}
@@ -582,7 +576,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
 
               {/* Segmented Timeline Track (YouTube Style with 2px gaps between chapters) */}
               {duration > 0 && chapters.length > 0 ? (
-                <div className="absolute inset-x-0 h-1 group-hover/timeline:h-2 flex gap-[2px] transition-all duration-150 pointer-events-none z-10">
+                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[5px] flex gap-[2px] transition-all duration-150 pointer-events-none z-10">
                   {chapters.map((ch, idx) => {
                     const nextChapter = chapters[idx + 1];
                     const chStart = ch.seconds;
@@ -601,7 +595,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                     return (
                       <div
                         key={ch.id}
-                        className="relative h-full bg-white/20 overflow-hidden rounded-[1px]"
+                        className="relative h-full bg-white/25 overflow-hidden rounded-full"
                         style={{ width: `${widthPercent}%` }}
                       >
                         <div
@@ -613,7 +607,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   })}
                 </div>
               ) : (
-                <div className="absolute inset-x-0 h-1 group-hover/timeline:h-2 bg-white/20 rounded-[1px] overflow-hidden pointer-events-none z-10 transition-all duration-150">
+                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[5px] bg-white/25 rounded-full overflow-hidden pointer-events-none z-10 transition-all duration-150">
                   <div
                     className="h-full bg-white"
                     style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
@@ -638,29 +632,24 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               />
             </div>
 
-            <div className="flex items-center justify-between text-white text-xs">
-              {/* Left Controls */}
-              <div className="flex items-center gap-3">
-                <button onClick={togglePlay} className="hover:text-zinc-300 transition-colors cursor-pointer">
-                  {isPlaying ? <Pause className="h-5 w-5 fill-white" /> : <Play className="h-5 w-5 fill-white" />}
-                </button>
-
+            <div className="flex items-center justify-between gap-2 text-white text-xs">
+              {/* Left Pill Controls */}
+              <div className="flex items-center gap-2 min-w-0">
                 <button
-                  onClick={() => {
-                    if (videoRef.current) videoRef.current.currentTime -= 10;
-                  }}
-                  className="hover:text-zinc-300 transition-colors cursor-pointer"
-                  title="Rewind 10s (J)"
+                  onClick={togglePlay}
+                  className="h-9 w-9 flex items-center justify-center rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md text-white transition-colors cursor-pointer shrink-0"
+                  aria-label={isPlaying ? "Pause" : "Play"}
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  {isPlaying ? <Pause className="h-4 w-4 fill-white" /> : <Play className="h-4 w-4 fill-white translate-x-0.5" />}
                 </button>
 
-                <div className="flex items-center gap-2 group/volume">
-                  <button onClick={toggleMute} className="hover:text-zinc-300 cursor-pointer" title="Mute (M)">
+                {/* Volume Pill (Example 4 style) */}
+                <div className="h-9 flex items-center gap-2 px-3 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md transition-colors shrink-0">
+                  <button onClick={toggleMute} className="hover:text-zinc-200 cursor-pointer flex items-center" title="Mute (M)">
                     {isMuted || volume === 0 ? (
-                      <VolumeX className="h-5 w-5 text-zinc-400" />
+                      <VolumeX className="h-4 w-4 text-zinc-400" />
                     ) : (
-                      <Volume2 className="h-5 w-5" />
+                      <Volume2 className="h-4 w-4 text-white" />
                     )}
                   </button>
                   <input
@@ -670,52 +659,67 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                     step={0.05}
                     value={isMuted ? 0 : volume}
                     onChange={handleVolumeChange}
-                    className="w-16 h-1 bg-zinc-700 rounded appearance-none cursor-pointer accent-white"
+                    className="w-14 sm:w-16 h-1 bg-white/30 rounded-full appearance-none cursor-pointer accent-white"
                   />
                 </div>
 
-                <div className="flex items-center gap-1 font-mono text-zinc-300">
+                {/* Time Pill */}
+                <div className="h-9 flex items-center gap-1 px-3.5 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-medium text-white tabular-nums shrink-0">
                   <span>{formatDuration(Math.floor(currentTime))}</span>
-                  <span>/</span>
-                  <span>{formatDuration(Math.floor(duration))}</span>
-                  {chapters.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowChaptersDrawer((prev) => !prev);
-                        if (onToggleChapters) onToggleChapters();
-                      }}
-                      className="inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-white font-sans font-medium ml-1.5 px-2 py-0.5 rounded-md hover:bg-white/10 transition-colors cursor-pointer group/chap"
-                      title="Click to view chapters & most watched parts"
-                    >
-                      <span className="truncate max-w-[130px] sm:max-w-[200px] md:max-w-[240px]">
-                        • {(chapters.slice().reverse().find((c) => currentTime >= c.seconds) || chapters[0]).title}
-                      </span>
-                      <ChevronRight className="h-3.5 w-3.5 text-zinc-400 group-hover/chap:text-white group-hover/chap:translate-x-0.5 transition-all flex-shrink-0" />
-                    </button>
-                  )}
+                  <span className="text-white/50">/</span>
+                  <span className="text-white/80">{formatDuration(Math.floor(duration))}</span>
                 </div>
+
+                {/* Active Chapter Pill */}
+                {chapters.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowChaptersDrawer((prev) => !prev);
+                      if (onToggleChapters) onToggleChapters();
+                    }}
+                    className="hidden sm:inline-flex h-9 items-center gap-1 px-3.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md text-xs text-white font-medium transition-colors cursor-pointer group/chap min-w-0"
+                    title="Click to view chapters"
+                  >
+                    <span className="truncate max-w-[140px] md:max-w-[220px]">
+                      {(chapters.slice().reverse().find((c) => currentTime >= c.seconds) || chapters[0]).title}
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-white/70 group-hover/chap:text-white group-hover/chap:translate-x-0.5 transition-all flex-shrink-0" />
+                  </button>
+                )}
               </div>
 
-              {/* Right Controls */}
-              <div className="flex items-center gap-4 relative">
+              {/* Right Pill Controls (Example 3 style) */}
+              <div className="h-9 flex items-center gap-1 px-1.5 rounded-full bg-black/55 backdrop-blur-md relative shrink-0">
+                <button
+                  onClick={() => {
+                    if (videoRef.current) videoRef.current.currentTime -= 10;
+                  }}
+                  className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
+                  title="Rewind 10s (J)"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+
                 {levels.length > 0 && (
                   <div className="relative">
                     <button
                       onClick={() => setShowSettings(!showSettings)}
-                      className="hover:text-zinc-300 transition-colors cursor-pointer"
+                      className={`h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors cursor-pointer ${
+                        showSettings ? "bg-white/15 text-white" : "text-white/90 hover:text-white"
+                      }`}
                       title="Playback Quality"
                     >
-                      <Settings className="h-5 w-5" />
+                      <Settings className="h-4 w-4" />
                     </button>
 
                     {showSettings && (
-                      <div className="absolute right-0 bottom-8 bg-zinc-950 border border-white/20 rounded-xl p-1.5 shadow-2xl flex flex-col gap-1 w-32 z-50">
+                      <div className="absolute right-0 bottom-10 bg-[#111111]/95 backdrop-blur-md border border-white/[0.08] rounded-xl p-1.5 space-y-1 shadow-2xl flex flex-col w-32 z-50">
                         <button
                           onClick={() => handleQualityChange(-1)}
-                          className={`text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                            currentLevel === -1 ? "font-bold bg-white text-black" : "text-zinc-300 hover:bg-zinc-900"
+                          className={`text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                            currentLevel === -1 ? "bg-white/[0.12] text-white font-semibold" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
                           }`}
                         >
                           Auto
@@ -724,8 +728,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                           <button
                             key={lvl.id}
                             onClick={() => handleQualityChange(lvl.id)}
-                            className={`text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                              currentLevel === lvl.id ? "font-bold bg-white text-black" : "text-zinc-300 hover:bg-zinc-900"
+                            className={`text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                              currentLevel === lvl.id ? "bg-white/[0.12] text-white font-semibold" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
                             }`}
                           >
                             {lvl.height}p
@@ -736,7 +740,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   </div>
                 )}
 
-                {/* Miniplayer (In-app or native Picture-in-Picture) */}
+                {/* Miniplayer */}
                 <button
                   type="button"
                   onClick={() => {
@@ -750,10 +754,10 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       }
                     }
                   }}
-                  className="hover:text-zinc-300 transition-colors cursor-pointer"
+                  className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
                   title="Miniplayer (i)"
                 >
-                  <PictureInPicture2 className="h-5 w-5" />
+                  <PictureInPicture2 className="h-4 w-4" />
                 </button>
 
                 {/* Theater Mode */}
@@ -761,17 +765,21 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   <button
                     type="button"
                     onClick={onToggleTheater}
-                    className={`hover:text-zinc-300 transition-colors cursor-pointer ${
-                      isTheaterMode ? "text-white" : "text-zinc-400"
+                    className={`h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors cursor-pointer ${
+                      isTheaterMode ? "text-white" : "text-white/80 hover:text-white"
                     }`}
                     title={isTheaterMode ? "Default view (t)" : "Theater mode (t)"}
                   >
-                    <RectangleHorizontal className="h-5 w-5" />
+                    <RectangleHorizontal className="h-4 w-4" />
                   </button>
                 )}
 
-                <button onClick={toggleFullscreen} className="hover:text-zinc-300 transition-colors cursor-pointer" title="Fullscreen (F)">
-                  {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+                <button
+                  onClick={toggleFullscreen}
+                  className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
+                  title="Fullscreen (F)"
+                >
+                  {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                 </button>
               </div>
             </div>
