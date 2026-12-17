@@ -1304,7 +1304,7 @@ function WatchContent() {
 
               {isMoreMenuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-52 rounded-2xl bg-[#141414] border border-white/[0.08] p-1.5 shadow-2xl z-40 animate-in fade-in slide-in-from-top-1 duration-150 select-none"
+                  className="absolute right-0 top-full mt-2 w-52 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 space-y-1 shadow-2xl z-40 animate-in fade-in slide-in-from-top-1 duration-150 select-none"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -1312,7 +1312,7 @@ function WatchContent() {
                       setIsMoreMenuOpen(false);
                       showToast("Transcript opened");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
                   >
                     <FileText className="h-4 w-4 text-zinc-400" />
                     <span>Show transcript</span>
@@ -1323,7 +1323,7 @@ function WatchContent() {
                       setIsMoreMenuOpen(false);
                       showToast("Clip editor opened");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
                   >
                     <Scissors className="h-4 w-4 text-zinc-400" />
                     <span>Clip</span>
@@ -1334,7 +1334,7 @@ function WatchContent() {
                       setIsMoreMenuOpen(false);
                       showToast("Saved to playlist");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
                   >
                     <ListPlus className="h-4 w-4 text-zinc-400" />
                     <span>Save to playlist</span>
@@ -1347,7 +1347,7 @@ function WatchContent() {
                       setIsMoreMenuOpen(false);
                       showToast("Report submitted");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
                   >
                     <Flag className="h-4 w-4 text-zinc-400" />
                     <span>Report</span>
@@ -1532,7 +1532,7 @@ function WatchContent() {
                                     className="fixed inset-0 z-40"
                                     onClick={() => setActiveMenuCommentId(null)}
                                   />
-                                  <div className="absolute right-0 top-8 z-50 w-36 rounded-2xl bg-[#212121] border border-white/[0.12] p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none">
+                                  <div className="absolute right-0 top-8 z-50 w-36 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 space-y-1 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none">
                                     {/* Pin & Heart options — Creator Only */}
                                     {isChannelOwner && (
                                       <>
@@ -1542,7 +1542,7 @@ function WatchContent() {
                                             handleTogglePin(comment.id);
                                             setActiveMenuCommentId(null);
                                           }}
-                                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:bg-[#272727] hover:text-white transition-colors cursor-pointer text-left"
+                                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                         >
                                           <Pin className={cn("h-4 w-4 rotate-45", comment.isPinned ? "fill-sky-400 text-sky-400" : "")} />
                                           <span>{comment.isPinned ? "Unpin" : "Pin"}</span>
@@ -1554,7 +1554,7 @@ function WatchContent() {
                                             handleToggleHeart(comment.id);
                                             setActiveMenuCommentId(null);
                                           }}
-                                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:bg-[#272727] hover:text-white transition-colors cursor-pointer text-left"
+                                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                         >
                                           <Heart className={cn("h-4 w-4", comment.isHearted ? "fill-rose-500 text-rose-500" : "")} />
                                           <span>{comment.isHearted ? "Remove heart" : "Heart"}</span>
@@ -1571,7 +1571,7 @@ function WatchContent() {
                                           setEditingContent(comment.content);
                                           setActiveMenuCommentId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:bg-[#272727] hover:text-white transition-colors cursor-pointer text-left"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                       >
                                         <Pencil className="h-4 w-4" />
                                         <span>Edit</span>
@@ -1586,7 +1586,7 @@ function WatchContent() {
                                           handleDeleteComment(comment.id);
                                           setActiveMenuCommentId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer text-left"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                       >
                                         <Trash2 className="h-4 w-4" />
                                         <span>Delete</span>
@@ -1853,7 +1853,7 @@ function WatchContent() {
                                                   className="fixed inset-0 z-40"
                                                   onClick={() => setActiveMenuReplyId(null)}
                                                 />
-                                                <div className="absolute right-0 top-6 z-50 w-36 rounded-2xl bg-[#212121] border border-white/[0.12] p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none">
+                                                <div className="absolute right-0 top-6 z-50 w-36 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 space-y-1 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none">
                                                   {/* Heart option — Creator Only */}
                                                   {isChannelOwner && (
                                                     <button
@@ -1862,7 +1862,7 @@ function WatchContent() {
                                                         handleToggleReplyHeart(comment.id, reply.id);
                                                         setActiveMenuReplyId(null);
                                                       }}
-                                                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:bg-[#272727] hover:text-white transition-colors cursor-pointer text-left"
+                                                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                                     >
                                                       <Heart className={cn("h-3.5 w-3.5", reply.isHearted ? "fill-rose-500 text-rose-500" : "")} />
                                                       <span>{reply.isHearted ? "Remove heart" : "Heart"}</span>
@@ -1877,7 +1877,7 @@ function WatchContent() {
                                                         setEditingReplyContent(reply.content);
                                                         setActiveMenuReplyId(null);
                                                       }}
-                                                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:bg-[#272727] hover:text-white transition-colors cursor-pointer text-left"
+                                                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                                     >
                                                       <Pencil className="h-3.5 w-3.5" />
                                                       <span>Edit</span>
@@ -1891,7 +1891,7 @@ function WatchContent() {
                                                         handleDeleteReply(comment.id, reply.id);
                                                         setActiveMenuReplyId(null);
                                                       }}
-                                                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer text-left"
+                                                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                                                     >
                                                       <Trash2 className="h-3.5 w-3.5" />
                                                       <span>Delete</span>

@@ -216,14 +216,14 @@ export default function VideoCard({ video }: VideoCardProps) {
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-44 rounded-xl bg-[#212121] border border-white/[0.08] p-1 shadow-xl z-30 text-xs text-[#f1f1f1]">
+            <div className="absolute right-0 top-full mt-1 w-44 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 space-y-1 shadow-2xl z-30 text-xs text-[#f1f1f1]">
               <button
                 type="button"
                 onClick={() => {
                   toggleWatchLater();
                   setMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#303030] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
               >
                 {isWatchLater ? <Check className="h-3.5 w-3.5 text-[#3ea6ff]" /> : <Clock className="h-3.5 w-3.5 text-[#aaaaaa]" />}
                 <span>{isWatchLater ? "Saved to Watch Later" : "Save to Watch Later"}</span>
@@ -231,7 +231,7 @@ export default function VideoCard({ video }: VideoCardProps) {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#303030] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
               >
                 {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5 text-[#aaaaaa]" />}
                 <span>{copiedLink ? "Link copied!" : "Copy link"}</span>
