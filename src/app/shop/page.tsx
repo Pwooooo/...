@@ -6,10 +6,7 @@ import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import {
   ShoppingBag,
-  Sparkles,
   Check,
-  BadgeCheck,
-  Palette,
   CheckCircle2,
 } from "lucide-react";
 
@@ -27,30 +24,6 @@ const AVATAR_DECORATIONS = [
     price: "Free",
     src: "/decorations/halo.gif",
     avatarPosClass: "left-1/2 top-[56%]",
-  },
-];
-
-const AVATAR_COSMETIC_SLOTS = [
-  {
-    id: "badges",
-    title: "Profile Badges",
-    description: "Collectible badges displayed next to your name and comments.",
-    icon: BadgeCheck,
-    tag: "Coming soon",
-  },
-  {
-    id: "effects",
-    title: "Avatar Effects",
-    description: "Subtle hover particles and seasonal overlays for your profile.",
-    icon: Sparkles,
-    tag: "Coming soon",
-  },
-  {
-    id: "themes",
-    title: "Channel Accents",
-    description: "Custom accent colors and header styles for your channel page.",
-    icon: Palette,
-    tag: "Coming soon",
   },
 ];
 
@@ -108,7 +81,7 @@ export default function ShopPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 max-w-4xl">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
                 {AVATAR_DECORATIONS.map((deco) => (
                   <div
                     key={deco.id}
@@ -175,33 +148,6 @@ export default function ShopPage() {
                     </div>
                   </div>
                 ))}
-
-                {AVATAR_COSMETIC_SLOTS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => showToast(`${item.title} are coming soon!`)}
-                      className="rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="h-8 w-8 rounded-lg bg-[#181818] flex items-center justify-center text-zinc-300 group-hover:text-white transition-colors">
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <span className="rounded bg-white/[0.06] text-zinc-400 px-2 py-0.5 text-[10px] font-medium">
-                          {item.tag}
-                        </span>
-                      </div>
-
-                      <div>
-                        <h3 className="text-xs font-semibold text-white">{item.title}</h3>
-                        <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             </section>
 
