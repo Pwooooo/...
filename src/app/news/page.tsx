@@ -526,6 +526,7 @@ export default function GlobalNewsPage() {
         const allPosts: NewsPost[] = JSON.parse(stored);
         const updated = allPosts.filter((p) => p.id !== postId);
         localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+        setPosts(updated);
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event("entropy_news_updated"));
         }
@@ -533,6 +534,26 @@ export default function GlobalNewsPage() {
       }
     } catch {
       showToast("Failed to delete topic");
+    }
+  };
+
+  const handleDeleteComment = (postId: string, commentId: string) => {
+    try {
+      const stored = localStorage.getItem("entropy_news_posts");
+      const allPosts: NewsPost[] = stored ? JSON.parse(stored) : posts;
+      const updated = allPosts.map((p) =>
+        p.id === postId
+          ? { ...p, comments: (p.comments || []).filter((c) => c.id !== commentId) }
+          : p
+      );
+      localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+      setPosts(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("entropy_news_updated"));
+      }
+      showToast("Reply deleted");
+    } catch {
+      showToast("Failed to delete reply");
     }
   };
 
@@ -1431,8 +1452,15 @@ export default function GlobalNewsPage() {
                               null,
                               user
                             );
+                          const currentHandle = (user?.handle || "").replace(/^@/, "").toLowerCase();
+                          const commentHandle = (comment.authorHandle || "").replace(/^@/, "").toLowerCase();
+                          const postHandle = (post.channelHandle || "").replace(/^@/, "").toLowerCase();
+                          const canDeleteReply =
+                            Boolean(user) &&
+                            (isUserZero ||
+                              (currentHandle && (currentHandle === commentHandle || currentHandle === postHandle)));
                           return (
-                          <div key={comment.id} className="py-4 px-1">
+                          <div key={comment.id} className="py-4 px-1 group/reply">
                             <div className="flex items-center justify-between gap-3">
                               <Link
                                 href={`/@${(comment.authorHandle || comment.authorName || "").replace(/^@/, "")}`}
@@ -1449,9 +1477,21 @@ export default function GlobalNewsPage() {
                                   {comment.authorName}
                                 </span>
                               </Link>
-                              <span className="text-[11px] text-zinc-500">
-                                {formatCompactTime(comment.createdAt)}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] text-zinc-500">
+                                  {formatCompactTime(comment.createdAt)}
+                                </span>
+                                {canDeleteReply && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteComment(post.id, comment.id)}
+                                    className="p-1 rounded-md text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                    title="Delete reply"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             </div>
                             <p className="text-xs sm:text-sm text-zinc-300 mt-1.5 pl-9 leading-relaxed whitespace-pre-wrap">
                               {comment.content}
