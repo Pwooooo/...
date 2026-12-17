@@ -324,7 +324,7 @@ export default function ShopPage() {
                         </button>
 
                         {isOpen && (
-                          <div className={`grid ${group.cols} gap-2.5 p-3 pt-1`}>
+                          <div className="flex flex-wrap gap-4 p-4 pt-2">
                             {items.map((color) => {
                               const isEquipped = user?.nameColor === color.id;
                               return (
@@ -342,45 +342,37 @@ export default function ShopPage() {
                                     updateUser({ nameColor: next });
                                     showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
                                   }}
-                                  className={`group relative rounded-xl p-2.5 flex flex-col gap-2.5 text-left transition-all duration-150 cursor-pointer select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
-                                    isEquipped ? "bg-[#1a1a1a]" : "bg-[#0b0b0b] hover:bg-[#141414]"
-                                  }`}
+                                  className="group flex flex-col items-center gap-2 cursor-pointer select-none outline-none focus:outline-none"
                                 >
-                                  {/* Ambient Glow + Live Typography Specimen */}
-                                  <div className="relative h-14 w-full rounded-lg bg-[#070707] overflow-hidden flex items-center justify-center">
-                                    <div
-                                      className="absolute inset-0 opacity-30 group-hover:opacity-60 transition-opacity duration-200 blur-md"
-                                      style={{ background: color.swatchStyle }}
-                                    />
-                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#070707_95%)]" />
-                                    <span
-                                      className={`relative z-10 text-sm font-extrabold tracking-tight truncate max-w-[90%] px-2 ${color.textClass}`}
-                                    >
-                                      {user?.name || "Entropy"}
-                                    </span>
-                                  </div>
-
-                                  {/* Footer */}
-                                  <div className="flex items-center justify-between gap-1.5 px-0.5">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <span
-                                        className="h-2.5 w-2.5 rounded-full shrink-0"
-                                        style={{ background: color.swatchStyle }}
-                                      />
-                                      <span className="text-xs font-semibold text-white truncate">
-                                        {color.title}
-                                      </span>
-                                    </div>
-                                    {isEquipped ? (
-                                      <span className="rounded bg-white/[0.1] text-white px-1.5 py-0.5 text-[10px] font-medium shrink-0">
-                                        Equipped
-                                      </span>
+                                  <div
+                                    className={`h-16 w-16 rounded-xl overflow-hidden transition-transform duration-150 group-hover:scale-105 ${
+                                      isEquipped
+                                        ? "ring-2 ring-white ring-offset-2 ring-offset-[#111111]"
+                                        : "ring-1 ring-white/10 group-hover:ring-white/25"
+                                    }`}
+                                  >
+                                    {color.category === "solid" ? (
+                                      <div className="grid grid-cols-2 grid-rows-2 h-full w-full">
+                                        <div className="bg-white/90" />
+                                        <div style={{ background: color.swatchStyle }} />
+                                        <div style={{ background: color.swatchStyle }} />
+                                        <div className="bg-white/90" />
+                                      </div>
                                     ) : (
-                                      <span className="text-[11px] font-medium text-zinc-500 group-hover:text-zinc-300 transition-colors shrink-0">
-                                        {color.price}
-                                      </span>
+                                      <div
+                                        className={`h-full w-full ${
+                                          color.category === "animated" ? "animate-name-gradient" : ""
+                                        }`}
+                                        style={{
+                                          background: color.swatchStyle,
+                                          backgroundSize: color.category === "animated" ? "200% 200%" : undefined,
+                                        }}
+                                      />
                                     )}
                                   </div>
+                                  <span className="text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                                    {color.title}
+                                  </span>
                                 </button>
                               );
                             })}
