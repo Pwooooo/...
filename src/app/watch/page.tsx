@@ -1246,7 +1246,7 @@ function WatchContent() {
                 <span>{likes.toLocaleString()}</span>
               </button>
 
-              <div className="w-[1px] h-4 bg-white/[0.1] mx-0.5" />
+              <div className="w-px h-4 bg-gradient-to-b from-transparent via-white/20 to-transparent mx-1" />
 
               <button
                 onClick={handleDislike}
