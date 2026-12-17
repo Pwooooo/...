@@ -482,13 +482,17 @@ export default function ChannelProfileView({
     e.preventDefault();
     setEditError(null);
 
-    const nameVal = validateDisplayName(editName);
+    const isShortNameExempt = Boolean(
+      user && (user.handle?.toLowerCase() === "0" || user.name === "0")
+    );
+
+    const nameVal = validateDisplayName(editName, isShortNameExempt);
     if (!nameVal.valid) {
       setEditError(nameVal.error || "Invalid name");
       return;
     }
 
-    const handleVal = validateHandle(editHandle, user?.id);
+    const handleVal = validateHandle(editHandle, user?.id, isShortNameExempt);
     if (!handleVal.valid) {
       setEditError(handleVal.error || "Invalid handle");
       return;
@@ -576,7 +580,7 @@ export default function ChannelProfileView({
             <div className="px-4 sm:px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-6">
                 {/* Left: Circular Avatar + Name/Handle */}
-                <div className={`flex items-end ${channel.avatarDecoration ? "gap-6 sm:gap-7" : "gap-3.5 sm:gap-4"}`}>
+                <div className={`flex items-end ${channel.avatarDecoration ? "gap-8 sm:gap-9" : "gap-3.5 sm:gap-4"}`}>
                   {/* Circular Avatar with Blue Status Dot */}
                   {isOwnProfile ? (
                     <button
@@ -1127,7 +1131,7 @@ export default function ChannelProfileView({
 
                   {/* Overlapping Avatar + Controls */}
                   <div className="-mt-9 px-3 flex flex-wrap items-end justify-between gap-3 relative z-10 pb-2">
-                    <div className={`flex items-end ${editDecoration ? "gap-6" : "gap-3.5"}`}>
+                    <div className={`flex items-end ${editDecoration ? "gap-8" : "gap-3.5"}`}>
                       <div className="relative h-20 w-20 flex-shrink-0">
                         <button
                           type="button"
@@ -1262,7 +1266,7 @@ export default function ChannelProfileView({
                     <input
                       type="text"
                       required
-                      minLength={1}
+                      minLength={user?.handle?.toLowerCase() === "0" || user?.name === "0" ? 1 : 3}
                       maxLength={20}
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
@@ -1284,7 +1288,7 @@ export default function ChannelProfileView({
                       <input
                         type="text"
                         required
-                        minLength={1}
+                        minLength={user?.handle?.toLowerCase() === "0" || user?.name === "0" ? 1 : 3}
                         maxLength={30}
                         value={editHandle.replace(/^@/, "")}
                         onChange={(e) => setEditHandle(e.target.value)}

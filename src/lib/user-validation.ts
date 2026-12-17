@@ -182,12 +182,15 @@ export interface ValidationResult {
 }
 
 /**
- * Validates display name (1-20 letters/characters)
+ * Validates display name (3-20 letters/characters, or 1+ if allowShort)
  */
-export function validateDisplayName(name: string): ValidationResult {
+export function validateDisplayName(name: string, allowShort = false): ValidationResult {
   const trimmed = name.trim();
   if (!trimmed) {
-    return { valid: false, error: "Name is required (1–20 characters)." };
+    return { valid: false, error: allowShort ? "Name is required." : "Name is required (3–20 characters)." };
+  }
+  if (!allowShort && trimmed.length < 3) {
+    return { valid: false, error: "Name must be at least 3 characters." };
   }
   if (trimmed.length > 20) {
     return { valid: false, error: "Name cannot exceed 20 characters." };
@@ -203,14 +206,18 @@ export function validateDisplayName(name: string): ValidationResult {
  * Restrictions: Special separators cannot be at the beginning or end.
  * Handles must also be unique.
  */
-export function validateHandle(rawHandle: string, currentUserId?: string): ValidationResult {
+export function validateHandle(rawHandle: string, currentUserId?: string, allowShort = false): ValidationResult {
   let handle = rawHandle.trim();
   if (handle.startsWith("@")) {
     handle = handle.slice(1);
   }
 
   if (!handle) {
-    return { valid: false, error: "Handle is required (1–30 characters)." };
+    return { valid: false, error: allowShort ? "Handle is required." : "Handle is required (3–30 characters)." };
+  }
+
+  if (!allowShort && handle.length < 3) {
+    return { valid: false, error: "Handle must be at least 3 characters long." };
   }
 
   if (handle.length > 30) {
