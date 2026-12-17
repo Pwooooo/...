@@ -656,8 +656,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       <Volume2 className="h-4 w-4 text-white" />
                     )}
                   </button>
-                  <div className="w-0 opacity-0 overflow-hidden group-hover/volume:w-16 group-hover/volume:opacity-100 group-hover/volume:ml-2.5 transition-all duration-200 ease-out flex items-center h-6">
-                    <div className="relative w-16 h-1 bg-white/25 rounded-full">
+                  <div className="w-0 opacity-0 overflow-hidden group-hover/volume:w-[76px] group-hover/volume:px-1.5 group-hover/volume:opacity-100 group-hover/volume:ml-1.5 transition-all duration-200 ease-out flex items-center h-6">
+                    <div className="relative w-16 h-1 bg-white/25 rounded-full flex-shrink-0">
                       <div
                         className="absolute left-0 top-0 h-full bg-white rounded-full"
                         style={{ width: `${(isMuted ? 0 : volume) * 100}%` }}
