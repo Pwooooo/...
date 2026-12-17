@@ -332,7 +332,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex items-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-200 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 rounded-[4px] bg-gradient-to-b from-[#222222] to-[#181818] hover:from-[#2a2a2a] hover:to-[#1f1f1f] border border-white/[0.08] text-zinc-200 hover:text-white px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
                     >
                       <Camera className="h-3.5 w-3.5" />
                       <span>Change avatar</span>
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => setAvatarUrl("")}
-                        className="rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-400 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                        className="rounded-[4px] bg-gradient-to-b from-[#222222] to-[#181818] hover:from-[#2a2a2a] hover:to-[#1f1f1f] border border-white/[0.08] text-zinc-400 hover:text-white px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
                       >
                         Remove
                       </button>
@@ -432,7 +432,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-end pt-2">
                   <button
                     type="submit"
-                    className="flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-black px-5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                    className="flex items-center gap-2 rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 text-black px-5 py-2 text-xs font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>Save changes</span>
@@ -584,7 +584,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={handleClearHistory}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#ef4444] hover:bg-[#dc2626] px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                    className="inline-flex items-center gap-2 rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 px-4 py-2 text-xs font-semibold text-black shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer self-start sm:self-auto shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Clear history</span>
