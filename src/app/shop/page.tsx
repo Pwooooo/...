@@ -5,7 +5,6 @@ import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import {
-  ShoppingBag,
   Check,
   CheckCircle2,
 } from "lucide-react";
@@ -62,9 +61,8 @@ export default function ShopPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
-                  <ShoppingBag className="h-6 w-6 text-zinc-300" />
-                  <span>Shop</span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  Shop
                 </h1>
                 <p className="text-xs sm:text-sm text-zinc-400 mt-1">
                   Avatar cosmetics and channel membership.
