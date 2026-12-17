@@ -643,24 +643,41 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   {isPlaying ? <Pause className="h-4 w-4 fill-white" /> : <Play className="h-4 w-4 fill-white translate-x-0.5" />}
                 </button>
 
-                {/* Volume Control */}
-                <div className="h-9 flex items-center gap-2 px-3 rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md transition-colors shrink-0">
-                  <button onClick={toggleMute} className="hover:text-zinc-200 cursor-pointer flex items-center" title="Mute (M)">
+                {/* Volume Control (expands on speaker hover with custom slider) */}
+                <div className="group/volume h-9 flex items-center px-2.5 rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md transition-all duration-200 shrink-0">
+                  <button
+                    onClick={toggleMute}
+                    className="hover:text-zinc-200 cursor-pointer flex items-center justify-center"
+                    title="Mute (M)"
+                  >
                     {isMuted || volume === 0 ? (
                       <VolumeX className="h-4 w-4 text-zinc-400" />
                     ) : (
                       <Volume2 className="h-4 w-4 text-white" />
                     )}
                   </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={isMuted ? 0 : volume}
-                    onChange={handleVolumeChange}
-                    className="w-14 sm:w-16 h-1 bg-white/30 rounded-full appearance-none cursor-pointer accent-white"
-                  />
+                  <div className="w-0 opacity-0 overflow-hidden group-hover/volume:w-16 group-hover/volume:opacity-100 group-hover/volume:ml-2.5 transition-all duration-200 ease-out flex items-center h-6">
+                    <div className="relative w-16 h-1 bg-white/25 rounded-full">
+                      <div
+                        className="absolute left-0 top-0 h-full bg-white rounded-full"
+                        style={{ width: `${(isMuted ? 0 : volume) * 100}%` }}
+                      />
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-white shadow-sm pointer-events-none"
+                        style={{ left: `${(isMuted ? 0 : volume) * 100}%` }}
+                      />
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.02}
+                        value={isMuted ? 0 : volume}
+                        onChange={handleVolumeChange}
+                        aria-label="Volume"
+                        className="absolute -inset-y-2 inset-x-0 w-full opacity-0 cursor-pointer"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Time */}
