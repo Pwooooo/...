@@ -16,14 +16,16 @@ const AVATAR_DECORATIONS = [
     title: "Entropy Decoration",
     price: "Free",
     src: "/decorations/entropy-decoration.gif",
-    avatarPosClass: "left-[49.66%] top-[46.75%]",
+    avatarPosClass: "left-[49.66%] top-[46.75%] w-[57.5%] h-[57.5%]",
+    decoClass: "",
   },
   {
     id: "halo",
     title: "Halo",
     price: "Free",
     src: "/decorations/halo.gif",
-    avatarPosClass: "left-1/2 top-[56%]",
+    avatarPosClass: "left-1/2 top-[61%] w-[50%] h-[50%]",
+    decoClass: "scale-[1.15]",
   },
 ];
 
@@ -92,7 +94,7 @@ export default function ShopPage() {
                     <div className="flex items-center justify-center py-1.5">
                       <div className="relative h-24 w-24 flex-shrink-0">
                         <div
-                          className={`absolute ${deco.avatarPosClass} -translate-x-1/2 -translate-y-1/2 w-[57.5%] h-[57.5%] rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center`}
+                          className={`absolute ${deco.avatarPosClass} -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center`}
                         >
                           {user?.avatarUrl &&
                           (user.avatarUrl.startsWith("data:video/") ||
@@ -137,7 +139,7 @@ export default function ShopPage() {
                           src={deco.src}
                           alt={deco.title}
                           draggable={false}
-                          className="absolute inset-0 h-24 w-24 object-contain pointer-events-none select-none"
+                          className={`absolute inset-0 h-24 w-24 object-contain pointer-events-none select-none ${deco.decoClass}`}
                         />
                       </div>
                     </div>
