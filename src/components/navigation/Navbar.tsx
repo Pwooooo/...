@@ -310,7 +310,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
             type="button"
             onClick={handleNotificationsClick}
             onMouseDown={(e) => e.stopPropagation()}
-            className={`relative rounded-full p-2 transition-colors cursor-pointer ${
+            className={`relative rounded-lg p-2 transition-colors cursor-pointer ${
               isNotificationsOpen
                 ? "bg-white/[0.15] text-white"
                 : "hover:bg-white/[0.08] text-zinc-300"
