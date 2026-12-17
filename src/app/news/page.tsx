@@ -28,6 +28,9 @@ import {
   RefreshCw,
   ExternalLink,
   Search,
+  Heart,
+  CornerUpLeft,
+  Link2,
 } from "lucide-react";
 import { NewsPost, CommunityComment, CommunityPollOption } from "@/types";
 import { useAuth } from "@/context/AuthContext";
@@ -180,7 +183,11 @@ export default function GlobalNewsPage() {
   }, [isUserZero]);
 
   const [showComposer, setShowComposer] = useState(false);
+  const [postTitle, setPostTitle] = useState("");
   const [postText, setPostText] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const replyInputRef = useRef<HTMLTextAreaElement>(null);
   const [composerCategory, setComposerCategory] = useState(FORUM_CATEGORIES[0].name);
   const [composerSubcategory, setComposerSubcategory] = useState(FORUM_CATEGORIES[0].subcategories[0]);
   const [isPinned, setIsPinned] = useState(false);
@@ -331,13 +338,16 @@ export default function GlobalNewsPage() {
     }
 
     const tagToUse = composerSubcategory || composerCategory;
+    const combinedContent = postTitle.trim()
+      ? `${postTitle.trim()}\n${postText.trim()}`
+      : postText.trim();
 
     const newPost: NewsPost = {
       id: `post-${Date.now()}`,
       channelHandle: user.handle,
       channelName: user.name || user.handle,
       channelAvatar: user.avatarUrl || user.avatar || "",
-      content: postText.trim(),
+      content: combinedContent,
       imageUrl: attachedImage || undefined,
       pollOptions: pollData,
       publishedAt: new Date().toISOString(),
@@ -361,6 +371,7 @@ export default function GlobalNewsPage() {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
 
+      setPostTitle("");
       setPostText("");
       setAttachedImage(null);
       setShowPollCreator(false);
@@ -547,22 +558,52 @@ export default function GlobalNewsPage() {
     ? FORUM_CATEGORIES.find((c) => c.name.toLowerCase() === activeCategory.toLowerCase())
     : null;
 
+  const getPostTitle = (post: NewsPost) => {
+    const firstLine = (post.content || "").split(/\r?\n/).find((l) => l.trim().length > 0);
+    return firstLine?.trim() || "Untitled Discussion";
+  };
+
+  const getPostBody = (post: NewsPost) => {
+    const lines = (post.content || "").split(/\r?\n/);
+    const firstIdx = lines.findIndex((l) => l.trim().length > 0);
+    if (firstIdx === -1) return "";
+    const rest = lines.slice(firstIdx + 1).join("\n").trim();
+    return rest || lines[firstIdx].trim();
+  };
+
+  const formatCompactTime = (dateStr?: string) => {
+    if (!dateStr) return "now";
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diffSec < 60) return "now";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h`;
+    if (diffSec < 2592000) return `${Math.floor(diffSec / 86400)}d`;
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  };
+
+  const selectedPost = selectedPostId ? posts.find((p) => p.id === selectedPostId) || null : null;
+
   const displayedPosts = posts.filter((p) => {
     if (activeCategory) {
       if (!p.tag) return false;
       const tagLower = p.tag.toLowerCase();
       if (activeSubcategory) {
-        return tagLower === activeSubcategory.toLowerCase();
+        if (tagLower !== activeSubcategory.toLowerCase()) return false;
+      } else if (tagLower !== activeCategory.toLowerCase()) {
+        if (!selectedCategoryObj || !selectedCategoryObj.subcategories.some((sub) => sub.toLowerCase() === tagLower)) {
+          return false;
+        }
       }
-      if (tagLower === activeCategory.toLowerCase()) return true;
-      if (selectedCategoryObj) {
-        return selectedCategoryObj.subcategories.some((sub) => sub.toLowerCase() === tagLower);
-      }
-      return false;
     }
 
-    if (activeTab === "top") {
-      return true;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchesTitle = (p.content || "").toLowerCase().includes(q);
+      const matchesAuthor = (p.channelName || "").toLowerCase().includes(q) || (p.channelHandle || "").toLowerCase().includes(q);
+      const matchesTag = (p.tag || "").toLowerCase().includes(q);
+      if (!matchesTitle && !matchesAuthor && !matchesTag) return false;
     }
 
     return true;
@@ -576,14 +617,23 @@ export default function GlobalNewsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col relative">
       <Navbar onToggleSidebar={() => setCollapsedSidebar(!collapsedSidebar)} />
 
-      <div className="flex flex-1">
+      <div className="flex flex-1 relative">
         <Sidebar collapsed={collapsedSidebar} />
 
-        <main className="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8">
-          <div className="max-w-6xl mx-auto w-full">
+        <main className="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8 relative overflow-hidden">
+          {/* Subtle topographic contour backdrop */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.04]"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='600' height='600' viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 120 Q150 60 300 130 T600 110 M0 220 Q180 150 340 230 T600 200 M0 340 Q140 280 310 350 T600 320 M0 460 Q200 390 360 470 T600 440 M80 0 Q130 180 70 340 T120 600 M260 0 Q210 190 290 360 T240 600 M440 0 Q500 170 420 350 T470 600' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E")`,
+              backgroundSize: "600px 600px",
+            }}
+          />
+
+          <div className="max-w-5xl mx-auto w-full relative z-10">
             {toastMessage && (
               <div className="fixed bottom-6 right-6 z-50 bg-white text-black px-4 py-2.5 rounded-xl font-semibold text-xs shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
                 <CheckCircle2 className="h-4 w-4" />
@@ -591,69 +641,76 @@ export default function GlobalNewsPage() {
               </div>
             )}
 
-            {/* Discourse Header Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/[0.08]">
-              <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto scrollbar-none">
-                {activeCategory ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveCategory(null);
-                      setActiveSubcategory(null);
-                      setActiveTab("categories");
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    <span>All Categories</span>
-                  </button>
-                ) : (
-                  <>
+            {/* Header (shown on list & users views, hidden inside detail view like example) */}
+            {!selectedPost && (
+              <div className="mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                      Community Forums
+                    </h1>
+                    <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+                      Discuss video creation, platform updates, feedback, and feature suggestions
+                    </p>
+                  </div>
+
+                  {activeTab !== "users" && (
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveTab("categories");
+                        if (!user) {
+                          openAuthModal();
+                          return;
+                        }
+                        if (activeCategory) {
+                          handleCategoryChange(activeCategory);
+                        }
+                        setShowComposer(!showComposer);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-sm self-start sm:self-auto"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>New Discussion</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Filter Tabs + Search Row */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mt-6">
+                  <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 md:pb-0">
+                    <button
+                      type="button"
+                      onClick={() => {
                         setActiveCategory(null);
                         setActiveSubcategory(null);
-                      }}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer outline-none ${
-                        activeTab === "categories"
-                          ? "bg-white/[0.08] text-white shadow-sm"
-                          : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      Categories
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
                         setActiveTab("latest");
-                        setActiveCategory(null);
-                        setActiveSubcategory(null);
                       }}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer outline-none ${
-                        activeTab === "latest"
-                          ? "bg-white/[0.08] text-white shadow-sm"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        !activeCategory && activeTab !== "users"
+                          ? "bg-[#1b1b1b] text-white border border-white/[0.08]"
                           : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                       }`}
                     >
-                      Latest
+                      All
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("top");
-                        setActiveCategory(null);
-                        setActiveSubcategory(null);
-                      }}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer outline-none ${
-                        activeTab === "top"
-                          ? "bg-white/[0.08] text-white shadow-sm"
-                          : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      Top
-                    </button>
+                    {FORUM_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveCategory(cat.name);
+                          setActiveSubcategory(null);
+                          setActiveTab("latest");
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                          activeCategory === cat.name && activeTab !== "users"
+                            ? "bg-[#1b1b1b] text-white border border-white/[0.08]"
+                            : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
+                        }`}
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
                     {isUserZero && (
                       <button
                         type="button"
@@ -665,9 +722,9 @@ export default function GlobalNewsPage() {
                             loadAllPlatformUsers();
                           }
                         }}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer outline-none flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                           activeTab === "users"
-                            ? "bg-white/[0.08] text-white shadow-sm ring-1 ring-white/10"
+                            ? "bg-[#1b1b1b] text-white border border-white/[0.08]"
                             : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                         }`}
                       >
@@ -675,69 +732,65 @@ export default function GlobalNewsPage() {
                         <span>Users Panel</span>
                       </button>
                     )}
-                  </>
-                )}
-              </div>
+                  </div>
 
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-zinc-500 font-medium hidden sm:inline">
-                  {posts.length} {posts.length === 1 ? "topic" : "topics"}
-                </span>
-                {activeTab !== "users" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) {
-                        openAuthModal();
-                        return;
-                      }
-                      if (activeCategory) {
-                        handleCategoryChange(activeCategory);
-                      }
-                      setShowComposer(!showComposer);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-sm ml-auto"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>New Topic</span>
-                  </button>
-                )}
+                  {activeTab !== "users" && (
+                    <div className="relative w-full md:w-64 shrink-0">
+                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search discussions..."
+                        className="w-full pl-9 pr-3.5 py-1.5 rounded-full bg-[#111111]/90 border border-white/[0.08] text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Topic Composer */}
-            {showComposer && (
+            {showComposer && !selectedPost && (
               <form
                 onSubmit={handleCreatePost}
-                className="rounded-2xl bg-[#141414] border border-white/[0.08] p-5 mb-8 shadow-2xl transition-all animate-in fade-in slide-in-from-top-2 duration-200"
+                className="rounded-xl bg-[#111111] border border-white/[0.08] p-5 mb-6 shadow-2xl transition-all animate-in fade-in slide-in-from-top-2 duration-200"
               >
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.06]">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                     <Plus className="h-4 w-4 text-zinc-400" />
-                    <span>Create a New Topic</span>
+                    <span>New Discussion</span>
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowComposer(false)}
-                    className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3.5">
+                  <input
+                    type="text"
+                    value={postTitle}
+                    onChange={(e) => setPostTitle(e.target.value)}
+                    placeholder="Discussion title..."
+                    className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3.5 py-2 text-sm font-medium text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
+                  />
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                         Category
                       </label>
                       <select
                         value={composerCategory}
                         onChange={(e) => handleCategoryChange(e.target.value)}
-                        className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white outline-none focus:border-white/20 transition-colors"
+                        className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white outline-none focus:border-white/20 transition-colors"
                       >
                         {FORUM_CATEGORIES.map((cat) => (
-                          <option key={cat.id} value={cat.name} className="bg-[#141414] text-white">
+                          <option key={cat.id} value={cat.name} className="bg-[#111111] text-white">
                             {cat.name}
                           </option>
                         ))}
@@ -745,16 +798,16 @@ export default function GlobalNewsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Subcategory
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                        Tag / Subcategory
                       </label>
                       <select
                         value={composerSubcategory}
                         onChange={(e) => setComposerSubcategory(e.target.value)}
-                        className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white outline-none focus:border-white/20 transition-colors"
+                        className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white outline-none focus:border-white/20 transition-colors"
                       >
                         {FORUM_CATEGORIES.find((c) => c.name === composerCategory)?.subcategories.map((sub) => (
-                          <option key={sub} value={sub} className="bg-[#141414] text-white">
+                          <option key={sub} value={sub} className="bg-[#111111] text-white">
                             {sub}
                           </option>
                         ))}
@@ -767,12 +820,12 @@ export default function GlobalNewsPage() {
                     required
                     value={postText}
                     onChange={(e) => setPostText(e.target.value)}
-                    placeholder="Write an announcement, start a discussion, or share an update with the Entropy community..."
-                    className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] p-3 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors resize-none leading-relaxed"
+                    placeholder="Write your discussion post, announcement, or feedback..."
+                    className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] p-3 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors resize-none leading-relaxed"
                   />
 
                   {attachedImage && (
-                    <div className="relative rounded-xl overflow-hidden border border-white/[0.08] max-h-72">
+                    <div className="relative rounded-lg overflow-hidden border border-white/[0.08] max-h-72">
                       <img src={attachedImage} alt="Attachment" className="w-full h-full object-cover" />
                       <button
                         type="button"
@@ -786,7 +839,7 @@ export default function GlobalNewsPage() {
                   )}
 
                   {showPollCreator && (
-                    <div className="rounded-xl bg-[#0a0a0a] border border-white/[0.08] p-3 space-y-2">
+                    <div className="rounded-lg bg-[#0a0a0a] border border-white/[0.08] p-3 space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold text-zinc-300 mb-1">
                         <span className="flex items-center gap-1.5">
                           <BarChart2 className="h-3.5 w-3.5 text-zinc-400" />
@@ -833,7 +886,7 @@ export default function GlobalNewsPage() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="flex items-center gap-2">
                       <input
                         type="file"
@@ -845,8 +898,7 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-1.5 rounded-xl bg-[#0a0a0a] hover:bg-[#181818] text-zinc-300 hover:text-white border border-white/[0.08] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-                        title="Add image"
+                        className="flex items-center gap-1.5 rounded-lg bg-[#0a0a0a] hover:bg-[#181818] text-zinc-300 hover:text-white border border-white/[0.08] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                       >
                         <ImageIcon className="h-3.5 w-3.5 text-zinc-400" />
                         <span>Image</span>
@@ -855,12 +907,11 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => setShowPollCreator(!showPollCreator)}
-                        className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
                           showPollCreator
                             ? "bg-white text-black font-semibold border-white"
                             : "bg-[#0a0a0a] text-zinc-300 hover:text-white hover:bg-[#181818] border-white/[0.08]"
                         }`}
-                        title="Add poll"
                       >
                         <BarChart2 className="h-3.5 w-3.5" />
                         <span>Poll</span>
@@ -869,12 +920,11 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => setIsPinned(!isPinned)}
-                        className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
                           isPinned
                             ? "bg-amber-400/20 text-amber-300 border-amber-400/30"
                             : "bg-[#0a0a0a] text-zinc-400 hover:text-white hover:bg-[#181818] border-white/[0.08]"
                         }`}
-                        title="Pin topic"
                       >
                         <Pin className="h-3.5 w-3.5" />
                         <span>Pin</span>
@@ -885,17 +935,17 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => setShowComposer(false)}
-                        className="rounded-xl px-3.5 py-1.5 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                        className="rounded-lg px-3.5 py-1.5 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={!postText.trim()}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-black px-4 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-sm"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-black px-4 py-1.5 text-xs font-bold transition-all cursor-pointer"
                       >
                         <Send className="h-3 w-3" />
-                        <span>Create Topic</span>
+                        <span>Publish</span>
                       </button>
                     </div>
                   </div>
@@ -903,65 +953,7 @@ export default function GlobalNewsPage() {
               </form>
             )}
 
-            {/* Discourse Categories Table View */}
-            {activeTab === "categories" && !activeCategory ? (
-              <div className="rounded-2xl bg-[#141414] border border-white/[0.08] overflow-hidden shadow-xl">
-                {/* Table Header */}
-                <div className="grid grid-cols-12 px-6 py-3.5 border-b border-white/[0.08] text-xs font-bold text-zinc-400 uppercase tracking-wider bg-white/[0.02]">
-                  <div className="col-span-9 sm:col-span-10">Category</div>
-                  <div className="col-span-3 sm:col-span-2 text-right">Topics</div>
-                </div>
-
-                {/* Table Rows */}
-                <div className="divide-y divide-white/[0.06]">
-                  {FORUM_CATEGORIES.map((cat) => {
-                    const topicCount = getCategoryPostCount(cat);
-                    return (
-                      <div
-                        key={cat.id}
-                        onClick={() => {
-                          setActiveCategory(cat.name);
-                          setActiveSubcategory(null);
-                        }}
-                        className="grid grid-cols-12 px-6 py-5 hover:bg-white/[0.03] transition-colors cursor-pointer group items-start"
-                      >
-                        <div className="col-span-9 sm:col-span-10 pr-4">
-                          <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-zinc-200 transition-colors">
-                            {cat.name}
-                          </h3>
-                          <div className="text-xs sm:text-sm text-zinc-400 mt-1 leading-relaxed">
-                            {cat.description}
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3">
-                            {cat.subcategories.map((sub) => (
-                              <button
-                                key={sub}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveCategory(cat.name);
-                                  setActiveSubcategory(sub);
-                                }}
-                                className="text-xs text-zinc-400 hover:text-white hover:underline transition-colors cursor-pointer"
-                              >
-                                {sub}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="col-span-3 sm:col-span-2 text-right pt-0.5">
-                          <span className="text-sm font-semibold text-zinc-400 tabular-nums">
-                            {topicCount}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : activeTab === "users" && isUserZero ? (
+            {activeTab === "users" && isUserZero ? (
               /* Users Panel (Password Locked for @0) */
               !isUsersUnlocked ? (
                 <div className="max-w-md mx-auto py-12 px-6 sm:px-8 rounded-3xl bg-[#141414] border border-white/[0.08] shadow-2xl text-center flex flex-col items-center animate-in fade-in zoom-in-95 duration-200">
@@ -1164,157 +1156,112 @@ export default function GlobalNewsPage() {
                   )}
                 </div>
               )
-            ) : (
-              /* Topic Feed View (Category focused, Latest, or Top) */
-              <div className="space-y-6">
-                {activeCategory && selectedCategoryObj && (
-                  <div className="rounded-2xl bg-[#141414] border border-white/[0.08] p-6 shadow-xl">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                          <span>{selectedCategoryObj.name}</span>
-                        </h2>
-                        <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
-                          {selectedCategoryObj.description}
-                        </p>
+            ) : selectedPost ? (
+              /* Discussion Detail View */
+              (() => {
+                const post = selectedPost;
+                const totalPollVotes = post.pollOptions?.reduce((acc, o) => acc + o.votes, 0) || 0;
+                const replies = post.comments || [];
+                const participantMap = new Map<string, { name: string; avatar?: string }>();
+                participantMap.set((post.channelHandle || post.channelName || "author").toLowerCase(), {
+                  name: post.channelName || post.channelHandle,
+                  avatar: post.channelAvatar,
+                });
+                replies.forEach((c) => {
+                  const key = (c.authorHandle || c.authorName || c.id).toLowerCase();
+                  if (!participantMap.has(key)) {
+                    participantMap.set(key, { name: c.authorName, avatar: c.authorAvatar });
+                  }
+                });
+                const participants = Array.from(participantMap.values());
+
+                return (
+                  <div className="animate-in fade-in duration-150">
+                    {/* Back Link */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPostId(null)}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white transition-colors mb-4 cursor-pointer"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>Back to discussions</span>
+                    </button>
+
+                    {/* Title Header Card */}
+                    <div className="rounded-xl bg-[#111111]/90 border border-white/[0.07] px-5 py-4 mb-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <h1 className="text-base sm:text-lg font-bold text-white leading-snug">
+                          {getPostTitle(post)}
+                        </h1>
+                        {user && (user.handle || "").toLowerCase() === (post.channelHandle || "").toLowerCase() && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleDeletePost(post.id);
+                              setSelectedPostId(null);
+                            }}
+                            className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                            title="Delete discussion"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 mt-2">
+                        {post.isPinned && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
+                            <Pin className="h-2.5 w-2.5 fill-amber-400" />
+                            <span>Pinned</span>
+                          </span>
+                        )}
+                        {post.tag && (
+                          <span className="inline-block px-2.5 py-0.5 rounded bg-white/[0.07] text-zinc-300 text-[11px] font-medium">
+                            {post.tag}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Original Post */}
+                    <div className="px-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <Link
+                          href={`/@${post.channelHandle}`}
+                          className="flex items-center gap-3 group"
+                        >
+                          <div className="h-9 w-9 rounded-full bg-[#181818] border border-white/[0.08] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-xs text-white">
+                            {post.channelAvatar ? (
+                              <img src={post.channelAvatar} alt={post.channelName || "Channel"} className="h-full w-full object-cover" />
+                            ) : (
+                              <span>{(post.channelName || post.channelHandle || "C").slice(0, 1).toUpperCase()}</span>
+                            )}
+                          </div>
+                          <span className="text-sm font-semibold text-white group-hover:underline">
+                            {post.channelName || post.channelHandle}
+                          </span>
+                        </Link>
+                        <span className="text-xs text-zinc-500">
+                          {formatCompactTime(post.publishedAt)}
+                        </span>
                       </div>
 
-                      <span className="text-xs text-zinc-500 font-semibold tabular-nums self-start sm:self-auto">
-                        {getCategoryPostCount(selectedCategoryObj)} topics
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-white/[0.06]">
-                      <button
-                        type="button"
-                        onClick={() => setActiveSubcategory(null)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                          !activeSubcategory
-                            ? "bg-white/[0.08] text-white border border-white/20 shadow-sm"
-                            : "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-white/[0.08]"
-                        }`}
-                      >
-                        All
-                      </button>
-                      {selectedCategoryObj.subcategories.map((sub) => (
-                        <button
-                          key={sub}
-                          type="button"
-                          onClick={() => setActiveSubcategory(sub)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                            activeSubcategory === sub
-                              ? "bg-white/[0.08] text-white border border-white/20 shadow-sm"
-                              : "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-white/[0.08]"
-                          }`}
-                        >
-                          {sub}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {displayedPosts.length === 0 ? (
-                  <div className="py-20 text-center rounded-2xl bg-[#141414] border border-white/[0.08] p-8 flex flex-col items-center shadow-xl">
-                    <Sparkles className="h-10 w-10 text-zinc-600 mb-3" />
-                    <h3 className="text-base font-bold text-white mb-1">No topics posted yet</h3>
-                    <p className="text-xs text-zinc-400 max-w-sm mb-4">
-                      {user
-                        ? "Be the first to post an announcement, report an issue, or start a discussion on Entropy!"
-                        : "Check back soon for community posts, announcements, and patch notes."}
-                    </p>
-                    {user && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (activeCategory) {
-                            handleCategoryChange(activeCategory);
-                          }
-                          setShowComposer(true);
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-sm"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Create Topic</span>
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  displayedPosts.map((post) => {
-                    const isCommentsOpen = openCommentsPostId === post.id;
-                    const totalPollVotes = post.pollOptions?.reduce((acc, o) => acc + o.votes, 0) || 0;
-
-                    return (
-                      <article
-                        key={post.id}
-                        id={post.id}
-                        className="rounded-2xl bg-[#141414] border border-white/[0.08] p-5 sm:p-6 shadow-xl transition-all"
-                      >
-                        <div className="flex items-start justify-between gap-3 mb-3">
-                          <Link
-                            href={`/@${post.channelHandle}`}
-                            className="flex items-center gap-3 group"
-                          >
-                            <div className="h-11 w-11 rounded-full bg-[#181818] border border-white/[0.08] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-sm text-white group-hover:ring-2 group-hover:ring-white/20 transition-all">
-                              {post.channelAvatar ? (
-                                <img src={post.channelAvatar} alt={post.channelName || "Channel"} className="h-full w-full object-cover" />
-                              ) : (
-                                <span>{(post.channelName || post.channelHandle || "C").slice(0, 1).toUpperCase()}</span>
-                              )}
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-sm text-white group-hover:underline">
-                                  {post.channelName || post.channelHandle}
-                                </span>
-                                {post.isPinned && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">
-                                    <Pin className="h-2.5 w-2.5 fill-amber-400" />
-                                    <span>Pinned</span>
-                                  </span>
-                                )}
-                                {post.tag && (
-                                  <span className="text-[10px] font-semibold text-zinc-300 bg-white/[0.06] px-2.5 py-0.5 rounded-full">
-                                    {post.tag}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-0.5">
-                                <span>@{post.channelHandle}</span>
-                                <span>•</span>
-                                <span>{formatPostTime(post.publishedAt)}</span>
-                              </div>
-                            </div>
-                          </Link>
-
-                          {user && (user.handle || "").toLowerCase() === (post.channelHandle || "").toLowerCase() && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePost(post.id)}
-                              className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-                              title="Delete topic"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="text-xs sm:text-sm text-zinc-100 leading-relaxed whitespace-pre-line mb-4 font-normal">
-                          {post.content}
-                        </div>
+                      <div className="pl-12 mt-2 space-y-4">
+                        <p className="text-sm text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                          {getPostBody(post)}
+                        </p>
 
                         {post.imageUrl && (
-                          <div className="rounded-xl overflow-hidden border border-white/[0.08] mb-4 max-h-[520px] bg-[#0a0a0a]">
+                          <div className="rounded-xl overflow-hidden border border-white/[0.08] max-h-[480px] bg-[#0a0a0a]">
                             <img
                               src={post.imageUrl}
-                              alt="Topic media"
-                              className="w-full h-full object-cover cursor-pointer hover:opacity-95 transition-opacity"
+                              alt="Discussion media"
+                              className="w-full h-full object-cover"
                             />
                           </div>
                         )}
 
                         {post.pollOptions && post.pollOptions.length > 0 && (
-                          <div className="space-y-2 mb-4 bg-[#0a0a0a] border border-white/[0.06] rounded-xl p-3">
+                          <div className="space-y-2 bg-[#111111] border border-white/[0.07] rounded-xl p-3">
                             <div className="text-xs font-semibold text-zinc-400 mb-2 flex items-center justify-between">
                               <span>Poll</span>
                               <span>{totalPollVotes} {totalPollVotes === 1 ? "vote" : "votes"}</span>
@@ -1328,10 +1275,10 @@ export default function GlobalNewsPage() {
                                   type="button"
                                   disabled={Boolean(post.pollVotedId)}
                                   onClick={() => handleVotePoll(post.id, opt.id)}
-                                  className={`relative w-full overflow-hidden rounded-xl border p-3 text-left transition-all ${
+                                  className={`relative w-full overflow-hidden rounded-lg border p-2.5 text-left transition-all ${
                                     isSelected
                                       ? "border-white/40 bg-white/[0.08]"
-                                      : "border-white/[0.08] bg-[#141414] hover:border-white/20"
+                                      : "border-white/[0.08] bg-[#0a0a0a] hover:border-white/20"
                                   } ${!post.pollVotedId ? "cursor-pointer" : "cursor-default"}`}
                                 >
                                   {post.pollVotedId && (
@@ -1353,152 +1300,220 @@ export default function GlobalNewsPage() {
                             })}
                           </div>
                         )}
+                      </div>
 
-                        {/* Actions */}
-                        <div className="flex items-center gap-2 pt-2 border-t border-white/[0.06]">
+                      {/* Bottom-right Post Actions */}
+                      <div className="flex items-center justify-end gap-4 mt-5 text-xs text-zinc-400">
+                        <button
+                          type="button"
+                          onClick={() => handleLikePost(post.id)}
+                          className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            post.hasLiked ? "text-white" : "hover:text-white"
+                          }`}
+                          title="Like"
+                        >
+                          <Heart className={`h-4 w-4 ${post.hasLiked ? "fill-white" : ""}`} />
+                          {post.likes > 0 && <span>{post.likes}</span>}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSharePost(post)}
+                          className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                          title="Copy link"
+                        >
+                          <Link2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => replyInputRef.current?.focus()}
+                          className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer font-medium"
+                        >
+                          <CornerUpLeft className="h-3.5 w-3.5" />
+                          <span>Reply</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Stats Bar */}
+                    <div className="border-y border-white/[0.07] py-3 my-5 flex items-center gap-6 px-1">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold text-white leading-none">{replies.length}</span>
+                        <span className="text-[11px] text-zinc-500 mt-1">
+                          {replies.length === 1 ? "reply" : "replies"}
+                        </span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold text-white leading-none">{participants.length}</span>
+                        <span className="text-[11px] text-zinc-500 mt-1">
+                          {participants.length === 1 ? "user" : "users"}
+                        </span>
+                      </div>
+                      <div className="flex items-center -space-x-2">
+                        {participants.slice(0, 5).map((p, idx) => (
+                          <div
+                            key={idx}
+                            className="h-6 w-6 rounded-full border border-[#0a0a0a] bg-zinc-800 overflow-hidden flex items-center justify-center text-[10px] font-bold text-white"
+                            title={p.name}
+                          >
+                            {p.avatar ? (
+                              <img src={p.avatar} alt={p.name} className="h-full w-full object-cover" />
+                            ) : (
+                              <span>{p.name.slice(0, 1).toUpperCase()}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Replies List */}
+                    {replies.length > 0 && (
+                      <div className="divide-y divide-white/[0.06] mb-5">
+                        {replies.map((comment) => (
+                          <div key={comment.id} className="py-4 px-1">
+                            <div className="flex items-center justify-between gap-3">
+                              <Link
+                                href={`/@${(comment.authorHandle || comment.authorName || "").replace(/^@/, "")}`}
+                                className="flex items-center gap-2.5 group"
+                              >
+                                <div className="h-7 w-7 rounded-full bg-[#181818] border border-white/[0.08] flex items-center justify-center font-bold text-[10px] text-white flex-shrink-0 overflow-hidden">
+                                  {comment.authorAvatar ? (
+                                    <img src={comment.authorAvatar} alt={comment.authorName} className="h-full w-full object-cover" />
+                                  ) : (
+                                    <span>{(comment.authorName || "U").slice(0, 1).toUpperCase()}</span>
+                                  )}
+                                </div>
+                                <span className="text-xs font-semibold text-zinc-200 group-hover:text-white group-hover:underline">
+                                  {comment.authorName}
+                                </span>
+                              </Link>
+                              <span className="text-[11px] text-zinc-500">
+                                {formatCompactTime(comment.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-zinc-300 mt-1.5 pl-9 leading-relaxed whitespace-pre-wrap">
+                              {comment.content}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Reply Box */}
+                    <div className="rounded-xl bg-[#111111]/90 border border-white/[0.07] p-4">
+                      {user ? (
+                        <>
+                          <textarea
+                            ref={replyInputRef}
+                            rows={3}
+                            value={commentInputs[post.id] || ""}
+                            onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                                e.preventDefault();
+                                handleAddComment(post.id);
+                              }
+                            }}
+                            placeholder="Write a reply..."
+                            className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
+                          />
+                          <div className="flex justify-end pt-2">
+                            <button
+                              type="button"
+                              onClick={() => handleAddComment(post.id)}
+                              disabled={!commentInputs[post.id]?.trim()}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed text-zinc-200 hover:text-white px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                            >
+                              <Send className="h-3.5 w-3.5" />
+                              <span>Reply</span>
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-center py-3 text-xs text-zinc-400">
                           <button
                             type="button"
-                            onClick={() => handleLikePost(post.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                              post.hasLiked
-                                ? "text-white bg-white/[0.12]"
-                                : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                            }`}
-                            title="Like"
+                            onClick={openAuthModal}
+                            className="text-white hover:underline font-semibold cursor-pointer"
                           >
-                            <ThumbsUp className={`h-3.5 w-3.5 ${post.hasLiked ? "fill-white" : ""}`} />
-                            <span>{post.likes > 0 ? post.likes : ""}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleDislikePost(post.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                              post.hasDisliked
-                                ? "text-white bg-white/[0.12]"
-                                : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                            }`}
-                            title="Dislike"
-                          >
-                            <ThumbsDown className={`h-3.5 w-3.5 ${post.hasDisliked ? "fill-white" : ""}`} />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleSharePost(post)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-                            title="Share"
-                          >
-                            <Share2 className="h-3.5 w-3.5" />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setOpenCommentsPostId(isCommentsOpen ? null : post.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ml-auto transition-colors cursor-pointer ${
-                              isCommentsOpen
-                                ? "text-white bg-white/[0.12]"
-                                : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                            }`}
-                            title="Replies"
-                          >
-                            <MessageSquare className="h-3.5 w-3.5" />
-                            <span>{(post.comments || []).length}</span>
-                          </button>
+                            Sign in
+                          </button>{" "}
+                          to write a reply.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()
+            ) : (
+              /* Discussions List View */
+              <div className="space-y-2.5">
+                {displayedPosts.length === 0 ? (
+                  <div className="py-16 text-center rounded-xl bg-[#111111]/85 border border-white/[0.07] p-8 flex flex-col items-center">
+                    <Sparkles className="h-9 w-9 text-zinc-600 mb-3" />
+                    <h3 className="text-sm font-semibold text-white mb-1">No discussions found</h3>
+                    <p className="text-xs text-zinc-500 max-w-sm mb-4">
+                      {searchQuery.trim()
+                        ? "No discussions match your search."
+                        : "Be the first to start a discussion or post an update."}
+                    </p>
+                    {user && !searchQuery.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => setShowComposer(true)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>New Discussion</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  displayedPosts.map((post) => (
+                    <div
+                      key={post.id}
+                      id={post.id}
+                      onClick={() => setSelectedPostId(post.id)}
+                      className="rounded-xl bg-[#111111]/85 hover:bg-[#161616] border border-white/[0.07] px-5 py-4 transition-colors cursor-pointer flex items-center justify-between gap-4 group"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          {post.isPinned && (
+                            <Pin className="h-3.5 w-3.5 text-amber-400 fill-amber-400 shrink-0" />
+                          )}
+                          <h3 className="text-sm font-semibold text-white group-hover:text-zinc-100 truncate">
+                            {getPostTitle(post)}
+                          </h3>
                         </div>
 
-                        {/* Expandable replies */}
-                        {isCommentsOpen && (
-                          <div className="mt-4 pt-4 border-t border-white/[0.08] space-y-4 animate-in fade-in duration-200">
-                            {user ? (
-                              <div className="flex gap-2">
-                                <div className="h-8 w-8 rounded-full bg-[#181818] border border-white/[0.08] flex items-center justify-center font-bold text-xs text-white flex-shrink-0 overflow-hidden">
-                                  <img
-                                    src={user.avatarUrl || "/default-avatar.png"}
-                                    alt={user.name}
-                                    className="h-full w-full object-cover"
-                                    onError={(e) => {
-                                      (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                                    }}
-                                  />
-                                </div>
-                                <div className="flex-1 flex gap-2">
-                                  <input
-                                    type="text"
-                                    value={commentInputs[post.id] || ""}
-                                    onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter" && !e.shiftKey) {
-                                        e.preventDefault();
-                                        handleAddComment(post.id);
-                                      }
-                                    }}
-                                    placeholder="Write a reply..."
-                                    className="flex-1 rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => handleAddComment(post.id)}
-                                    disabled={!commentInputs[post.id]?.trim()}
-                                    className="rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-black px-3 py-1.5 text-xs font-bold transition-all cursor-pointer"
-                                  >
-                                    Reply
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="text-center py-2 text-xs text-zinc-500">
-                                <button
-                                  type="button"
-                                  onClick={openAuthModal}
-                                  className="text-white hover:underline font-semibold"
-                                >
-                                  Sign in
-                                </button>{" "}
-                                to reply to this topic.
-                              </div>
-                            )}
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 mt-1.5">
+                          <span className="text-zinc-400 font-medium">
+                            {post.channelName || post.channelHandle}
+                          </span>
+                          {post.tag && (
+                            <>
+                              <span>•</span>
+                              <span className="px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300 text-[11px] font-medium">
+                                {post.tag}
+                              </span>
+                            </>
+                          )}
+                          <span>•</span>
+                          <span>{formatCompactTime(post.publishedAt)}</span>
+                        </div>
+                      </div>
 
-                            <div className="space-y-3">
-                              {(post.comments || []).length === 0 ? (
-                                <p className="text-xs text-zinc-500 text-center py-2">No replies yet. Be the first to reply!</p>
-                              ) : (
-                                post.comments?.map((comment) => (
-                                  <div key={comment.id} className="flex gap-2.5 text-xs">
-                                    <Link
-                                      href={`/@${(comment.authorHandle || comment.authorName || "").replace(/^@/, "")}`}
-                                      className="h-7 w-7 rounded-full bg-[#181818] border border-white/[0.08] flex items-center justify-center font-bold text-[10px] text-white flex-shrink-0 overflow-hidden hover:opacity-80 transition-opacity cursor-pointer"
-                                      title={`View ${comment.authorName}'s profile`}
-                                    >
-                                      {comment.authorAvatar ? (
-                                        <img src={comment.authorAvatar} alt={comment.authorName} className="h-full w-full object-cover" />
-                                      ) : (
-                                        <span>{(comment.authorName || "U").slice(0, 1).toUpperCase()}</span>
-                                      )}
-                                    </Link>
-                                    <div className="flex-1">
-                                      <div className="flex items-center gap-2">
-                                        <Link
-                                          href={`/@${(comment.authorHandle || comment.authorName || "").replace(/^@/, "")}`}
-                                          className="font-semibold text-zinc-200 hover:text-white hover:underline transition-colors cursor-pointer"
-                                        >
-                                          {comment.authorName}
-                                        </Link>
-                                        <span className="text-[10px] text-zinc-500">
-                                          {formatPostTime(comment.createdAt)}
-                                        </span>
-                                      </div>
-                                      <p className="text-zinc-300 mt-0.5 leading-relaxed">{comment.content}</p>
-                                    </div>
-                                  </div>
-                                ))
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })
+                      <div className="flex items-center gap-4 text-xs text-zinc-400 shrink-0">
+                        <span className="inline-flex items-center gap-1.5">
+                          <MessageSquare className="h-3.5 w-3.5 text-zinc-500" />
+                          <span className="tabular-nums">{(post.comments || []).length}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <ThumbsUp className={`h-3.5 w-3.5 ${post.hasLiked ? "text-white fill-white" : "text-zinc-500"}`} />
+                          <span className="tabular-nums">{post.likes || 0}</span>
+                        </span>
+                      </div>
+                    </div>
+                  ))
                 )}
               </div>
             )}
