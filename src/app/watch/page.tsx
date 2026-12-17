@@ -239,6 +239,9 @@ function WatchContent() {
   );
 
   const isChannelOwner = isOwnVideo;
+  const isAdminZero =
+    (user?.handle || "").replace(/^@/, "").trim().toLowerCase() === "0" ||
+    (user?.id || "").trim().toLowerCase() === "u-1792083556851";
 
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
   const [isChaptersPanelOpen, setIsChaptersPanelOpen] = useState(false);
@@ -298,7 +301,7 @@ function WatchContent() {
     if (itemH && curH && itemH !== "guest" && itemH === curH) return true;
     const itemU = (item.user || "").trim().toLowerCase();
     const curN = (user.name || "").trim().toLowerCase();
-    if (!itemH && itemU && itemU !== "guest user" && (itemU === curN || itemU === curH)) return true;
+    if (itemU && itemU !== "guest user" && ((curN && itemU === curN) || (curH && itemU === curH))) return true;
     return false;
   };
 
@@ -785,10 +788,11 @@ function WatchContent() {
   const handleDeleteComment = (commentId: string) => {
     if (!currentVideo) return;
     const target = comments.find((c) => c.id === commentId);
-    if (!target || (!isCommentAuthor(target) && !isChannelOwner)) return;
+    if (!target || (!isCommentAuthor(target) && !isChannelOwner && !isAdminZero)) return;
     const vidId = currentVideo.id;
     const updated = comments.filter((c) => c.id !== commentId);
     setComments(updated);
+    setCurrentVideo((prev) => (prev ? { ...prev, comments: updated } : prev));
     syncVideoComments(vidId, updated);
     showToast("Comment deleted");
   };
@@ -819,7 +823,7 @@ function WatchContent() {
     if (!currentVideo) return;
     const parent = comments.find((c) => c.id === commentId);
     const targetReply = parent?.replies?.find((r) => r.id === replyId);
-    if (!targetReply || (!isCommentAuthor(targetReply) && !isChannelOwner)) return;
+    if (!targetReply || (!isCommentAuthor(targetReply) && !isChannelOwner && !isAdminZero)) return;
     const vidId = currentVideo.id;
     const updated = comments.map((c) => {
       if (c.id === commentId && c.replies) {
@@ -831,6 +835,7 @@ function WatchContent() {
       return c;
     });
     setComments(updated);
+    setCurrentVideo((prev) => (prev ? { ...prev, comments: updated } : prev));
     syncVideoComments(vidId, updated);
     showToast("Reply deleted");
   };
@@ -1522,7 +1527,7 @@ function WatchContent() {
                           </div>
 
                           {/* 3-Dots Action Menu (Pin, Heart for Creator; Edit for Author; Delete for Author or Creator) */}
-                          {(isChannelOwner || isCommentAuthor(comment)) && (
+                          {(isChannelOwner || isCommentAuthor(comment) || isAdminZero) && (
                             <div className="relative flex-shrink-0">
                               <button
                                 type="button"
@@ -1586,8 +1591,8 @@ function WatchContent() {
                                       </button>
                                     )}
 
-                                    {/* Delete option — Comment Author or Video Creator */}
-                                    {(isCommentAuthor(comment) || isChannelOwner) && (
+                                    {/* Delete option — Comment Author, Video Creator, or @0 Admin */}
+                                    {(isCommentAuthor(comment) || isChannelOwner || isAdminZero) && (
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -1843,7 +1848,7 @@ function WatchContent() {
                                         </div>
 
                                         {/* 3-Dots Action Menu for Reply */}
-                                        {(isChannelOwner || isCommentAuthor(reply)) && (
+                                        {(isChannelOwner || isCommentAuthor(reply) || isAdminZero) && (
                                           <div className="relative flex-shrink-0">
                                             <button
                                               type="button"
@@ -1891,8 +1896,8 @@ function WatchContent() {
                                                       <span>Edit</span>
                                                     </button>
                                                   )}
-                                                  {/* Delete option — Reply Author or Video Creator */}
-                                                  {(isCommentAuthor(reply) || isChannelOwner) && (
+                                                  {/* Delete option — Reply Author, Video Creator, or @0 Admin */}
+                                                  {(isCommentAuthor(reply) || isChannelOwner || isAdminZero) && (
                                                     <button
                                                       type="button"
                                                       onClick={() => {
