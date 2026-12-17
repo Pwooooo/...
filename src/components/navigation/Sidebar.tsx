@@ -76,7 +76,7 @@ function SidebarContent({
 
   useEffect(() => {
     if (drawer) return;
-    const width = isCollapsed ? "4rem" : "15rem";
+    const width = isCollapsed ? "4rem" : "17.5rem";
     const expanded = isCollapsed ? "false" : "true";
     document.documentElement.style.setProperty("--sidebar-width", width);
     document.documentElement.dataset.sidebarExpanded = expanded;
@@ -210,7 +210,7 @@ function SidebarContent({
 
   // Render individual navigation item
   const getActiveIconClass = (label: string, isActive: boolean) => {
-    if (!isActive) return "text-[#8a8a8a] group-hover:text-white";
+    if (!isActive) return "text-[#9a9a9a] group-hover:text-white";
     switch (label) {
       case "Home":
         return "text-white fill-current [&>path:first-child]:stroke-[#181818] [&>path:first-child]:fill-[#181818]";
@@ -244,7 +244,7 @@ function SidebarContent({
           "group flex items-center justify-between px-3 py-[7px] rounded-md text-[13.5px] font-medium transition-all duration-150 select-none",
           isActive
             ? "bg-[#181818] text-white font-semibold"
-            : "text-[#8a8a8a] hover:text-white hover:bg-[#181818]/70"
+            : "text-[#9a9a9a] hover:text-white hover:bg-[#181818]/70"
         )}
       >
         <div className="flex items-center gap-3.5 min-w-0">
@@ -284,9 +284,9 @@ function SidebarContent({
         />
 
         {/* Slide-over Drawer */}
-        <aside className="relative flex h-full w-60 flex-col bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
+        <aside className="relative flex h-full w-[17.5rem] flex-col bg-[#111111] text-white border-r border-white/[0.08] z-50 overflow-y-auto px-3.5 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
           {christmasMode && (
-            <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
+            <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-[17.5rem] z-10 select-none" />
           )}
           {/* Header: Collapse Icon */}
           <div className="flex items-center justify-end px-2 pt-1 pb-3 mb-1">
@@ -386,7 +386,7 @@ function SidebarContent({
                           "relative flex items-center justify-center w-10 h-10 rounded-md transition-all duration-150",
                           isActive
                             ? "bg-[#181818] text-white"
-                            : "text-[#8a8a8a] hover:text-white hover:bg-[#181818]/70"
+                            : "text-[#9a9a9a] hover:text-white hover:bg-[#181818]/70"
                         )}
                         title={item.label}
                       >
@@ -409,13 +409,13 @@ function SidebarContent({
     );
   }
 
-  // Full Expanded Sidebar
+  // Full Expanded Sidebar (17.5rem / 280px matching Luduvo)
   return (
     <>
-      <div className="hidden md:block flex-shrink-0 w-60" aria-hidden="true" />
-      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none font-sidebar">
+      <div className="hidden md:block flex-shrink-0 w-[17.5rem]" aria-hidden="true" />
+      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-[17.5rem] flex-col overflow-y-auto px-3.5 py-3.5 bg-[#111111] text-white border-r border-white/[0.08] select-none scrollbar-none font-sidebar">
         {christmasMode && (
-          <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
+          <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-[17.5rem] z-10 select-none" />
         )}
         {/* Top Header: Brand Logo + Collapse Button */}
         <div className={cn("flex items-center justify-between pt-0.5 pb-4 mb-1", christmasMode ? "pl-0 pr-3" : "px-3")}>
