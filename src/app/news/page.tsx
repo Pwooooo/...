@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { NewsPost, CommunityComment, CommunityPollOption } from "@/types";
 import { useAuth } from "@/context/AuthContext";
-import { getRegisteredUsers, UserRecord } from "@/lib/user-validation";
+import { getRegisteredUsers, resolveChannelAvatar, UserRecord } from "@/lib/user-validation";
 import Link from "next/link";
 import StudioDropdown from "@/components/ui/StudioDropdown";
 
@@ -1201,15 +1201,31 @@ export default function GlobalNewsPage() {
                 const post = selectedPost;
                 const totalPollVotes = post.pollOptions?.reduce((acc, o) => acc + o.votes, 0) || 0;
                 const replies = post.comments || [];
+                const postAvatar =
+                  post.channelAvatar ||
+                  resolveChannelAvatar(
+                    { handle: post.channelHandle, displayName: post.channelName },
+                    null,
+                    user
+                  );
                 const participantMap = new Map<string, { name: string; avatar?: string }>();
                 participantMap.set((post.channelHandle || post.channelName || "author").toLowerCase(), {
                   name: post.channelName || post.channelHandle,
-                  avatar: post.channelAvatar,
+                  avatar: postAvatar,
                 });
                 replies.forEach((c) => {
                   const key = (c.authorHandle || c.authorName || c.id).toLowerCase();
                   if (!participantMap.has(key)) {
-                    participantMap.set(key, { name: c.authorName, avatar: c.authorAvatar });
+                    participantMap.set(key, {
+                      name: c.authorName,
+                      avatar:
+                        c.authorAvatar ||
+                        resolveChannelAvatar(
+                          { handle: c.authorHandle, displayName: c.authorName },
+                          null,
+                          user
+                        ),
+                    });
                   }
                 });
                 const participants = Array.from(participantMap.values());
@@ -1269,8 +1285,8 @@ export default function GlobalNewsPage() {
                           className="flex items-center gap-3 group"
                         >
                           <div className="h-9 w-9 rounded-full bg-[#181818] border border-white/[0.08] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-xs text-white">
-                            {post.channelAvatar ? (
-                              <img src={post.channelAvatar} alt={post.channelName || "Channel"} className="h-full w-full object-cover" />
+                            {postAvatar ? (
+                              <img src={postAvatar} alt={post.channelName || "Channel"} className="h-full w-full object-cover" />
                             ) : (
                               <span>{(post.channelName || post.channelHandle || "C").slice(0, 1).toUpperCase()}</span>
                             )}
@@ -1407,7 +1423,15 @@ export default function GlobalNewsPage() {
                     {/* Replies List */}
                     {replies.length > 0 && (
                       <div className="divide-y divide-white/[0.06] mb-5">
-                        {replies.map((comment) => (
+                        {replies.map((comment) => {
+                          const replyAvatar =
+                            comment.authorAvatar ||
+                            resolveChannelAvatar(
+                              { handle: comment.authorHandle, displayName: comment.authorName },
+                              null,
+                              user
+                            );
+                          return (
                           <div key={comment.id} className="py-4 px-1">
                             <div className="flex items-center justify-between gap-3">
                               <Link
@@ -1415,8 +1439,8 @@ export default function GlobalNewsPage() {
                                 className="flex items-center gap-2.5 group"
                               >
                                 <div className="h-7 w-7 rounded-full bg-[#181818] border border-white/[0.08] flex items-center justify-center font-bold text-[10px] text-white flex-shrink-0 overflow-hidden">
-                                  {comment.authorAvatar ? (
-                                    <img src={comment.authorAvatar} alt={comment.authorName} className="h-full w-full object-cover" />
+                                  {replyAvatar ? (
+                                    <img src={replyAvatar} alt={comment.authorName} className="h-full w-full object-cover" />
                                   ) : (
                                     <span>{(comment.authorName || "U").slice(0, 1).toUpperCase()}</span>
                                   )}
@@ -1433,7 +1457,8 @@ export default function GlobalNewsPage() {
                               {comment.content}
                             </p>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
 
