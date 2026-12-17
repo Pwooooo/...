@@ -79,8 +79,8 @@ export default function ShopPage() {
                       showToast(next ? `Equipped ${deco.title}!` : `Unequipped ${deco.title}`);
                     }}
                     onContextMenu={(e) => e.preventDefault()}
-                    className={`rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none ${
-                      isEquipped ? "ring-1 ring-white/30" : ""
+                    className={`rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none ${
+                      isEquipped ? "bg-[#171717]" : "bg-[#111111] hover:bg-[#151515]"
                     }`}
                   >
                     <div className="flex items-center justify-center py-1.5">
