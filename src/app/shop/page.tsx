@@ -154,7 +154,7 @@ export default function ShopPage() {
                   }`}
                 >
                   <span>Yearly</span>
-                  <span className="rounded bg-emerald-500/15 text-emerald-400 px-1.5 py-0.5 text-[10px] font-semibold">
+                  <span className="rounded bg-[#10b981] text-white px-1.5 py-0.5 text-[10px] font-semibold">
                     Save 17%
                   </span>
                 </button>
