@@ -132,7 +132,7 @@ export default function ShopPage() {
               <h2 className="text-base font-bold text-white">Subscriptions</h2>
 
               {/* Monthly / Yearly Toggle */}
-              <div className="grid grid-cols-2 rounded-lg bg-[#111111] border border-white/[0.07] p-1">
+              <div className="grid grid-cols-2 rounded-lg bg-[#111111] p-1">
                 <button
                   type="button"
                   onClick={() => setBillingCycle("monthly")}
