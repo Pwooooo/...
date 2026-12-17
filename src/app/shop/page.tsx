@@ -5,7 +5,7 @@ import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { AVATAR_DECORATIONS } from "@/lib/decorations";
-import { NAME_COLORS } from "@/lib/name-colors";
+import { NAME_COLORS, getNameColorById } from "@/lib/name-colors";
 import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 import {
   Check,
@@ -24,6 +24,7 @@ export default function ShopPage() {
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
   const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "name-colors">("featured");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [hoveredNameColor, setHoveredNameColor] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -185,34 +186,119 @@ export default function ShopPage() {
             )}
 
             {/* Name Colors Section */}
-            {activeTab === "name-colors" && (
+            {activeTab === "name-colors" && (() => {
+              const previewColor = getNameColorById(hoveredNameColor ?? user?.nameColor);
+              return (
               <section className="space-y-6">
-                <div>
-                  <h2 className="text-base font-bold text-white">Name Colors</h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    Solid colors, custom gradients, and animated styles for your display name and handle.
-                  </p>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Name Colors</h2>
+                    <p className="text-xs text-zinc-400 mt-0.5">
+                      Solid colors, custom gradients, and animated styles for your display name and handle.
+                    </p>
+                  </div>
+                  {user?.nameColor && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateUser({ nameColor: "" });
+                        showToast("Reset name color to default");
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-[#151515] hover:bg-[#1c1c1c] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+
+                {/* Single Live Profile Preview Banner */}
+                <div className="rounded-xl bg-[#111111] p-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="relative h-12 w-12 flex-shrink-0">
+                      <div className="h-12 w-12 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
+                        {user?.avatarUrl &&
+                        (user.avatarUrl.startsWith("data:video/") ||
+                          /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
+                          <video
+                            src={user.avatarUrl}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            className="h-full w-full object-cover pointer-events-none select-none"
+                            style={
+                              user.avatarPosition
+                                ? {
+                                    objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                    transform: `scale(${user.avatarPosition.zoom})`,
+                                  }
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <img
+                            src={user?.avatarUrl || "/default-avatar.png"}
+                            alt="Avatar preview"
+                            draggable={false}
+                            className="h-full w-full object-cover pointer-events-none select-none"
+                            style={
+                              user?.avatarPosition
+                                ? {
+                                    objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                    transform: `scale(${user.avatarPosition.zoom})`,
+                                  }
+                                : undefined
+                            }
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                            }}
+                          />
+                        )}
+                      </div>
+                      <AvatarDecorationOverlay decorationId={user?.avatarDecoration} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`text-sm font-bold leading-tight truncate ${previewColor?.textClass || "text-white"}`}>
+                        {user?.name || "Entropy"}
+                      </p>
+                      <p className={`text-xs font-semibold leading-tight truncate mt-0.5 ${previewColor?.textClass || "text-zinc-400"}`}>
+                        @{user?.handle || "entropy"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <p className="text-[11px] text-zinc-500">
+                      {hoveredNameColor ? "Previewing" : user?.nameColor ? "Equipped" : "Default"}
+                    </p>
+                    <p className="text-xs font-semibold text-white">
+                      {previewColor?.title || "White"}
+                    </p>
+                  </div>
                 </div>
 
                 {(
                   [
-                    { key: "solid", heading: "Solid Colors" },
-                    { key: "gradient", heading: "Gradients" },
-                    { key: "animated", heading: "Animated" },
+                    { key: "solid", heading: "Solid Colors", cols: "grid-cols-2 sm:grid-cols-4" },
+                    { key: "gradient", heading: "Gradients", cols: "grid-cols-2 sm:grid-cols-5" },
+                    { key: "animated", heading: "Animated", cols: "grid-cols-1 sm:grid-cols-2" },
                   ] as const
                 ).map((group) => {
                   const items = NAME_COLORS.filter((c) => c.category === group.key);
                   return (
-                    <div key={group.key} className="space-y-3">
+                    <div key={group.key} className="space-y-2.5">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                         {group.heading}
                       </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className={`grid ${group.cols} gap-2.5`}>
                         {items.map((color) => {
                           const isEquipped = user?.nameColor === color.id;
                           return (
-                            <div
+                            <button
                               key={color.id}
+                              type="button"
+                              onMouseEnter={() => setHoveredNameColor(color.id)}
+                              onMouseLeave={() => setHoveredNameColor(null)}
                               onClick={() => {
                                 if (!user) {
                                   openAuthModal();
@@ -222,82 +308,29 @@ export default function ShopPage() {
                                 updateUser({ nameColor: next });
                                 showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
                               }}
-                              className={`rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer select-none ${
-                                isEquipped ? "bg-[#171717]" : "bg-[#111111] hover:bg-[#151515]"
+                              className={`rounded-xl p-3 flex flex-col gap-2.5 text-left transition-colors cursor-pointer select-none ${
+                                isEquipped ? "bg-[#191919]" : "bg-[#111111] hover:bg-[#161616]"
                               }`}
                             >
-                              <div className="flex items-center gap-3 px-3 py-3.5 rounded-lg bg-[#0a0a0a]">
-                                <div className="relative h-9 w-9 flex-shrink-0">
-                                  <div className="h-9 w-9 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
-                                    {user?.avatarUrl &&
-                                    (user.avatarUrl.startsWith("data:video/") ||
-                                      /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
-                                      <video
-                                        src={user.avatarUrl}
-                                        autoPlay
-                                        loop
-                                        muted
-                                        playsInline
-                                        className="h-full w-full object-cover pointer-events-none select-none"
-                                        style={
-                                          user.avatarPosition
-                                            ? {
-                                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                                transform: `scale(${user.avatarPosition.zoom})`,
-                                              }
-                                            : undefined
-                                        }
-                                      />
-                                    ) : (
-                                      <img
-                                        src={user?.avatarUrl || "/default-avatar.png"}
-                                        alt="Avatar preview"
-                                        draggable={false}
-                                        className="h-full w-full object-cover pointer-events-none select-none"
-                                        style={
-                                          user?.avatarPosition
-                                            ? {
-                                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                                transform: `scale(${user.avatarPosition.zoom})`,
-                                              }
-                                            : undefined
-                                        }
-                                        onError={(e) => {
-                                          (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                                        }}
-                                      />
-                                    )}
-                                  </div>
-                                  <AvatarDecorationOverlay decorationId={user?.avatarDecoration} />
-                                </div>
-                                <div className="min-w-0">
-                                  <p className={`text-xs font-bold leading-tight truncate ${color.textClass}`}>
-                                    {user?.name || "Entropy"}
-                                  </p>
-                                  <p className={`text-[11px] font-semibold leading-tight truncate mt-0.5 ${color.textClass}`}>
-                                    @{user?.handle || "entropy"}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span
-                                    className="h-2.5 w-2.5 rounded-full shrink-0"
-                                    style={{ background: color.swatchStyle }}
-                                  />
-                                  <div className="min-w-0">
-                                    <h4 className="text-xs font-semibold text-white truncate">{color.title}</h4>
-                                    <p className="text-xs font-bold text-white mt-0.5">{color.price}</p>
-                                  </div>
-                                </div>
-                                {isEquipped && (
-                                  <span className="rounded bg-white/[0.1] text-white px-2 py-0.5 text-[10px] font-medium shrink-0">
+                              <div
+                                className="h-2.5 w-full rounded-full"
+                                style={{ background: color.swatchStyle }}
+                              />
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-xs font-semibold text-white truncate">
+                                  {color.title}
+                                </span>
+                                {isEquipped ? (
+                                  <span className="rounded bg-white/[0.1] text-white px-1.5 py-0.5 text-[10px] font-medium shrink-0">
                                     Equipped
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] font-medium text-zinc-400 shrink-0">
+                                    {color.price}
                                   </span>
                                 )}
                               </div>
-                            </div>
+                            </button>
                           );
                         })}
                       </div>
@@ -305,7 +338,8 @@ export default function ShopPage() {
                   );
                 })}
               </section>
-            )}
+              );
+            })()}
 
             {/* Subscriptions Section (only on Subscriptions tab) */}
             {activeTab === "subscriptions" && (
