@@ -81,6 +81,8 @@ export default function ChannelProfileView({
   const [editBannerUrl, setEditBannerUrl] = useState("");
   const [editAvatarPos, setEditAvatarPos] = useState<MediaPosition>({ x: 50, y: 50, zoom: 1 });
   const [editDecoration, setEditDecoration] = useState("");
+  const [isAvatarMenuOpen, setIsAvatarMenuOpen] = useState(false);
+  const [isDecoModalOpen, setIsDecoModalOpen] = useState(false);
   const [editBannerPos, setEditBannerPos] = useState<MediaPosition>({ x: 50, y: 50, zoom: 1 });
   const [positionModal, setPositionModal] = useState<{
     mode: "avatar" | "banner";
@@ -1130,9 +1132,9 @@ export default function ChannelProfileView({
                         <button
                           type="button"
                           disabled={isUploadingMedia !== null}
-                          onClick={() => fileInputRef.current?.click()}
+                          onClick={() => setIsAvatarMenuOpen((v) => !v)}
                           className="relative h-20 w-20 rounded-full border-4 border-[#111111] bg-[#0a0a0a] overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg"
-                          title="Change profile picture"
+                          title="Edit avatar or decoration"
                         >
                           {isVideoMedia(editAvatarUrl) ? (
                             <video
@@ -1163,6 +1165,33 @@ export default function ChannelProfileView({
                           </div>
                         </button>
                         <AvatarDecorationOverlay decorationId={editDecoration} />
+
+                        {isAvatarMenuOpen && (
+                          <div className="absolute left-0 top-full mt-2 w-44 rounded-xl bg-[#161616] border border-white/[0.08] p-1 shadow-2xl z-30 animate-in fade-in zoom-in-95 duration-150">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsAvatarMenuOpen(false);
+                                fileInputRef.current?.click();
+                              }}
+                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
+                            >
+                              <Camera className="h-3.5 w-3.5 text-zinc-400" />
+                              <span>Change Avatar</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsAvatarMenuOpen(false);
+                                setIsDecoModalOpen(true);
+                              }}
+                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
+                            >
+                              <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
+                              <span>Avatar Decoration</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div className="pb-1">
@@ -1179,10 +1208,24 @@ export default function ChannelProfileView({
                       <button
                         type="button"
                         disabled={isUploadingMedia !== null}
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={() => {
+                          setIsAvatarMenuOpen(false);
+                          fileInputRef.current?.click();
+                        }}
                         className="px-2.5 py-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] disabled:opacity-50 text-white text-[11px] font-medium transition-colors cursor-pointer"
                       >
                         {isUploadingMedia === "avatar" ? "Uploading..." : "Change Avatar"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAvatarMenuOpen(false);
+                          setIsDecoModalOpen(true);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] text-white text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                      >
+                        <Sparkles className="h-3 w-3 text-zinc-300" />
+                        <span>Decoration</span>
                       </button>
                       {editAvatarUrl && (
                         <>
@@ -1213,52 +1256,6 @@ export default function ChannelProfileView({
                         </>
                       )}
                     </div>
-                  </div>
-                </div>
-
-                {/* Avatar Decoration Picker */}
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-2">
-                    Avatar Decoration
-                  </label>
-                  <div className="grid grid-cols-4 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditDecoration("")}
-                      className={`rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                        editDecoration === ""
-                          ? "bg-[#1e1e1e] text-white ring-1 ring-white/30"
-                          : "bg-[#0a0a0a] text-zinc-400 hover:bg-[#171717] hover:text-zinc-200"
-                      }`}
-                    >
-                      <div className="h-9 w-9 rounded-full border border-dashed border-white/20 flex items-center justify-center text-[10px] text-zinc-500">
-                        Off
-                      </div>
-                      <span>None</span>
-                    </button>
-                    {AVATAR_DECORATIONS.map((deco) => {
-                      const active = editDecoration === deco.id;
-                      return (
-                        <button
-                          key={deco.id}
-                          type="button"
-                          onClick={() => setEditDecoration(deco.id)}
-                          className={`rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                            active
-                              ? "bg-[#1e1e1e] text-white ring-1 ring-white/30"
-                              : "bg-[#0a0a0a] text-zinc-400 hover:bg-[#171717] hover:text-zinc-200"
-                          }`}
-                        >
-                          <img
-                            src={deco.src}
-                            alt={deco.title}
-                            draggable={false}
-                            className="h-9 w-9 object-contain pointer-events-none select-none"
-                          />
-                          <span className="truncate max-w-full">{deco.title.replace(" Decoration", "")}</span>
-                        </button>
-                      );
-                    })}
                   </div>
                 </div>
 
@@ -1360,6 +1357,122 @@ export default function ChannelProfileView({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Avatar Decoration Modal */}
+      {isDecoModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div
+            className="fixed inset-0"
+            onClick={() => setIsDecoModalOpen(false)}
+          />
+
+          <div
+            className="relative w-full max-w-md rounded-xl bg-[#111111] border border-white/[0.08] shadow-2xl text-white z-10 overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.07]">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-zinc-300" />
+                <h3 className="text-sm font-semibold text-white">Avatar Decoration</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDecoModalOpen(false)}
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                aria-label="Close decoration picker"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5">
+              {/* Live Avatar + Decoration Preview */}
+              <div className="flex items-center justify-center py-4 rounded-xl bg-[#0a0a0a]">
+                <div className="relative h-24 w-24 flex-shrink-0">
+                  <div className="h-24 w-24 rounded-full bg-[#181818] overflow-hidden flex items-center justify-center">
+                    {isVideoMedia(editAvatarUrl) ? (
+                      <video
+                        src={editAvatarUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        style={{
+                          objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
+                          transform: `scale(${editAvatarPos.zoom})`,
+                        }}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={editAvatarUrl || "/default-avatar.png"}
+                        alt="Avatar Preview"
+                        style={{
+                          objectPosition: `${editAvatarPos.x}% ${editAvatarPos.y}%`,
+                          transform: `scale(${editAvatarPos.zoom})`,
+                        }}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                  <AvatarDecorationOverlay decorationId={editDecoration} />
+                </div>
+              </div>
+
+              {/* Decoration Grid */}
+              <div className="grid grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditDecoration("")}
+                  className={`rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    editDecoration === ""
+                      ? "bg-[#1e1e1e] text-white ring-1 ring-white/30"
+                      : "bg-[#0a0a0a] text-zinc-400 hover:bg-[#171717] hover:text-zinc-200"
+                  }`}
+                >
+                  <div className="h-10 w-10 rounded-full border border-dashed border-white/20 flex items-center justify-center text-[10px] text-zinc-500">
+                    Off
+                  </div>
+                  <span>None</span>
+                </button>
+                {AVATAR_DECORATIONS.map((deco) => {
+                  const active = editDecoration === deco.id;
+                  return (
+                    <button
+                      key={deco.id}
+                      type="button"
+                      onClick={() => setEditDecoration(deco.id)}
+                      className={`rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#1e1e1e] text-white ring-1 ring-white/30"
+                          : "bg-[#0a0a0a] text-zinc-400 hover:bg-[#171717] hover:text-zinc-200"
+                      }`}
+                    >
+                      <img
+                        src={deco.src}
+                        alt={deco.title}
+                        draggable={false}
+                        className="h-10 w-10 object-contain pointer-events-none select-none"
+                      />
+                      <span className="truncate max-w-full">{deco.title.replace(" Decoration", "")}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-white/[0.07] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setIsDecoModalOpen(false)}
+                className="px-4 py-1.5 rounded-lg bg-gradient-to-b from-white to-zinc-200 hover:from-zinc-100 hover:to-zinc-300 text-black text-xs font-semibold transition-all cursor-pointer shadow-sm"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}
