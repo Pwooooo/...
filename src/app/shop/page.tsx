@@ -26,6 +26,14 @@ const AVATAR_DECORATIONS = [
     avatarPosClass: "left-1/2 top-[61%] w-[50%] h-[50%]",
     decoClass: "scale-[1.15]",
   },
+  {
+    id: "frozen",
+    title: "Frozen",
+    price: "Free",
+    src: "/decorations/frozen.webp",
+    avatarPosClass: "left-[50.9%] top-[48.6%] w-[62%] h-[62%]",
+    decoClass: "",
+  },
 ];
 
 const SUBSCRIPTION_PERKS = [
