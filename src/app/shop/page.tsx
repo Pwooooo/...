@@ -13,6 +13,23 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+const AVATAR_DECORATIONS = [
+  {
+    id: "entropy-decoration",
+    title: "Entropy Decoration",
+    price: "Free",
+    src: "/decorations/entropy-decoration.gif",
+    avatarPosClass: "left-[49.66%] top-[46.75%]",
+  },
+  {
+    id: "halo",
+    title: "Halo",
+    price: "Free",
+    src: "/decorations/halo.gif",
+    avatarPosClass: "left-1/2 top-[56%]",
+  },
+];
+
 const AVATAR_COSMETIC_SLOTS = [
   {
     id: "badges",
@@ -91,69 +108,73 @@ export default function ShopPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
-                {/* First Avatar Decoration: Entropy Decoration */}
-                <div
-                  onClick={() => showToast("Entropy Decoration equipping is coming soon!")}
-                  onContextMenu={(e) => e.preventDefault()}
-                  className="rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none"
-                >
-                  <div className="flex items-center justify-center py-1.5">
-                    <div className="relative h-24 w-24 flex-shrink-0">
-                      <div className="absolute left-[49.66%] top-[46.75%] -translate-x-1/2 -translate-y-1/2 w-[57.5%] h-[57.5%] rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
-                        {user?.avatarUrl &&
-                        (user.avatarUrl.startsWith("data:video/") ||
-                          /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
-                          <video
-                            src={user.avatarUrl}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            className="h-full w-full object-cover pointer-events-none select-none"
-                            style={
-                              user.avatarPosition
-                                ? {
-                                    objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                    transform: `scale(${user.avatarPosition.zoom})`,
-                                  }
-                                : undefined
-                            }
-                          />
-                        ) : (
-                          <img
-                            src={user?.avatarUrl || "/default-avatar.png"}
-                            alt="Your avatar preview"
-                            draggable={false}
-                            className="h-full w-full object-cover pointer-events-none select-none"
-                            style={
-                              user?.avatarPosition
-                                ? {
-                                    objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                    transform: `scale(${user.avatarPosition.zoom})`,
-                                  }
-                                : undefined
-                            }
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                            }}
-                          />
-                        )}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 max-w-4xl">
+                {AVATAR_DECORATIONS.map((deco) => (
+                  <div
+                    key={deco.id}
+                    onClick={() => showToast(`${deco.title} equipping is coming soon!`)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none"
+                  >
+                    <div className="flex items-center justify-center py-1.5">
+                      <div className="relative h-24 w-24 flex-shrink-0">
+                        <div
+                          className={`absolute ${deco.avatarPosClass} -translate-x-1/2 -translate-y-1/2 w-[57.5%] h-[57.5%] rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center`}
+                        >
+                          {user?.avatarUrl &&
+                          (user.avatarUrl.startsWith("data:video/") ||
+                            /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
+                            <video
+                              src={user.avatarUrl}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              className="h-full w-full object-cover pointer-events-none select-none"
+                              style={
+                                user.avatarPosition
+                                  ? {
+                                      objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                      transform: `scale(${user.avatarPosition.zoom})`,
+                                    }
+                                  : undefined
+                              }
+                            />
+                          ) : (
+                            <img
+                              src={user?.avatarUrl || "/default-avatar.png"}
+                              alt="Your avatar preview"
+                              draggable={false}
+                              className="h-full w-full object-cover pointer-events-none select-none"
+                              style={
+                                user?.avatarPosition
+                                  ? {
+                                      objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                      transform: `scale(${user.avatarPosition.zoom})`,
+                                    }
+                                  : undefined
+                              }
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                              }}
+                            />
+                          )}
+                        </div>
+                        <img
+                          src={deco.src}
+                          alt={deco.title}
+                          draggable={false}
+                          className="absolute inset-0 h-24 w-24 object-contain pointer-events-none select-none"
+                        />
                       </div>
-                      <img
-                        src="/decorations/entropy-decoration.gif"
-                        alt="Entropy Decoration"
-                        draggable={false}
-                        className="absolute inset-0 h-24 w-24 object-contain pointer-events-none select-none"
-                      />
+                    </div>
+
+                    <div>
+                      <h3 className="text-xs font-semibold text-white">{deco.title}</h3>
+                      <p className="text-xs font-bold text-white mt-0.5">{deco.price}</p>
                     </div>
                   </div>
-
-                  <div>
-                    <h3 className="text-xs font-semibold text-white">Entropy Decoration</h3>
-                    <p className="text-xs font-bold text-white mt-0.5">Free</p>
-                  </div>
-                </div>
+                ))}
 
                 {AVATAR_COSMETIC_SLOTS.map((item) => {
                   const Icon = item.icon;
