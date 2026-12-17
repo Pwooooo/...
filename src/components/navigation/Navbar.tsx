@@ -191,10 +191,10 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       </div>
       {sidebarExpanded && <div className="hidden md:block w-24 flex-shrink-0" aria-hidden="true" />}
 
-      {/* Center: Search Bar (Subtle Outline) */}
+      {/* Center: Search Bar */}
       <form onSubmit={handleSearch} className="flex max-w-[540px] flex-1 items-center justify-center px-4">
         <div ref={searchContainerRef} className="relative w-full max-w-[440px]">
-          <div className="relative flex w-full items-center rounded-full bg-[#121212] border border-[#303030] hover:border-[#444444] focus-within:border-[#3ea6ff]/70 transition-all overflow-hidden">
+          <div className="relative flex w-full items-center rounded-lg bg-[#141414] hover:bg-[#181818] focus-within:bg-[#1a1a1a] transition-colors overflow-hidden">
             <input
               ref={searchInputRef}
               type="text"
@@ -205,16 +205,16 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                 setSearchQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              className="w-full bg-transparent px-3.5 py-1 text-[13px] text-[#f1f1f1] placeholder-[#888888] outline-none border-none focus:ring-0"
+              className="w-full bg-transparent px-3.5 py-1.5 text-[13px] text-[#f1f1f1] placeholder-[#777777] outline-none border-none focus:ring-0"
             />
             {!searchQuery && (
-              <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded border border-[#383838] bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#888888]">
+              <kbd className="pointer-events-none mr-2 hidden sm:inline-flex items-center justify-center rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono text-zinc-500">
                 /
               </kbd>
             )}
             <button
               type="submit"
-              className="flex h-8 w-12 items-center justify-center bg-[#222222] hover:bg-[#303030] text-[#f1f1f1] border-l border-[#303030] transition-colors cursor-pointer"
+              className="flex h-8 w-11 items-center justify-center bg-[#1c1c1c] hover:bg-[#262626] text-zinc-300 hover:text-white transition-colors cursor-pointer"
               title="Search"
             >
               <Search className="h-3.5 w-3.5" />
@@ -222,7 +222,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </div>
 
           {searchSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl bg-[#212121] border border-white/[0.08] p-1.5 shadow-2xl z-50 overflow-hidden space-y-0.5">
+            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 shadow-2xl z-50 overflow-hidden space-y-1">
               {searchSuggestions.map((v) => {
                 const href = isShortVideo(v) ? `/shorts?id=${v.id}` : `/watch?v=${v.id}`;
                 return (
@@ -230,7 +230,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     key={v.id}
                     href={href}
                     onClick={() => setSearchFocused(false)}
-                    className="flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-[#2e2e2e] transition-colors"
+                    className="flex items-center gap-3 px-2.5 py-1.5 rounded-md hover:bg-white/[0.08] transition-colors"
                   >
                     <div className="relative h-8 w-14 flex-shrink-0 overflow-hidden rounded-md bg-[#161616] border border-white/[0.06]">
                       <img

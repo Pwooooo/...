@@ -90,6 +90,7 @@ function WatchContent() {
     return base.find((v) => v.id === videoId) || combined.find((v) => !isShortVideo(v)) || combined[0] || null;
   });
   const [resolvedVideoUrl, setResolvedVideoUrl] = useState<string | null>(null);
+  const [hasFreshServerVideo, setHasFreshServerVideo] = useState(false);
   const [allRecommendedVideos, setAllRecommendedVideos] = useState<VideoItem[]>(() => {
     const combined = getAllCombinedVideos();
     return combined.filter((v) => v.id !== videoId && !isShortVideo(v));
@@ -129,6 +130,7 @@ function WatchContent() {
   useEffect(() => {
     let isCancelled = false;
     let activeBlobUrl: string | null = null;
+    setHasFreshServerVideo(false);
 
     const applyVideo = async (video: VideoItem) => {
       if (isCancelled) return;
@@ -180,6 +182,7 @@ function WatchContent() {
 
     fetchServerVideos(true).then((serverVideos) => {
       if (isCancelled) return;
+      setHasFreshServerVideo(true);
       const allCurrent = getAllCombinedVideos();
       const srvFound =
         (Array.isArray(serverVideos) ? serverVideos.find((v) => v.id === videoId) : undefined) ||
@@ -519,15 +522,17 @@ function WatchContent() {
         const merged = [...unsyncedLocal, ...srvComments];
         setComments(merged);
         localStorage.setItem(`entropy_comments_${currentVideo.id}`, JSON.stringify(merged));
-        if (unsyncedLocal.length > 0) {
+        if (hasFreshServerVideo && unsyncedLocal.length > 0) {
           syncVideoComments(currentVideo.id, merged);
         }
         return;
       } else if (localComments.length > 0) {
         setComments(localComments);
         localStorage.setItem(`entropy_comments_${currentVideo.id}`, JSON.stringify(localComments));
-        // Auto-sync pre-existing local comments to the server
-        syncVideoComments(currentVideo.id, localComments);
+        // Only auto-sync pre-existing local comments after fresh server state confirmed empty
+        if (hasFreshServerVideo) {
+          syncVideoComments(currentVideo.id, localComments);
+        }
         return;
       }
 
@@ -539,7 +544,7 @@ function WatchContent() {
       setHasDisliked(false);
       setComments([]);
     }
-  }, [currentVideo?.id, currentVideo?.likesCount, currentVideo?.dislikesCount, currentVideo?.comments]);
+  }, [currentVideo?.id, currentVideo?.likesCount, currentVideo?.dislikesCount, currentVideo?.comments, hasFreshServerVideo]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
