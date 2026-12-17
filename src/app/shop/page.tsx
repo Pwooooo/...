@@ -164,12 +164,16 @@ export default function ShopPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                 {/* Free Card */}
                 <div className="rounded-xl bg-[#111111] border border-white/[0.08] overflow-hidden flex flex-col">
-                  <div className="relative h-52 bg-[#181818] flex items-center justify-center overflow-hidden">
+                  <div
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="relative h-52 bg-[#181818] flex items-center justify-center overflow-hidden select-none"
+                  >
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06),transparent_70%)]" />
                     <img
                       src="/entropy-normal-spin.webp"
                       alt="Free"
-                      className="h-52 w-52 scale-[1.22] object-contain relative z-10"
+                      draggable={false}
+                      className="h-52 w-52 scale-[1.22] object-contain relative z-10 pointer-events-none select-none"
                     />
                     <span className="absolute bottom-3 right-3 rounded-md bg-[#0a0a0a]/85 border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
                       Free. Forever.
@@ -207,12 +211,16 @@ export default function ShopPage() {
 
                 {/* Entropy+ Paid Card */}
                 <div className="rounded-xl bg-[#111111] border border-white/[0.08] overflow-hidden flex flex-col">
-                  <div className="relative h-52 bg-[#181818] flex items-center justify-center overflow-hidden">
+                  <div
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="relative h-52 bg-[#181818] flex items-center justify-center overflow-hidden select-none"
+                  >
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.12),transparent_70%)]" />
                     <img
                       src="/entropy-vip-spin.webp"
                       alt="Entropy+"
-                      className="h-52 w-52 scale-[1.22] object-contain relative z-10"
+                      draggable={false}
+                      className="h-52 w-52 scale-[1.22] object-contain relative z-10 pointer-events-none select-none"
                     />
                     <span className="absolute bottom-3 right-3 rounded-md bg-[#0a0a0a]/85 border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-200">
                       Supporter
