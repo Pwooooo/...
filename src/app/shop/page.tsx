@@ -7,20 +7,12 @@ import {
   ShoppingBag,
   Sparkles,
   Check,
-  Frame,
   BadgeCheck,
   Palette,
   CheckCircle2,
 } from "lucide-react";
 
 const AVATAR_COSMETIC_SLOTS = [
-  {
-    id: "frames",
-    title: "Avatar Frames",
-    description: "Animated borders and rings around your channel avatar.",
-    icon: Frame,
-    tag: "Coming soon",
-  },
   {
     id: "badges",
     title: "Profile Badges",
@@ -92,12 +84,48 @@ export default function ShopPage() {
                 <div>
                   <h2 className="text-base font-bold text-white">Avatar & Profile Items</h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Customizable avatar cosmetics and profile flair — arriving in a future update.
+                    Customizable avatar cosmetics and profile flair.
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {/* First Avatar Decoration: Entropy Decoration */}
+                <div
+                  onClick={() => showToast("Entropy Decoration equipping is coming soon!")}
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="rounded-xl bg-[#111111] hover:bg-[#151515] border border-white/[0.07] p-4 flex flex-col justify-between gap-4 transition-colors cursor-pointer group select-none"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="relative h-16 w-16 flex items-center justify-center">
+                      <div className="h-12 w-12 rounded-full bg-[#1a1a1a] border border-white/[0.08] overflow-hidden flex items-center justify-center">
+                        <img
+                          src="/entropy-icon.png"
+                          alt="Avatar preview"
+                          draggable={false}
+                          className="h-8 w-8 object-contain opacity-85 pointer-events-none select-none"
+                        />
+                      </div>
+                      <img
+                        src="/decorations/entropy-decoration.gif"
+                        alt="Entropy Decoration"
+                        draggable={false}
+                        className="absolute inset-0 h-16 w-16 object-contain pointer-events-none select-none"
+                      />
+                    </div>
+                    <span className="rounded bg-white/[0.08] text-zinc-200 px-2 py-0.5 text-[10px] font-medium">
+                      Avatar Deco
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">Entropy Decoration</h3>
+                    <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                      Animated Entropy avatar decoration frame.
+                    </p>
+                  </div>
+                </div>
+
                 {AVATAR_COSMETIC_SLOTS.map((item) => {
                   const Icon = item.icon;
                   return (
