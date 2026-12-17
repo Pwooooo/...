@@ -332,7 +332,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex items-center gap-1.5 rounded-[4px] bg-gradient-to-b from-[#222222] to-[#181818] hover:from-[#2a2a2a] hover:to-[#1f1f1f] border border-white/[0.08] text-zinc-200 hover:text-white px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
+                      className="flex items-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-200 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                     >
                       <Camera className="h-3.5 w-3.5" />
                       <span>Change avatar</span>
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => setAvatarUrl("")}
-                        className="rounded-[4px] bg-gradient-to-b from-[#222222] to-[#181818] hover:from-[#2a2a2a] hover:to-[#1f1f1f] border border-white/[0.08] text-zinc-400 hover:text-white px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
+                        className="rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-400 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                       >
                         Remove
                       </button>
