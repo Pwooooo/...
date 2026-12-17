@@ -704,7 +704,7 @@ export default function ChannelProfileView({
                     <p className="text-xs sm:text-sm text-zinc-400 font-normal mt-0.5 flex flex-wrap items-center gap-1.5">
                       <Link
                         href={`/profile/@${channel.handle}`}
-                        className="font-semibold text-white hover:underline cursor-pointer"
+                        className={`font-semibold hover:underline cursor-pointer ${getNameColorClass(channel.nameColor, "text-white")}`}
                         title="Channel handle"
                       >
                         @{channel.handle}

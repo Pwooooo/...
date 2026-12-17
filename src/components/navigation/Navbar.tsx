@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
+import { getNameColorClass } from "@/lib/name-colors";
 import { useNotifications } from "@/context/NotificationContext";
 import NotificationDropdown from "./NotificationDropdown";
 import { getAllCombinedVideos, isShortVideo } from "@/lib/video-storage";
@@ -442,8 +443,8 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate">{user.name || "User"}</p>
-                    <p className="text-[11px] text-zinc-400 truncate">@{user.handle || "user"}</p>
+                    <p className={`text-xs font-bold truncate ${getNameColorClass(user.nameColor, "text-white")}`}>{user.name || "User"}</p>
+                    <p className={`text-[11px] truncate ${getNameColorClass(user.nameColor, "text-zinc-400")}`}>@{user.handle || "user"}</p>
                     <p className="text-[11px] text-white font-medium hover:underline mt-0.5">
                       View your channel
                     </p>

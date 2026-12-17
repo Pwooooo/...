@@ -6,6 +6,7 @@ import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { AVATAR_DECORATIONS } from "@/lib/decorations";
 import { NAME_COLORS } from "@/lib/name-colors";
+import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 import {
   Check,
   CheckCircle2,
@@ -212,10 +213,58 @@ export default function ShopPage() {
                           isEquipped ? "bg-[#171717]" : "bg-[#111111] hover:bg-[#151515]"
                         }`}
                       >
-                        <div className="flex items-center justify-center py-4 rounded-lg bg-[#0a0a0a]">
-                          <span className={`text-sm font-bold truncate max-w-[130px] px-2 ${color.textClass}`}>
-                            {user?.name || "Entropy"}
-                          </span>
+                        <div className="flex items-center gap-3 px-3 py-3.5 rounded-lg bg-[#0a0a0a]">
+                          <div className="relative h-9 w-9 flex-shrink-0">
+                            <div className="h-9 w-9 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
+                              {user?.avatarUrl &&
+                              (user.avatarUrl.startsWith("data:video/") ||
+                                /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
+                                <video
+                                  src={user.avatarUrl}
+                                  autoPlay
+                                  loop
+                                  muted
+                                  playsInline
+                                  className="h-full w-full object-cover pointer-events-none select-none"
+                                  style={
+                                    user.avatarPosition
+                                      ? {
+                                          objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                          transform: `scale(${user.avatarPosition.zoom})`,
+                                        }
+                                      : undefined
+                                  }
+                                />
+                              ) : (
+                                <img
+                                  src={user?.avatarUrl || "/default-avatar.png"}
+                                  alt="Avatar preview"
+                                  draggable={false}
+                                  className="h-full w-full object-cover pointer-events-none select-none"
+                                  style={
+                                    user?.avatarPosition
+                                      ? {
+                                          objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                          transform: `scale(${user.avatarPosition.zoom})`,
+                                        }
+                                      : undefined
+                                  }
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                                  }}
+                                />
+                              )}
+                            </div>
+                            <AvatarDecorationOverlay decorationId={user?.avatarDecoration} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className={`text-xs font-bold leading-tight truncate ${color.textClass}`}>
+                              {user?.name || "Entropy"}
+                            </p>
+                            <p className={`text-[11px] font-semibold leading-tight truncate mt-0.5 ${color.textClass}`}>
+                              @{user?.handle || "entropy"}
+                            </p>
+                          </div>
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
