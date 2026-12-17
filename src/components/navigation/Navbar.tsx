@@ -259,7 +259,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
         <button
           type="button"
-          className="ml-2.5 hidden sm:flex h-8 w-8 items-center justify-center rounded-full bg-[#272727] hover:bg-[#3f3f3f] text-[#f1f1f1] transition-colors cursor-pointer"
+          className="ml-2 hidden sm:flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer"
           title="Search with your voice"
         >
           <Mic className="h-3.5 w-3.5" />
