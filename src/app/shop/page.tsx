@@ -10,6 +10,7 @@ import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 
 const SUBSCRIPTION_PERKS = [
@@ -25,6 +26,8 @@ export default function ShopPage() {
   const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "name-colors">("featured");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [hoveredNameColor, setHoveredNameColor] = useState<string | null>(null);
+  const [nameColorFilter, setNameColorFilter] = useState<"all" | "solid" | "gradient" | "animated">("all");
+  const [isColorFilterOpen, setIsColorFilterOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -197,18 +200,75 @@ export default function ShopPage() {
                       Solid colors, custom gradients, and animated styles for your display name and handle.
                     </p>
                   </div>
-                  {user?.nameColor && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updateUser({ nameColor: "" });
-                        showToast("Reset name color to default");
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-[#151515] hover:bg-[#1c1c1c] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
-                    >
-                      Reset
-                    </button>
-                  )}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {user?.nameColor && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateUser({ nameColor: "" });
+                          showToast("Reset name color to default");
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#151515] hover:bg-[#1c1c1c] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                      >
+                        Reset
+                      </button>
+                    )}
+
+                    {/* Category Dropdown (All / Solid Colors / Gradients / Animated) */}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setIsColorFilterOpen((v) => !v)}
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#111111] hover:bg-[#161616] text-xs font-medium text-zinc-200 transition-colors cursor-pointer outline-none focus:outline-none"
+                      >
+                        <span>
+                          {nameColorFilter === "all"
+                            ? "All Styles"
+                            : nameColorFilter === "solid"
+                            ? "Solid Colors"
+                            : nameColorFilter === "gradient"
+                            ? "Gradients"
+                            : "Animated"}
+                        </span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-150 ${
+                            isColorFilterOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {isColorFilterOpen && (
+                        <div className="absolute right-0 top-full mt-1.5 w-40 rounded-lg bg-[#0a0a0a] p-1 shadow-2xl z-30 animate-in fade-in zoom-in-95 duration-150">
+                          {[
+                            { id: "all", label: "All Styles" },
+                            { id: "solid", label: "Solid Colors" },
+                            { id: "gradient", label: "Gradients" },
+                            { id: "animated", label: "Animated" },
+                          ].map((opt) => {
+                            const active = nameColorFilter === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => {
+                                  setNameColorFilter(opt.id as typeof nameColorFilter);
+                                  setIsColorFilterOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer text-left ${
+                                  active
+                                    ? "bg-[#1b1b1b] text-white"
+                                    : "text-zinc-300 hover:bg-[#151515] hover:text-white"
+                                }`}
+                              >
+                                <span>{opt.label}</span>
+                                {active && <Check className="h-3 w-3 text-white" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Single Live Profile Preview Banner */}
@@ -283,7 +343,9 @@ export default function ShopPage() {
                     { key: "gradient", heading: "Gradients", cols: "grid-cols-2 sm:grid-cols-5" },
                     { key: "animated", heading: "Animated", cols: "grid-cols-1 sm:grid-cols-2" },
                   ] as const
-                ).map((group) => {
+                )
+                  .filter((group) => nameColorFilter === "all" || nameColorFilter === group.key)
+                  .map((group) => {
                   const items = NAME_COLORS.filter((c) => c.category === group.key);
                   return (
                     <div key={group.key} className="space-y-2.5">
