@@ -343,11 +343,15 @@ export default function GlobalNewsPage() {
       ? `${postTitle.trim()}\n${postText.trim()}`
       : postText.trim();
 
+    const rawAvatar = user.avatarUrl || user.avatar || "";
+    const safeAvatar =
+      rawAvatar.startsWith("data:") && rawAvatar.length > 4096 ? "" : rawAvatar;
+
     const newPost: NewsPost = {
       id: `post-${Date.now()}`,
       channelHandle: user.handle,
       channelName: user.name || user.handle,
-      channelAvatar: user.avatarUrl || user.avatar || "",
+      channelAvatar: safeAvatar,
       content: combinedContent,
       imageUrl: attachedImage || undefined,
       pollOptions: pollData,
@@ -362,12 +366,54 @@ export default function GlobalNewsPage() {
     };
 
     try {
-      const stored = localStorage.getItem("entropy_news_posts");
-      const allPosts: NewsPost[] = stored ? JSON.parse(stored) : [];
-      const cleaned = Array.isArray(allPosts) ? allPosts.filter((p) => !p.id.startsWith("news-")) : [];
-      const updated = [newPost, ...cleaned];
-      localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+      let allPosts: NewsPost[] = [];
+      try {
+        const stored = localStorage.getItem("entropy_news_posts");
+        const parsed = stored ? JSON.parse(stored) : [];
+        allPosts = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        allPosts = posts;
+      }
 
+      const cleaned = allPosts.filter(
+        (p) => p && typeof p.id === "string" && !p.id.startsWith("news-")
+      );
+      const updated = [newPost, ...cleaned];
+
+      const trySave = (list: NewsPost[]) => {
+        localStorage.setItem("entropy_news_posts", JSON.stringify(list));
+      };
+
+      try {
+        trySave(updated);
+      } catch {
+        // Strip large inline data: avatars from existing posts to free localStorage quota
+        const compacted = updated.map((p) => ({
+          ...p,
+          channelAvatar:
+            p.channelAvatar && p.channelAvatar.startsWith("data:") && p.channelAvatar.length > 4096
+              ? ""
+              : p.channelAvatar,
+          comments: (p.comments || []).map((c) => ({
+            ...c,
+            authorAvatar:
+              c.authorAvatar && c.authorAvatar.startsWith("data:") && c.authorAvatar.length > 4096
+                ? ""
+                : c.authorAvatar,
+          })),
+        }));
+        try {
+          trySave(compacted);
+        } catch {
+          // Last resort: drop inline images from older posts (keep newest post's image)
+          const trimmed = compacted.map((p, idx) =>
+            idx === 0 ? p : { ...p, imageUrl: p.imageUrl?.startsWith("data:") ? undefined : p.imageUrl }
+          );
+          trySave(trimmed);
+        }
+      }
+
+      setPosts(updated);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
@@ -380,8 +426,13 @@ export default function GlobalNewsPage() {
       setIsPinned(false);
       setShowComposer(false);
       showToast("Topic published successfully!");
-    } catch {
-      showToast("Failed to save topic");
+    } catch (err) {
+      console.error("Failed to save topic:", err);
+      showToast(
+        err instanceof Error && err.name === "QuotaExceededError"
+          ? "Browser storage full — try a smaller image"
+          : "Failed to save topic"
+      );
     }
   };
 
