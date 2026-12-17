@@ -768,10 +768,10 @@ export default function ChannelProfileView({
                       <button
                         type="button"
                         onClick={handleToggleSubscribe}
-                        className={`flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition-all cursor-pointer shadow-md ${
+                        className={`flex items-center gap-2 px-5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                           isSubscribed
-                            ? "bg-zinc-800 hover:bg-zinc-700 text-white"
-                            : "bg-white hover:bg-zinc-200 text-black"
+                            ? "rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white"
+                            : "btn-white"
                         }`}
                       >
                         {isSubscribed ? (
@@ -859,7 +859,7 @@ export default function ChannelProfileView({
                         {isOwnProfile && (
                           <Link
                             href="/studio/upload"
-                            className="rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-colors"
+                            className="btn-white px-4 py-2 text-xs font-semibold"
                           >
                             Upload a video
                           </Link>

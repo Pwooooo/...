@@ -1232,9 +1232,9 @@ function WatchContent() {
             {!isOwnVideo && (
               <button
                 onClick={handleToggleSubscribe}
-                className={`ml-3 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                className={`ml-3 px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   isSubscribed
-                    ? "bg-[#181818] text-zinc-300 hover:bg-[#222222] border border-white/[0.08] flex items-center gap-1.5"
+                    ? "rounded-lg bg-[#181818] text-zinc-300 hover:bg-[#222222] border border-white/[0.08] flex items-center gap-1.5"
                     : "btn-white"
                 }`}
               >
@@ -1641,7 +1641,7 @@ function WatchContent() {
                                 type="button"
                                 onClick={() => handleSaveEdit(comment.id)}
                                 disabled={!editingContent.trim()}
-                                className="px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-black hover:bg-zinc-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="btn-white px-3.5 py-1 text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Save
                               </button>
@@ -1773,7 +1773,7 @@ function WatchContent() {
                                   type="button"
                                   onClick={() => handleAddReply(comment.id)}
                                   disabled={!replyText.trim()}
-                                  className="px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-black hover:bg-zinc-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="btn-white px-3.5 py-1 text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                   Reply
                                 </button>
@@ -1946,7 +1946,7 @@ function WatchContent() {
                                               type="button"
                                               onClick={() => handleSaveReplyEdit(comment.id, reply.id)}
                                               disabled={!editingReplyContent.trim()}
-                                              className="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-white text-black hover:bg-zinc-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                              className="btn-white px-3 py-0.5 text-[11px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                             >
                                               Save
                                             </button>

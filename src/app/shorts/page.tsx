@@ -610,7 +610,7 @@ export default function ShortsPage() {
               <p className="text-xs text-zinc-400 mb-6">Short vertical videos will appear here.</p>
               <Link
                 href="/studio/upload?type=short"
-                className="rounded-full bg-white text-black px-6 py-2.5 text-xs font-bold hover:bg-zinc-200 transition-colors shadow-lg"
+                className="btn-white px-6 py-2 text-xs font-semibold"
               >
                 Upload Short
               </Link>
@@ -689,10 +689,10 @@ export default function ShortsPage() {
                             e.stopPropagation();
                             toggleSubscribe(currentShort.channel.handle);
                           }}
-                          className={`rounded-full px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                          className={`px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                             subscribedMap[currentShort.channel.handle]
-                              ? "bg-zinc-900 border border-zinc-700 text-zinc-300"
-                              : "bg-white text-black hover:bg-zinc-200"
+                              ? "rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300"
+                              : "btn-white"
                           }`}
                         >
                           {subscribedMap[currentShort.channel.handle] ? "Subscribed" : "Subscribe"}
