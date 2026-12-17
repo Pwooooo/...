@@ -281,15 +281,7 @@ function SidebarContent({
         />
 
         {/* Slide-over Drawer */}
-        <aside className="relative flex h-full w-60 flex-col bg-[#0f0f0f] text-[#f1f1f1] border-r border-white/[0.06] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_120%_70%_at_50%_0%,rgba(255,255,255,0.025)_0%,transparent_55%,rgba(0,0,0,0.22)_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-matte-grain opacity-[0.028]"
-          />
+        <aside className="relative flex h-full w-60 flex-col bg-[#111111] text-[#f1f1f1] border-r border-white/[0.06] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
           <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
           {/* Header: Collapse Icon */}
           <div className="flex items-center justify-end px-2 pt-1 pb-3 mb-1">
@@ -346,16 +338,8 @@ function SidebarContent({
     return (
       <>
         <div className="hidden md:block flex-shrink-0 w-16" aria-hidden="true" />
-        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#0f0f0f] text-[#f1f1f1] border-r border-white/[0.04] select-none scrollbar-none overflow-y-auto font-sidebar">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed left-0 top-0 bottom-0 w-16 bg-[radial-gradient(ellipse_140%_70%_at_50%_0%,rgba(255,255,255,0.025)_0%,transparent_55%,rgba(0,0,0,0.22)_100%)]"
-          />
+        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.04] select-none scrollbar-none overflow-y-auto font-sidebar">
           <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-16 z-10 select-none" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed left-0 top-0 bottom-0 w-16 bg-matte-grain opacity-[0.028]"
-          />
           <button
             type="button"
             onClick={handleToggleCollapse}
@@ -418,15 +402,7 @@ function SidebarContent({
   return (
     <>
       <div className="hidden md:block flex-shrink-0 w-60" aria-hidden="true" />
-      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#0f0f0f] text-[#f1f1f1] border-r border-white/[0.04] select-none scrollbar-none font-sidebar">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed left-0 top-0 bottom-0 w-60 bg-[radial-gradient(ellipse_120%_70%_at_50%_0%,rgba(255,255,255,0.025)_0%,transparent_55%,rgba(0,0,0,0.22)_100%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed left-0 top-0 bottom-0 w-60 bg-matte-grain opacity-[0.028]"
-        />
+      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.04] select-none scrollbar-none font-sidebar">
         <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
         {/* Top Header: Brand Logo + Collapse Button */}
         <div className="flex items-center justify-between pl-0 pr-3 pt-0.5 pb-4 mb-1">
