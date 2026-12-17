@@ -676,9 +676,9 @@ export default function GlobalNewsPage() {
                         setActiveSubcategory(null);
                         setActiveTab("latest");
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap outline-none focus:outline-none focus-visible:outline-none ${
                         !activeCategory && activeTab !== "users"
-                          ? "bg-[#1b1b1b] text-white border border-white/[0.08]"
+                          ? "bg-[#1b1b1b] text-white"
                           : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                       }`}
                     >
@@ -693,9 +693,9 @@ export default function GlobalNewsPage() {
                           setActiveSubcategory(null);
                           setActiveTab("latest");
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap outline-none focus:outline-none focus-visible:outline-none ${
                           activeCategory === cat.name && activeTab !== "users"
-                            ? "bg-[#1b1b1b] text-white border border-white/[0.08]"
+                            ? "bg-[#1b1b1b] text-white"
                             : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                         }`}
                       >
@@ -713,9 +713,9 @@ export default function GlobalNewsPage() {
                             loadAllPlatformUsers();
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 outline-none focus:outline-none focus-visible:outline-none ${
                           activeTab === "users"
-                            ? "bg-[#1b1b1b] text-white border border-white/[0.08]"
+                            ? "bg-[#1b1b1b] text-white"
                             : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                         }`}
                       >
