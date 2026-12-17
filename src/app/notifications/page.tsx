@@ -218,7 +218,7 @@ export default function NotificationsPage() {
                     <div
                       key={item.id}
                       onClick={(e) => handleItemClick(item, e)}
-                      className={`group relative flex items-center gap-3.5 rounded-xl border border-white/[0.07] px-4 py-3.5 transition-colors cursor-pointer ${
+                      className={`group relative flex items-center gap-3.5 rounded-xl px-4 py-3.5 transition-colors cursor-pointer ${
                         item.read
                           ? "bg-[#111111]/80 hover:bg-[#161616]"
                           : "bg-[#141414] hover:bg-[#1a1a1a]"
@@ -228,7 +228,7 @@ export default function NotificationsPage() {
                       <div className="w-2 flex-shrink-0 flex items-center justify-center">
                         {!item.read && (
                           <span
-                            className="h-2 w-2 rounded-full bg-[#00a8ff]"
+                            className="h-2 w-2 rounded-full bg-white"
                             title="Unread"
                           />
                         )}
@@ -264,7 +264,7 @@ export default function NotificationsPage() {
                             {formatFullTime(item.createdAt)}
                           </span>
                           {!item.read && (
-                            <span className="text-[11px] text-[#00a8ff] font-medium">
+                            <span className="text-[11px] text-white font-medium">
                               • New
                             </span>
                           )}
