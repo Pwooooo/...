@@ -154,14 +154,14 @@ export default function HomePage() {
                       <Link
                         key={short.id}
                         href={`/shorts?id=${short.id}`}
-                        className="group flex flex-col cursor-pointer"
+                        className="group flex flex-col cursor-pointer p-2 -m-2 rounded-xl hover:bg-[#141414]/80 transition-colors"
                       >
-                        <div className="relative aspect-[9/16] w-full rounded-2xl overflow-hidden bg-[#141414] border border-white/[0.08] group-hover:scale-[1.02] group-hover:border-white/25 transition-all duration-200 shadow-lg">
+                        <div className="relative aspect-[9/16] w-full rounded-lg overflow-hidden bg-[#141414] ring-1 ring-inset ring-white/[0.06] group-hover:ring-white/[0.16] transition-all duration-200">
                           {short.thumbnailUrl ? (
                             <img
                               src={short.thumbnailUrl}
                               alt={short.title}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-zinc-600 bg-black">

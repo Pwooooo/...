@@ -115,11 +115,11 @@ export default function VideoCard({ video }: VideoCardProps) {
   };
 
   return (
-    <div className="group flex flex-col gap-3">
+    <div className="group flex flex-col gap-3 p-2 -m-2 rounded-xl hover:bg-[#141414]/80 transition-colors">
       {/* Thumbnail Container */}
       <Link
         href={targetUrl}
-        className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#181818] border border-white/[0.05] group-hover:border-white/[0.14] transition-all"
+        className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#141414] ring-1 ring-inset ring-white/[0.06] group-hover:ring-white/[0.14] transition-all"
       >
         <img
           src={video.thumbnailUrl || "/placeholder-thumb.jpg"}
@@ -127,7 +127,7 @@ export default function VideoCard({ video }: VideoCardProps) {
           onError={(e) => {
             (e.target as HTMLImageElement).src = "/placeholder-thumb.jpg";
           }}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
         <button
           type="button"
@@ -141,7 +141,7 @@ export default function VideoCard({ video }: VideoCardProps) {
           {isWatchLater ? <Check className="h-3.5 w-3.5 text-[#3ea6ff]" /> : <Clock className="h-3.5 w-3.5" />}
         </button>
         {duration > 0 && (
-          <span className="absolute bottom-2 right-2 rounded bg-black/85 px-1.5 py-0.5 text-xs font-semibold text-[#f1f1f1] tracking-wide tabular-nums">
+          <span className="absolute bottom-2 right-2 rounded-[4px] bg-black/85 px-1.5 py-0.5 text-xs font-semibold text-[#f1f1f1] tracking-wide tabular-nums">
             {formatDuration(duration)}
           </span>
         )}
