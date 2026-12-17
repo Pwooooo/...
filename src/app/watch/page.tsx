@@ -518,24 +518,19 @@ function WatchContent() {
         } catch {}
       }
 
+      if (hasFreshServerVideo) {
+        const fresh = srvComments || [];
+        setComments(fresh);
+        localStorage.setItem(`entropy_comments_${currentVideo.id}`, JSON.stringify(fresh));
+        return;
+      }
+
       if (srvComments && srvComments.length > 0) {
-        // Merge any unsynced local comments with server comments
-        const srvIds = new Set(srvComments.map((c) => c.id));
-        const unsyncedLocal = localComments.filter((c) => c.id && !srvIds.has(c.id));
-        const merged = [...unsyncedLocal, ...srvComments];
-        setComments(merged);
-        localStorage.setItem(`entropy_comments_${currentVideo.id}`, JSON.stringify(merged));
-        if (hasFreshServerVideo && unsyncedLocal.length > 0) {
-          syncVideoComments(currentVideo.id, merged);
-        }
+        setComments(srvComments);
+        localStorage.setItem(`entropy_comments_${currentVideo.id}`, JSON.stringify(srvComments));
         return;
       } else if (localComments.length > 0) {
         setComments(localComments);
-        localStorage.setItem(`entropy_comments_${currentVideo.id}`, JSON.stringify(localComments));
-        // Only auto-sync pre-existing local comments after fresh server state confirmed empty
-        if (hasFreshServerVideo) {
-          syncVideoComments(currentVideo.id, localComments);
-        }
         return;
       }
 

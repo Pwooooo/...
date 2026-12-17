@@ -1184,6 +1184,7 @@ export async function PATCH(req: NextRequest) {
     await saveR2VideosIndex(updatedList);
     const delSet = await readDeletedVideoIds();
     writeLocalVideos(updatedList, delSet);
+    invalidateVideosCache();
 
     return NextResponse.json({ success: true, video: updatedVideo });
   } catch (err: unknown) {
