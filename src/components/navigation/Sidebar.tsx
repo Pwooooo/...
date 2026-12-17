@@ -210,7 +210,7 @@ function SidebarContent({
 
   // Render individual navigation item
   const getActiveIconClass = (label: string, isActive: boolean) => {
-    if (!isActive) return "text-zinc-400 group-hover:text-white";
+    if (!isActive) return "text-[#8a8a8a] group-hover:text-white";
     switch (label) {
       case "Home":
         return "text-white fill-current [&>path:first-child]:stroke-[#181818] [&>path:first-child]:fill-[#181818]";
@@ -241,10 +241,10 @@ function SidebarContent({
         href={item.href}
         onClick={isDrawerMode ? onClose : undefined}
         className={cn(
-          "group flex items-center justify-between px-3 py-[7px] rounded-[10px] text-[13.5px] font-medium transition-all duration-150 select-none",
+          "group flex items-center justify-between px-3 py-[7px] rounded-md text-[13.5px] font-medium transition-all duration-150 select-none",
           isActive
-            ? "bg-[#272727] text-[#f1f1f1] font-semibold"
-            : "text-[#f1f1f1] hover:bg-white/[0.1]"
+            ? "bg-[#181818] text-white font-semibold"
+            : "text-[#8a8a8a] hover:text-white hover:bg-[#181818]/70"
         )}
       >
         <div className="flex items-center gap-3.5 min-w-0">
@@ -385,8 +385,8 @@ function SidebarContent({
                         className={cn(
                           "relative flex items-center justify-center w-10 h-10 rounded-md transition-all duration-150",
                           isActive
-                            ? "bg-[#272727] text-[#f1f1f1]"
-                            : "text-[#aaaaaa] hover:text-[#f1f1f1] hover:bg-white/[0.1]"
+                            ? "bg-[#181818] text-white"
+                            : "text-[#8a8a8a] hover:text-white hover:bg-[#181818]/70"
                         )}
                         title={item.label}
                       >
