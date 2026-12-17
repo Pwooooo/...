@@ -224,16 +224,6 @@ export default function NotificationsPage() {
                           : "bg-[#141414] hover:bg-[#1a1a1a]"
                       }`}
                     >
-                      {/* Unread Dot */}
-                      <div className="w-2 flex-shrink-0 flex items-center justify-center">
-                        {!item.read && (
-                          <span
-                            className="h-2 w-2 rounded-full bg-white"
-                            title="Unread"
-                          />
-                        )}
-                      </div>
-
                       {/* Actor Avatar with Type Badge */}
                       <div className="relative flex-shrink-0">
                         <div className="h-10 w-10 rounded-full overflow-hidden bg-[#181818]">
