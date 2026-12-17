@@ -20,6 +20,7 @@ export interface User {
   avatar?: string;
   avatarPosition?: { x: number; y: number; zoom: number };
   avatarDecoration?: string;
+  nameColor?: string;
   bannerUrl?: string;
   bannerPosition?: { x: number; y: number; zoom: number };
   bio?: string;

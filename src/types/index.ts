@@ -4,6 +4,7 @@ export interface ChannelBasic {
   displayName: string;
   avatarUrl?: string | null;
   avatarDecoration?: string | null;
+  nameColor?: string | null;
   subscribersCount?: number;
   country?: string;
   joinedAt?: string;

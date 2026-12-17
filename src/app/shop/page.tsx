@@ -5,6 +5,7 @@ import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { AVATAR_DECORATIONS } from "@/lib/decorations";
+import { NAME_COLORS } from "@/lib/name-colors";
 import {
   Check,
   CheckCircle2,
@@ -20,7 +21,7 @@ const SUBSCRIPTION_PERKS = [
 export default function ShopPage() {
   const { user, updateUser, openAuthModal } = useAuth();
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
-  const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "nameplates">("featured");
+  const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "name-colors">("featured");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -59,7 +60,7 @@ export default function ShopPage() {
                 { id: "featured", label: "Featured" },
                 { id: "decorations", label: "Avatar Decorations" },
                 { id: "subscriptions", label: "Subscriptions" },
-                { id: "nameplates", label: "Nameplates" },
+                { id: "name-colors", label: "Name Colors" },
               ].map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -182,13 +183,62 @@ export default function ShopPage() {
             </section>
             )}
 
-            {/* Nameplates Section */}
-            {activeTab === "nameplates" && (
-              <section className="rounded-xl bg-[#111111] p-8 text-center space-y-2">
-                <h2 className="text-sm font-semibold text-white">Nameplates</h2>
-                <p className="text-xs text-zinc-400">
-                  Animated channel & profile nameplates are coming soon.
-                </p>
+            {/* Name Colors Section */}
+            {activeTab === "name-colors" && (
+              <section className="space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-white">Name Colors</h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Custom solid and gradient colors for your channel name.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {NAME_COLORS.map((color) => {
+                    const isEquipped = user?.nameColor === color.id;
+                    return (
+                      <div
+                        key={color.id}
+                        onClick={() => {
+                          if (!user) {
+                            openAuthModal();
+                            return;
+                          }
+                          const next = isEquipped ? "" : color.id;
+                          updateUser({ nameColor: next });
+                          showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
+                        }}
+                        className={`rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer select-none ${
+                          isEquipped ? "bg-[#171717]" : "bg-[#111111] hover:bg-[#151515]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-center py-4 rounded-lg bg-[#0a0a0a]">
+                          <span className={`text-sm font-bold truncate max-w-[130px] px-2 ${color.textClass}`}>
+                            {user?.name || "Entropy"}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full shrink-0"
+                              style={{ background: color.swatchStyle }}
+                            />
+                            <div className="min-w-0">
+                              <h3 className="text-xs font-semibold text-white truncate">{color.title}</h3>
+                              <p className="text-xs font-bold text-white mt-0.5">{color.price}</p>
+                            </div>
+                          </div>
+                          {isEquipped && (
+                            <span className="rounded bg-white/[0.1] text-white px-2 py-0.5 text-[10px] font-medium shrink-0">
+                              Equipped
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </section>
             )}
 

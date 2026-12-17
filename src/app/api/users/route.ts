@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, name, handle, email, bio, country, avatarUrl, avatarPosition, avatarDecoration, bannerUrl, bannerPosition } = body;
+    const { id, name, handle, email, bio, country, avatarUrl, avatarPosition, avatarDecoration, nameColor, bannerUrl, bannerPosition } = body;
 
     if (!handle) {
       return NextResponse.json({ success: false, error: "Handle is required" }, { status: 400 });
@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       avatarUrl,
       avatarPosition,
       avatarDecoration,
+      nameColor,
       bannerUrl,
       bannerPosition,
       joinedAt: body.joinedAt || "Joined recently",

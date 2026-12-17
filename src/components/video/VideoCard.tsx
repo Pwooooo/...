@@ -5,8 +5,9 @@ import { formatDistanceToNow } from "date-fns";
 import { VideoItem } from "@/types";
 import { isShortVideo } from "@/lib/video-storage";
 import { useAuth } from "@/context/AuthContext";
-import { resolveChannelAvatar, resolveChannelDecoration } from "@/lib/user-validation";
+import { resolveChannelAvatar, resolveChannelDecoration, resolveChannelNameColor } from "@/lib/user-validation";
 import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
+import { getNameColorClass } from "@/lib/name-colors";
 import { MoreVertical, Clock, Check, Link2 } from "lucide-react";
 import VerifiedBadge from "@/components/common/VerifiedBadge";
 import { getWatchProgressPercent } from "@/lib/watch-progress";
@@ -89,6 +90,7 @@ export default function VideoCard({ video }: VideoCardProps) {
   const targetUrl = isShort ? `/shorts?id=${video.id}` : `/watch?v=${video.id}`;
   const resolvedAvatar = resolveChannelAvatar(channel, video, user);
   const resolvedDecoration = resolveChannelDecoration(channel, user);
+  const resolvedNameColor = resolveChannelNameColor(channel, user);
 
   const toggleWatchLater = (e?: React.MouseEvent) => {
     if (e) {
@@ -194,7 +196,7 @@ export default function VideoCard({ video }: VideoCardProps) {
             href={`/@${cleanHandle}`}
             className="mt-1 flex items-center gap-1 text-xs text-[#aaaaaa] hover:text-[#f1f1f1] transition-colors"
           >
-            <span className="truncate">{displayName}</span>
+            <span className={`truncate ${getNameColorClass(resolvedNameColor, "")}`}>{displayName}</span>
             <VerifiedBadge subscribersCount={video.channel?.subscribersCount} className="h-3 w-3 flex-shrink-0" />
           </Link>
 

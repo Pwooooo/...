@@ -9,6 +9,7 @@ export interface UserRecord {
   avatar?: string;
   avatarPosition?: { x: number; y: number; zoom: number };
   avatarDecoration?: string;
+  nameColor?: string;
   bannerUrl?: string;
   bannerPosition?: { x: number; y: number; zoom: number };
   bio?: string;
@@ -420,6 +421,52 @@ export function resolveChannelDecoration(
   if (cleanHandle) {
     const reg = findUserByHandle(cleanHandle);
     if (reg?.avatarDecoration) return reg.avatarDecoration;
+  }
+
+  return "";
+}
+
+/**
+ * Resolves the equipped name color for a channel or video dynamically.
+ */
+export function resolveChannelNameColor(
+  channel?: { id?: string | null; handle?: string | null; displayName?: string | null; nameColor?: string | null } | null,
+  currentUser?: { id?: string | null; handle?: string | null; name?: string | null; nameColor?: string | null } | null
+): string {
+  const cleanHandle = (channel?.handle || "").replace(/^@/, "").trim().toLowerCase();
+  const cleanName = (channel?.displayName || "").trim().toLowerCase();
+  const channelId = (channel?.id || "").trim().toLowerCase();
+
+  let user = currentUser;
+  if (currentUser === undefined && typeof window !== "undefined") {
+    try {
+      const rawUser = localStorage.getItem("entropy_user");
+      if (rawUser) user = JSON.parse(rawUser);
+    } catch {}
+  }
+
+  if (user) {
+    const uHandle = (user.handle || "").replace(/^@/, "").trim().toLowerCase();
+    const uName = (user.name || "").trim().toLowerCase();
+    const uId = (user.id || "").trim().toLowerCase();
+
+    const isOwn =
+      (!isGenericChannelOrUserId(uId) && !isGenericChannelOrUserId(channelId) && uId === channelId) ||
+      (cleanHandle && uHandle && cleanHandle === uHandle) ||
+      (!cleanHandle && cleanName && uName && (cleanName === uName || cleanName === uHandle));
+
+    if (isOwn) {
+      return user.nameColor || "";
+    }
+  }
+
+  if (channel?.nameColor) {
+    return channel.nameColor;
+  }
+
+  if (cleanHandle) {
+    const reg = findUserByHandle(cleanHandle);
+    if (reg?.nameColor) return reg.nameColor;
   }
 
   return "";

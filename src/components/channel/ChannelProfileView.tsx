@@ -35,6 +35,7 @@ import { getAllCombinedVideos, fetchServerVideos, isUserVideoOwner } from "@/lib
 import VerifiedBadge from "@/components/common/VerifiedBadge";
 import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 import { AVATAR_DECORATIONS } from "@/lib/decorations";
+import { getNameColorClass } from "@/lib/name-colors";
 import MediaPositionModal, { MediaPosition } from "@/components/channel/MediaPositionModal";
 import { formatSubscribers } from "@/lib/utils";
 import {
@@ -319,6 +320,7 @@ export default function ChannelProfileView({
         avatarUrl: user.avatarUrl || user.avatar || "",
         avatarPosition: user.avatarPosition,
         avatarDecoration: user.avatarDecoration || "",
+        nameColor: user.nameColor || "",
         bannerUrl: user.bannerUrl || "",
         bannerPosition: user.bannerPosition,
         description: user.bio || "Welcome to my Entropy channel!",
@@ -334,6 +336,7 @@ export default function ChannelProfileView({
         avatarUrl: registeredUser.avatarUrl || registeredUser.avatar || "",
         avatarPosition: registeredUser.avatarPosition,
         avatarDecoration: registeredUser.avatarDecoration || "",
+        nameColor: registeredUser.nameColor || "",
         bannerUrl: registeredUser.bannerUrl || "",
         bannerPosition: registeredUser.bannerPosition,
         description: registeredUser.bio || `Official channel for @${registeredUser.handle}.`,
@@ -348,6 +351,7 @@ export default function ChannelProfileView({
         avatarUrl: channelVideos[0]?.channel?.avatarUrl || "",
         avatarPosition: undefined,
         avatarDecoration: "",
+        nameColor: "",
         bannerUrl: "",
         bannerPosition: undefined,
         description: `Official channel for @${cleanHandle}. Watch the latest releases and live streams.`,
@@ -689,7 +693,7 @@ export default function ChannelProfileView({
                   {/* Name and Handle */}
                   <div className="pb-1 sm:pb-2">
                     <div className="flex items-center gap-2">
-                      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">
+                      <h1 className={`text-xl sm:text-2xl font-bold tracking-tight leading-tight ${getNameColorClass(channel.nameColor, "text-white")}`}>
                         {channel.displayName}
                       </h1>
                       <VerifiedBadge
