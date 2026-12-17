@@ -576,7 +576,7 @@ export default function ChannelProfileView({
             <div className="px-4 sm:px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-6">
                 {/* Left: Circular Avatar + Name/Handle */}
-                <div className="flex items-end gap-3.5 sm:gap-4">
+                <div className={`flex items-end ${channel.avatarDecoration ? "gap-6 sm:gap-7" : "gap-3.5 sm:gap-4"}`}>
                   {/* Circular Avatar with Blue Status Dot */}
                   {isOwnProfile ? (
                     <button
@@ -1126,8 +1126,8 @@ export default function ChannelProfileView({
                   </div>
 
                   {/* Overlapping Avatar + Controls */}
-                  <div className="-mt-9 px-3 flex flex-wrap items-end justify-between gap-3 relative z-10">
-                    <div className="flex items-end gap-3.5">
+                  <div className="-mt-9 px-3 flex flex-wrap items-end justify-between gap-3 relative z-10 pb-2">
+                    <div className={`flex items-end ${editDecoration ? "gap-6" : "gap-3.5"}`}>
                       <div className="relative h-20 w-20 flex-shrink-0">
                         <button
                           type="button"

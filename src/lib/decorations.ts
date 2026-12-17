@@ -33,10 +33,10 @@ export const AVATAR_DECORATIONS: AvatarDecoration[] = [
     src: "/decorations/halo.gif",
     avatarPosClass: "left-1/2 top-[61%] w-[50%] h-[50%]",
     decoClass: "scale-[1.15]",
-    overlayWidthPct: 230,
-    overlayHeightPct: 230,
+    overlayWidthPct: 196,
+    overlayHeightPct: 196,
     offsetXPct: 50,
-    offsetYPct: 61,
+    offsetYPct: 60,
   },
   {
     id: "frozen",
