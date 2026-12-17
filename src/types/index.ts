@@ -3,6 +3,7 @@ export interface ChannelBasic {
   handle: string;
   displayName: string;
   avatarUrl?: string | null;
+  avatarDecoration?: string | null;
   subscribersCount?: number;
   country?: string;
   joinedAt?: string;

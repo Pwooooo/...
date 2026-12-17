@@ -378,3 +378,49 @@ export function resolveChannelAvatar(
 
   return "/default-avatar.png";
 }
+
+/**
+ * Resolves the equipped avatar decoration for a channel or video dynamically.
+ */
+export function resolveChannelDecoration(
+  channel?: { id?: string | null; handle?: string | null; displayName?: string | null; avatarDecoration?: string | null } | null,
+  currentUser?: { id?: string | null; handle?: string | null; name?: string | null; avatarDecoration?: string | null } | null
+): string {
+  const cleanHandle = (channel?.handle || "").replace(/^@/, "").trim().toLowerCase();
+  const cleanName = (channel?.displayName || "").trim().toLowerCase();
+  const channelId = (channel?.id || "").trim().toLowerCase();
+
+  let user = currentUser;
+  if (currentUser === undefined && typeof window !== "undefined") {
+    try {
+      const rawUser = localStorage.getItem("entropy_user");
+      if (rawUser) user = JSON.parse(rawUser);
+    } catch {}
+  }
+
+  if (user) {
+    const uHandle = (user.handle || "").replace(/^@/, "").trim().toLowerCase();
+    const uName = (user.name || "").trim().toLowerCase();
+    const uId = (user.id || "").trim().toLowerCase();
+
+    const isOwn =
+      (!isGenericChannelOrUserId(uId) && !isGenericChannelOrUserId(channelId) && uId === channelId) ||
+      (cleanHandle && uHandle && cleanHandle === uHandle) ||
+      (!cleanHandle && cleanName && uName && (cleanName === uName || cleanName === uHandle));
+
+    if (isOwn) {
+      return user.avatarDecoration || "";
+    }
+  }
+
+  if (channel?.avatarDecoration) {
+    return channel.avatarDecoration;
+  }
+
+  if (cleanHandle) {
+    const reg = findUserByHandle(cleanHandle);
+    if (reg?.avatarDecoration) return reg.avatarDecoration;
+  }
+
+  return "";
+}

@@ -1114,7 +1114,7 @@ export async function syncVideoComments(videoId: string, comments: CommentItem[]
  * Synchronizes user's updated profile picture, name, and handle across all
  * stored videos in localStorage cache so channel avatars update instantly.
  */
-export function syncUserChannelInfo(user: { id?: string | null; handle?: string | null; name?: string | null; avatarUrl?: string | null; avatar?: string | null }): void {
+export function syncUserChannelInfo(user: { id?: string | null; handle?: string | null; name?: string | null; avatarUrl?: string | null; avatar?: string | null; avatarDecoration?: string | null }): void {
   if (typeof window === "undefined" || !user) return;
   const targetAvatar = user.avatarUrl || user.avatar || "";
 
@@ -1135,6 +1135,7 @@ export function syncUserChannelInfo(user: { id?: string | null; handle?: string 
             handle: user.handle || vChan.handle,
             displayName: user.name || vChan.displayName,
             avatarUrl: targetAvatar || vChan.avatarUrl,
+            avatarDecoration: user.avatarDecoration ?? vChan.avatarDecoration,
           },
         };
       }

@@ -5,7 +5,8 @@ import { formatDistanceToNow } from "date-fns";
 import { VideoItem } from "@/types";
 import { isShortVideo } from "@/lib/video-storage";
 import { useAuth } from "@/context/AuthContext";
-import { resolveChannelAvatar } from "@/lib/user-validation";
+import { resolveChannelAvatar, resolveChannelDecoration } from "@/lib/user-validation";
+import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 import { MoreVertical, Clock, Check, Link2 } from "lucide-react";
 import VerifiedBadge from "@/components/common/VerifiedBadge";
 import { getWatchProgressPercent } from "@/lib/watch-progress";
@@ -87,6 +88,7 @@ export default function VideoCard({ video }: VideoCardProps) {
   const isShort = isShortVideo(video);
   const targetUrl = isShort ? `/shorts?id=${video.id}` : `/watch?v=${video.id}`;
   const resolvedAvatar = resolveChannelAvatar(channel, video, user);
+  const resolvedDecoration = resolveChannelDecoration(channel, user);
 
   const toggleWatchLater = (e?: React.MouseEvent) => {
     if (e) {
@@ -163,7 +165,7 @@ export default function VideoCard({ video }: VideoCardProps) {
         {/* Channel Avatar */}
         <Link
           href={`/@${cleanHandle}`}
-          className="flex-shrink-0"
+          className={`relative flex-shrink-0 h-9 w-9 ${resolvedDecoration ? "mr-1" : ""}`}
           title={displayName}
         >
           <div className="h-9 w-9 overflow-hidden rounded-full bg-[#181818]">
@@ -176,6 +178,7 @@ export default function VideoCard({ video }: VideoCardProps) {
               }}
             />
           </div>
+          <AvatarDecorationOverlay decorationId={resolvedDecoration} />
         </Link>
 
         {/* Title, Channel, Stats */}
