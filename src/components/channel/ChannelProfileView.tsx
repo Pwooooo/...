@@ -1077,7 +1077,7 @@ export default function ChannelProfileView({
                         type="button"
                         disabled={isUploadingMedia !== null}
                         onClick={() => bannerInputRef.current?.click()}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm border border-white/10 text-white text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm text-white text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <Camera className="h-3.5 w-3.5" />
                         <span>{isUploadingMedia === "banner" ? "Uploading..." : editBannerUrl ? "Change" : "Upload"}</span>
@@ -1095,7 +1095,7 @@ export default function ChannelProfileView({
                                 file: null,
                               })
                             }
-                            className="p-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm border border-white/10 text-zinc-200 hover:text-white transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm text-zinc-200 hover:text-white transition-colors cursor-pointer"
                             title="Reposition banner"
                           >
                             <Move className="h-3.5 w-3.5" />
@@ -1103,7 +1103,7 @@ export default function ChannelProfileView({
                           <button
                             type="button"
                             onClick={() => setEditBannerUrl("")}
-                            className="p-1.5 rounded-lg bg-black/70 hover:bg-red-950/90 backdrop-blur-sm border border-white/10 text-zinc-300 hover:text-red-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-sm text-zinc-200 hover:text-white transition-colors cursor-pointer"
                             title="Remove banner"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -1167,7 +1167,7 @@ export default function ChannelProfileView({
                         type="button"
                         disabled={isUploadingMedia !== null}
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] border border-white/[0.08] disabled:opacity-50 text-white text-[11px] font-medium transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] disabled:opacity-50 text-white text-[11px] font-medium transition-colors cursor-pointer"
                       >
                         {isUploadingMedia === "avatar" ? "Uploading..." : "Change Avatar"}
                       </button>
@@ -1184,7 +1184,7 @@ export default function ChannelProfileView({
                                 file: null,
                               })
                             }
-                            className="p-1.5 rounded-lg bg-[#0a0a0a] hover:bg-[#1a1a1a] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                             title="Reposition avatar"
                           >
                             <Move className="h-3.5 w-3.5" />
@@ -1192,7 +1192,7 @@ export default function ChannelProfileView({
                           <button
                             type="button"
                             onClick={() => setEditAvatarUrl("")}
-                            className="p-1.5 rounded-lg bg-[#0a0a0a] hover:bg-red-950/60 border border-white/[0.08] text-zinc-400 hover:text-red-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                             title="Remove avatar"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
