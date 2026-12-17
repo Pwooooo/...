@@ -157,7 +157,7 @@ export default function StudioLayout({ children }: StudioLayoutProps) {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-[#151517] text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center">
         <div className="h-8 w-8 rounded-full border-2 border-white/20 border-t-white animate-spin" />
       </div>
     );
@@ -165,9 +165,9 @@ export default function StudioLayout({ children }: StudioLayoutProps) {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#151517] text-white flex flex-col font-sans">
+      <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col font-sans">
         {/* Studio Top Navbar */}
-        <header className="sticky top-0 z-40 h-14 bg-[#151517]/85 backdrop-blur-md px-4 flex items-center justify-between select-none">
+        <header className="sticky top-0 z-40 h-14 bg-[#0a0a0a]/85 backdrop-blur-md px-4 flex items-center justify-between select-none">
           <Link href="/" className="flex items-center gap-2.5 group">
             <img
               src="/entropy-icon.png"
@@ -232,7 +232,7 @@ export default function StudioLayout({ children }: StudioLayoutProps) {
   const channelAvatar = user?.avatarUrl || "/default-avatar.png";
 
   return (
-    <div className="min-h-screen bg-[#151517] text-white flex flex-col font-sans selection:bg-white/20">
+    <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col font-sans selection:bg-white/20">
       {/* 1. Studio Top Navbar (smoothly fading backdrop, offset by sidebar width) */}
       <header
         className={`sticky top-0 z-40 h-14 px-4 flex items-center justify-between select-none transition-[padding] duration-200 ${
@@ -511,7 +511,7 @@ export default function StudioLayout({ children }: StudioLayoutProps) {
         </aside>
 
         {/* Studio Content Area */}
-        <main className="flex-1 overflow-y-auto bg-[#151517]">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-[#0a0a0a]">{children}</main>
       </div>
 
       {/* Studio Settings Modal */}

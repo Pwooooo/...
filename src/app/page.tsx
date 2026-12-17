@@ -91,7 +91,7 @@ export default function HomePage() {
   const secondBatchVideos = useMemo(() => regularVideos.slice(4), [regularVideos]);
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col relative">
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col relative">
       {/* Top Navbar */}
       <Navbar onToggleSidebar={() => setCollapsedSidebar(!collapsedSidebar)} />
 
