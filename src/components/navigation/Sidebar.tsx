@@ -23,6 +23,7 @@ import {
   ExternalLink,
   ChevronRight,
   Snowflake,
+  ShoppingBag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
@@ -194,6 +195,7 @@ function SidebarContent({
       title: "Explore",
       items: [
         { label: "Trending", href: "/trending", icon: Compass },
+        { label: "Shop", href: "/shop", icon: ShoppingBag },
         { label: "News", href: "/news", icon: Newspaper, hasExternal: true },
       ],
     },
