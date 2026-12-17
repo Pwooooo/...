@@ -324,9 +324,10 @@ export default function ShopPage() {
                         </button>
 
                         {isOpen && (
-                          <div className="flex flex-wrap gap-4 p-4 pt-2">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-4 pt-2">
                             {items.map((color) => {
                               const isEquipped = user?.nameColor === color.id;
+                              const isAnimated = color.category === "animated";
                               return (
                                 <button
                                   key={color.id}
@@ -342,34 +343,54 @@ export default function ShopPage() {
                                     updateUser({ nameColor: next });
                                     showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
                                   }}
-                                  className="group flex flex-col items-center gap-2 cursor-pointer select-none outline-none focus:outline-none"
+                                  className="group flex flex-col items-center gap-2 cursor-pointer select-none outline-none focus:outline-none text-left"
                                 >
                                   <div
-                                    className={`h-16 w-16 rounded-xl overflow-hidden transition-transform duration-150 group-hover:scale-105 ${
+                                    className={`relative w-full rounded-xl bg-[#0a0a0a] p-3 transition-all duration-150 overflow-hidden ${
                                       isEquipped
-                                        ? "ring-2 ring-white ring-offset-2 ring-offset-[#111111]"
-                                        : "ring-1 ring-white/10 group-hover:ring-white/25"
+                                        ? "ring-2 ring-white"
+                                        : "ring-1 ring-white/[0.07] group-hover:ring-white/20"
                                     }`}
                                   >
-                                    {color.category === "solid" ? (
-                                      <div className="grid grid-cols-2 grid-rows-2 h-full w-full">
-                                        <div className="bg-white/90" />
-                                        <div style={{ background: color.swatchStyle }} />
-                                        <div style={{ background: color.swatchStyle }} />
-                                        <div className="bg-white/90" />
+                                    {/* Top-right selection radio dot */}
+                                    <span
+                                      className={`absolute top-2.5 right-2.5 h-3.5 w-3.5 rounded-full flex items-center justify-center transition-colors ${
+                                        isEquipped
+                                          ? "bg-white"
+                                          : "bg-[#141414] border border-white/10"
+                                      }`}
+                                    >
+                                      {isEquipped && <span className="h-1.5 w-1.5 rounded-full bg-black" />}
+                                    </span>
+
+                                    {/* Mini Profile Wireframe */}
+                                    <div className="flex items-center gap-2 mb-2.5 pr-4">
+                                      <div className="h-6 w-6 rounded-full bg-[#1a1a1a] shrink-0" />
+                                      <div className="flex-1 space-y-1 min-w-0">
+                                        <div
+                                          className={`h-2 w-14 rounded-full ${isAnimated ? "animate-name-gradient" : ""}`}
+                                          style={{
+                                            background: color.swatchStyle,
+                                            backgroundSize: isAnimated ? "200% 200%" : undefined,
+                                          }}
+                                        />
+                                        <div
+                                          className={`h-1.5 w-9 rounded-full opacity-75 ${isAnimated ? "animate-name-gradient" : ""}`}
+                                          style={{
+                                            background: color.swatchStyle,
+                                            backgroundSize: isAnimated ? "200% 200%" : undefined,
+                                          }}
+                                        />
                                       </div>
-                                    ) : (
-                                      <div
-                                        className={`h-full w-full ${
-                                          color.category === "animated" ? "animate-name-gradient" : ""
-                                        }`}
-                                        style={{
-                                          background: color.swatchStyle,
-                                          backgroundSize: color.category === "animated" ? "200% 200%" : undefined,
-                                        }}
-                                      />
-                                    )}
+                                    </div>
+
+                                    {/* Mini Skeleton Content */}
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                      <div className="h-7 rounded bg-[#141414]" />
+                                      <div className="h-7 rounded bg-[#141414]" />
+                                    </div>
                                   </div>
+
                                   <span className="text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors">
                                     {color.title}
                                   </span>
