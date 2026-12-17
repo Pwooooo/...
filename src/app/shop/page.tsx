@@ -342,24 +342,41 @@ export default function ShopPage() {
                                     updateUser({ nameColor: next });
                                     showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
                                   }}
-                                  className={`rounded-lg p-3 flex flex-col gap-2.5 text-left transition-colors cursor-pointer select-none ${
-                                    isEquipped ? "bg-[#1d1d1d]" : "bg-[#0a0a0a] hover:bg-[#161616]"
+                                  className={`group relative rounded-xl p-2.5 flex flex-col gap-2.5 text-left transition-all duration-150 cursor-pointer select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
+                                    isEquipped ? "bg-[#1a1a1a]" : "bg-[#0b0b0b] hover:bg-[#141414]"
                                   }`}
                                 >
-                                  <div
-                                    className="h-2.5 w-full rounded-full"
-                                    style={{ background: color.swatchStyle }}
-                                  />
-                                  <div className="flex items-center justify-between gap-1.5">
-                                    <span className="text-xs font-semibold text-white truncate">
-                                      {color.title}
+                                  {/* Ambient Glow + Live Typography Specimen */}
+                                  <div className="relative h-14 w-full rounded-lg bg-[#070707] overflow-hidden flex items-center justify-center">
+                                    <div
+                                      className="absolute inset-0 opacity-30 group-hover:opacity-60 transition-opacity duration-200 blur-md"
+                                      style={{ background: color.swatchStyle }}
+                                    />
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#070707_95%)]" />
+                                    <span
+                                      className={`relative z-10 text-sm font-extrabold tracking-tight truncate max-w-[90%] px-2 ${color.textClass}`}
+                                    >
+                                      {user?.name || "Entropy"}
                                     </span>
+                                  </div>
+
+                                  {/* Footer */}
+                                  <div className="flex items-center justify-between gap-1.5 px-0.5">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <span
+                                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                                        style={{ background: color.swatchStyle }}
+                                      />
+                                      <span className="text-xs font-semibold text-white truncate">
+                                        {color.title}
+                                      </span>
+                                    </div>
                                     {isEquipped ? (
                                       <span className="rounded bg-white/[0.1] text-white px-1.5 py-0.5 text-[10px] font-medium shrink-0">
                                         Equipped
                                       </span>
                                     ) : (
-                                      <span className="text-[11px] font-medium text-zinc-400 shrink-0">
+                                      <span className="text-[11px] font-medium text-zinc-500 group-hover:text-zinc-300 transition-colors shrink-0">
                                         {color.price}
                                       </span>
                                     )}
