@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 import {
   ShoppingBag,
   Sparkles,
@@ -44,6 +45,7 @@ const SUBSCRIPTION_PERKS = [
 ];
 
 export default function ShopPage() {
+  const { user } = useAuth();
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -98,13 +100,45 @@ export default function ShopPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="relative h-16 w-16 flex items-center justify-center">
-                      <div className="h-12 w-12 rounded-full bg-[#1a1a1a] border border-white/[0.08] overflow-hidden flex items-center justify-center">
-                        <img
-                          src="/entropy-icon.png"
-                          alt="Avatar preview"
-                          draggable={false}
-                          className="h-8 w-8 object-contain opacity-85 pointer-events-none select-none"
-                        />
+                      <div className="h-11 w-11 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
+                        {user?.avatarUrl &&
+                        (user.avatarUrl.startsWith("data:video/") ||
+                          /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
+                          <video
+                            src={user.avatarUrl}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            className="h-full w-full object-cover pointer-events-none select-none"
+                            style={
+                              user.avatarPosition
+                                ? {
+                                    objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                    transform: `scale(${user.avatarPosition.zoom})`,
+                                  }
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <img
+                            src={user?.avatarUrl || "/default-avatar.png"}
+                            alt="Your avatar preview"
+                            draggable={false}
+                            className="h-full w-full object-cover pointer-events-none select-none"
+                            style={
+                              user?.avatarPosition
+                                ? {
+                                    objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                    transform: `scale(${user.avatarPosition.zoom})`,
+                                  }
+                                : undefined
+                            }
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                            }}
+                          />
+                        )}
                       </div>
                       <img
                         src="/decorations/entropy-decoration.gif"
