@@ -36,6 +36,7 @@ import { NewsPost, CommunityComment, CommunityPollOption } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { getRegisteredUsers, UserRecord } from "@/lib/user-validation";
 import Link from "next/link";
+import StudioDropdown from "@/components/ui/StudioDropdown";
 
 export interface DiscourseCategory {
   id: string;
@@ -772,37 +773,33 @@ export default function GlobalNewsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
                         Category
                       </label>
-                      <select
+                      <StudioDropdown
                         value={composerCategory}
-                        onChange={(e) => handleCategoryChange(e.target.value)}
-                        className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white outline-none focus:border-white/20 transition-colors"
-                      >
-                        {FORUM_CATEGORIES.map((cat) => (
-                          <option key={cat.id} value={cat.name} className="bg-[#111111] text-white">
-                            {cat.name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleCategoryChange(val)}
+                        options={FORUM_CATEGORIES.map((cat) => cat.name)}
+                        className="w-full"
+                        buttonClassName="bg-[#0a0a0a] hover:bg-[#141414] border-white/[0.08] rounded-lg py-2 px-3 text-xs text-white"
+                        menuClassName="w-full bg-[#161616] border-white/[0.08] rounded-xl"
+                      />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
                         Tag / Subcategory
                       </label>
-                      <select
+                      <StudioDropdown
                         value={composerSubcategory}
-                        onChange={(e) => setComposerSubcategory(e.target.value)}
-                        className="w-full rounded-lg bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 text-xs text-white outline-none focus:border-white/20 transition-colors"
-                      >
-                        {FORUM_CATEGORIES.find((c) => c.name === composerCategory)?.subcategories.map((sub) => (
-                          <option key={sub} value={sub} className="bg-[#111111] text-white">
-                            {sub}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setComposerSubcategory(val)}
+                        options={
+                          FORUM_CATEGORIES.find((c) => c.name === composerCategory)?.subcategories || []
+                        }
+                        className="w-full"
+                        buttonClassName="bg-[#0a0a0a] hover:bg-[#141414] border-white/[0.08] rounded-lg py-2 px-3 text-xs text-white"
+                        menuClassName="w-full bg-[#161616] border-white/[0.08] rounded-xl"
+                      />
                     </div>
                   </div>
 
@@ -889,7 +886,7 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-1.5 rounded-lg bg-[#0a0a0a] hover:bg-[#181818] text-zinc-300 hover:text-white border border-white/[0.08] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 rounded-lg bg-[#1a1a1a] hover:bg-[#242424] text-zinc-300 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                       >
                         <ImageIcon className="h-3.5 w-3.5 text-zinc-400" />
                         <span>Image</span>
@@ -898,10 +895,10 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => setShowPollCreator(!showPollCreator)}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           showPollCreator
-                            ? "bg-white text-black font-semibold border-white"
-                            : "bg-[#0a0a0a] text-zinc-300 hover:text-white hover:bg-[#181818] border-white/[0.08]"
+                            ? "bg-white text-black font-semibold"
+                            : "bg-[#1a1a1a] text-zinc-300 hover:text-white hover:bg-[#242424]"
                         }`}
                       >
                         <BarChart2 className="h-3.5 w-3.5" />
@@ -911,10 +908,10 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => setIsPinned(!isPinned)}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           isPinned
-                            ? "bg-amber-400/20 text-amber-300 border-amber-400/30"
-                            : "bg-[#0a0a0a] text-zinc-400 hover:text-white hover:bg-[#181818] border-white/[0.08]"
+                            ? "bg-amber-400/20 text-amber-300"
+                            : "bg-[#1a1a1a] text-zinc-400 hover:text-white hover:bg-[#242424]"
                         }`}
                       >
                         <Pin className="h-3.5 w-3.5" />
