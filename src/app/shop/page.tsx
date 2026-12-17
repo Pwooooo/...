@@ -26,8 +26,11 @@ export default function ShopPage() {
   const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "name-colors">("featured");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [hoveredNameColor, setHoveredNameColor] = useState<string | null>(null);
-  const [nameColorFilter, setNameColorFilter] = useState<"all" | "solid" | "gradient" | "animated">("all");
-  const [isColorFilterOpen, setIsColorFilterOpen] = useState(false);
+  const [openColorGroups, setOpenColorGroups] = useState<Record<string, boolean>>({
+    solid: true,
+    gradient: false,
+    animated: false,
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -200,75 +203,18 @@ export default function ShopPage() {
                       Solid colors, custom gradients, and animated styles for your display name and handle.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {user?.nameColor && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateUser({ nameColor: "" });
-                          showToast("Reset name color to default");
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-[#151515] hover:bg-[#1c1c1c] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
-                      >
-                        Reset
-                      </button>
-                    )}
-
-                    {/* Category Dropdown (All / Solid Colors / Gradients / Animated) */}
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => setIsColorFilterOpen((v) => !v)}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#111111] hover:bg-[#161616] text-xs font-medium text-zinc-200 transition-colors cursor-pointer outline-none focus:outline-none"
-                      >
-                        <span>
-                          {nameColorFilter === "all"
-                            ? "All Styles"
-                            : nameColorFilter === "solid"
-                            ? "Solid Colors"
-                            : nameColorFilter === "gradient"
-                            ? "Gradients"
-                            : "Animated"}
-                        </span>
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-150 ${
-                            isColorFilterOpen ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-
-                      {isColorFilterOpen && (
-                        <div className="absolute right-0 top-full mt-1.5 w-40 rounded-lg bg-[#0a0a0a] p-1 shadow-2xl z-30 animate-in fade-in zoom-in-95 duration-150">
-                          {[
-                            { id: "all", label: "All Styles" },
-                            { id: "solid", label: "Solid Colors" },
-                            { id: "gradient", label: "Gradients" },
-                            { id: "animated", label: "Animated" },
-                          ].map((opt) => {
-                            const active = nameColorFilter === opt.id;
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => {
-                                  setNameColorFilter(opt.id as typeof nameColorFilter);
-                                  setIsColorFilterOpen(false);
-                                }}
-                                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer text-left ${
-                                  active
-                                    ? "bg-[#1b1b1b] text-white"
-                                    : "text-zinc-300 hover:bg-[#151515] hover:text-white"
-                                }`}
-                              >
-                                <span>{opt.label}</span>
-                                {active && <Check className="h-3 w-3 text-white" />}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  {user?.nameColor && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateUser({ nameColor: "" });
+                        showToast("Reset name color to default");
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-[#151515] hover:bg-[#1c1c1c] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                    >
+                      Reset
+                    </button>
+                  )}
                 </div>
 
                 {/* Single Live Profile Preview Banner */}
@@ -337,68 +283,96 @@ export default function ShopPage() {
                   </div>
                 </div>
 
-                {(
-                  [
-                    { key: "solid", heading: "Solid Colors", cols: "grid-cols-2 sm:grid-cols-4" },
-                    { key: "gradient", heading: "Gradients", cols: "grid-cols-2 sm:grid-cols-5" },
-                    { key: "animated", heading: "Animated", cols: "grid-cols-1 sm:grid-cols-2" },
-                  ] as const
-                )
-                  .filter((group) => nameColorFilter === "all" || nameColorFilter === group.key)
-                  .map((group) => {
-                  const items = NAME_COLORS.filter((c) => c.category === group.key);
-                  return (
-                    <div key={group.key} className="space-y-2.5">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                        {group.heading}
-                      </h3>
-                      <div className={`grid ${group.cols} gap-2.5`}>
-                        {items.map((color) => {
-                          const isEquipped = user?.nameColor === color.id;
-                          return (
-                            <button
-                              key={color.id}
-                              type="button"
-                              onMouseEnter={() => setHoveredNameColor(color.id)}
-                              onMouseLeave={() => setHoveredNameColor(null)}
-                              onClick={() => {
-                                if (!user) {
-                                  openAuthModal();
-                                  return;
-                                }
-                                const next = isEquipped ? "" : color.id;
-                                updateUser({ nameColor: next });
-                                showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
-                              }}
-                              className={`rounded-xl p-3 flex flex-col gap-2.5 text-left transition-colors cursor-pointer select-none ${
-                                isEquipped ? "bg-[#191919]" : "bg-[#111111] hover:bg-[#161616]"
-                              }`}
-                            >
-                              <div
-                                className="h-2.5 w-full rounded-full"
-                                style={{ background: color.swatchStyle }}
-                              />
-                              <div className="flex items-center justify-between gap-1.5">
-                                <span className="text-xs font-semibold text-white truncate">
-                                  {color.title}
-                                </span>
-                                {isEquipped ? (
-                                  <span className="rounded bg-white/[0.1] text-white px-1.5 py-0.5 text-[10px] font-medium shrink-0">
-                                    Equipped
-                                  </span>
-                                ) : (
-                                  <span className="text-[11px] font-medium text-zinc-400 shrink-0">
-                                    {color.price}
-                                  </span>
-                                )}
-                              </div>
-                            </button>
-                          );
-                        })}
+                <div className="space-y-3">
+                  {(
+                    [
+                      { key: "solid", heading: "Solid Colors", cols: "grid-cols-2 sm:grid-cols-4" },
+                      { key: "gradient", heading: "Gradients", cols: "grid-cols-2 sm:grid-cols-5" },
+                      { key: "animated", heading: "Animated", cols: "grid-cols-1 sm:grid-cols-2" },
+                    ] as const
+                  ).map((group) => {
+                    const items = NAME_COLORS.filter((c) => c.category === group.key);
+                    const isOpen = Boolean(openColorGroups[group.key]);
+                    const hasEquippedInGroup = items.some((c) => c.id === user?.nameColor);
+                    return (
+                      <div key={group.key} className="rounded-xl bg-[#111111] overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenColorGroups((prev) => ({ ...prev, [group.key]: !prev[group.key] }))
+                          }
+                          className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#151515] transition-colors cursor-pointer text-left outline-none focus:outline-none"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-xs font-semibold text-white">
+                              {group.heading}
+                            </span>
+                            <span className="text-[11px] text-zinc-500">
+                              {items.length}
+                            </span>
+                            {hasEquippedInGroup && (
+                              <span className="rounded bg-white/[0.1] text-white px-1.5 py-0.5 text-[10px] font-medium">
+                                Equipped
+                              </span>
+                            )}
+                          </div>
+                          <ChevronDown
+                            className={`h-4 w-4 text-zinc-400 transition-transform duration-150 ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+
+                        {isOpen && (
+                          <div className={`grid ${group.cols} gap-2.5 p-3 pt-1`}>
+                            {items.map((color) => {
+                              const isEquipped = user?.nameColor === color.id;
+                              return (
+                                <button
+                                  key={color.id}
+                                  type="button"
+                                  onMouseEnter={() => setHoveredNameColor(color.id)}
+                                  onMouseLeave={() => setHoveredNameColor(null)}
+                                  onClick={() => {
+                                    if (!user) {
+                                      openAuthModal();
+                                      return;
+                                    }
+                                    const next = isEquipped ? "" : color.id;
+                                    updateUser({ nameColor: next });
+                                    showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
+                                  }}
+                                  className={`rounded-lg p-3 flex flex-col gap-2.5 text-left transition-colors cursor-pointer select-none ${
+                                    isEquipped ? "bg-[#1d1d1d]" : "bg-[#0a0a0a] hover:bg-[#161616]"
+                                  }`}
+                                >
+                                  <div
+                                    className="h-2.5 w-full rounded-full"
+                                    style={{ background: color.swatchStyle }}
+                                  />
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <span className="text-xs font-semibold text-white truncate">
+                                      {color.title}
+                                    </span>
+                                    {isEquipped ? (
+                                      <span className="rounded bg-white/[0.1] text-white px-1.5 py-0.5 text-[10px] font-medium shrink-0">
+                                        Equipped
+                                      </span>
+                                    ) : (
+                                      <span className="text-[11px] font-medium text-zinc-400 shrink-0">
+                                        {color.price}
+                                      </span>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </section>
               );
             })()}
