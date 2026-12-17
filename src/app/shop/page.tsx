@@ -237,9 +237,6 @@ export default function ShopPage() {
                       draggable={false}
                       className="h-52 w-52 scale-[1.22] object-contain relative z-10 pointer-events-none select-none"
                     />
-                    <span className="absolute bottom-3 right-3 rounded-md bg-[#0a0a0a]/85 border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
-                      Free. Forever.
-                    </span>
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between gap-6">
@@ -284,9 +281,6 @@ export default function ShopPage() {
                       draggable={false}
                       className="h-52 w-52 scale-[1.22] object-contain relative z-10 pointer-events-none select-none"
                     />
-                    <span className="absolute bottom-3 right-3 rounded-md bg-[#0a0a0a]/85 border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-200">
-                      Supporter
-                    </span>
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between gap-6">
