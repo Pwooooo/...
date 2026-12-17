@@ -181,7 +181,9 @@ function WatchContent() {
     fetchServerVideos(true).then((serverVideos) => {
       if (isCancelled) return;
       const allCurrent = getAllCombinedVideos();
-      const srvFound = allCurrent.find((v) => v.id === videoId);
+      const srvFound =
+        (Array.isArray(serverVideos) ? serverVideos.find((v) => v.id === videoId) : undefined) ||
+        allCurrent.find((v) => v.id === videoId);
       if (srvFound) {
         if (isShortVideo(srvFound)) {
           window.location.replace(`/shorts?id=${srvFound.id}`);
@@ -189,7 +191,8 @@ function WatchContent() {
         }
         applyVideo(srvFound);
       }
-      setAllRecommendedVideos(allCurrent.filter((v) => v.id !== videoId && !isShortVideo(v)));
+      const list = Array.isArray(serverVideos) && serverVideos.length > 0 ? serverVideos : allCurrent;
+      setAllRecommendedVideos(list.filter((v) => v.id !== videoId && !isShortVideo(v)));
     });
 
     const handleVideosUpdated = () => {

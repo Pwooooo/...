@@ -424,7 +424,16 @@ export async function fetchServerVideos(forceFresh = false, summary = false): Pr
       );
       try {
         localStorage.setItem(SERVER_CACHE_KEY, JSON.stringify(cleanVideos));
-      } catch {}
+      } catch {
+        try {
+          const compact = cleanVideos.map((v) => ({
+            ...v,
+            thumbnailUrl: v.thumbnailUrl?.startsWith("data:") ? "" : v.thumbnailUrl,
+            comments: [],
+          }));
+          localStorage.setItem(SERVER_CACHE_KEY, JSON.stringify(compact));
+        } catch {}
+      }
       window.dispatchEvent(new Event("entropy_videos_updated"));
       const result = cleanVideos.length > 0 ? cleanVideos : getAllCombinedVideos();
       recentServerFetches.set(cacheKey, { videos: result, at: Date.now() });
