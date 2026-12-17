@@ -17,11 +17,10 @@ import {
   Sparkles,
   ExternalLink,
   History,
-  Eye,
-  ChevronDown,
-  Check,
+  Pencil,
 } from "lucide-react";
 import Link from "next/link";
+import StudioDropdown from "@/components/ui/StudioDropdown";
 import { validateDisplayName, validateHandle } from "@/lib/user-validation";
 import { useChristmasMode } from "@/lib/christmas-mode";
 
@@ -31,87 +30,6 @@ const QUALITY_OPTIONS = [
   { value: "720p", label: "720p (HD)" },
   { value: "480p", label: "480p (Standard)" },
 ];
-
-function QualitySelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (val: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
-
-  const activeOption = QUALITY_OPTIONS.find((opt) => opt.value === value) || QUALITY_OPTIONS[0];
-
-  return (
-    <div ref={containerRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center justify-between gap-2.5 min-w-[164px] rounded-xl bg-[#212121] hover:bg-[#2a2a2a] border border-white/[0.08] px-3 py-1.5 text-xs font-semibold text-[#f1f1f1] transition-colors cursor-pointer"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-      >
-        <span>{activeOption.label}</span>
-        <ChevronDown
-          className={`h-3.5 w-3.5 text-[#aaaaaa] transition-transform duration-150 ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div
-          role="listbox"
-          className="absolute right-0 top-full mt-1.5 w-48 rounded-2xl bg-[#212121] border border-white/[0.08] p-1.5 shadow-2xl z-30 space-y-0.5"
-        >
-          {QUALITY_OPTIONS.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer ${
-                  isSelected
-                    ? "bg-[#2e2e2e] text-[#f1f1f1] font-semibold"
-                    : "text-[#aaaaaa] hover:bg-[#2a2a2a] hover:text-[#f1f1f1]"
-                }`}
-              >
-                <span>{opt.label}</span>
-                {isSelected && <Check className="h-3.5 w-3.5 text-[#f1f1f1]" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
 
 function BoxToggle({
   checked,
@@ -167,10 +85,10 @@ const DEFAULT_SETTINGS: EntropySettings = {
 };
 
 const SETTINGS_SECTIONS = [
-  { id: "profile", label: "Profile & Identity", icon: User },
-  { id: "playback", label: "Playback & Player", icon: Sliders },
-  { id: "privacy", label: "Privacy & Data", icon: Shield },
-  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "profile", label: "Account" },
+  { id: "playback", label: "Playback" },
+  { id: "privacy", label: "Privacy" },
+  { id: "notifications", label: "Notifications" },
 ];
 
 export default function SettingsPage() {
@@ -320,23 +238,23 @@ export default function SettingsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-black text-zinc-100 flex flex-col">
+      <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col">
         <Navbar />
         <div className="flex flex-1">
           <Sidebar />
           <main className="flex-1 flex items-center justify-center p-6">
-            <div className="rounded-3xl bg-[#141414] border border-white/[0.08] p-10 max-w-md w-full text-center flex flex-col items-center shadow-2xl">
-              <div className="h-16 w-16 rounded-full bg-white/[0.05] flex items-center justify-center text-white mb-4">
-                <Settings className="h-8 w-8 text-zinc-300" />
+            <div className="rounded-xl bg-[#111111] border border-white/[0.08] p-10 max-w-md w-full text-center flex flex-col items-center shadow-2xl">
+              <div className="h-14 w-14 rounded-xl bg-white/[0.05] flex items-center justify-center text-white mb-4">
+                <Settings className="h-7 w-7 text-zinc-300" />
               </div>
-              <h2 className="text-xl font-bold text-white mb-2">Sign in for Account Settings</h2>
+              <h2 className="text-lg font-bold text-white mb-2">Sign in for Account Settings</h2>
               <p className="text-xs text-zinc-400 mb-6">
                 Sign in to customize your Entropy channel, video player preferences, and privacy controls.
               </p>
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="rounded-full bg-white hover:bg-zinc-200 text-black px-6 py-2.5 text-xs font-bold transition-all cursor-pointer shadow-lg"
+                className="rounded-lg bg-white hover:bg-zinc-200 text-black px-6 py-2 text-xs font-bold transition-all cursor-pointer"
               >
                 Sign In
               </button>
@@ -348,376 +266,361 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col">
       <Navbar />
 
       <div className="flex flex-1">
         <Sidebar />
 
-        <main className="flex-1 overflow-x-hidden p-4 md:p-8 max-w-5xl mx-auto w-full">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <img src="/entropy-icon.png" alt="Entropy" className="h-9 w-9 object-contain flex-shrink-0" />
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">Account Settings</h1>
-                <p className="text-xs text-zinc-400">
-                  Manage your Entropy identity, player preferences, and security options.
-                </p>
-              </div>
-            </div>
-
-            {/* Navigation Tabs */}
-            <div className="flex items-center gap-1.5 mt-6 overflow-x-auto scrollbar-none pb-1">
+        <main className="flex-1 min-w-0 px-4 md:px-10 py-6">
+          <div className="max-w-4xl w-full">
+            {/* Top Underline Navigation Tabs */}
+            <div className="flex items-center gap-6 sm:gap-8 border-b border-white/[0.08] mb-7 overflow-x-auto scrollbar-none">
               {SETTINGS_SECTIONS.map((section) => {
-                const Icon = section.icon;
                 const isActive = activeSection === section.id;
                 return (
                   <button
                     key={section.id}
                     type="button"
                     onClick={() => setActiveSection(section.id)}
-                    className={`flex items-center gap-2 px-3.5 py-[7px] rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer ${
+                    className={`pb-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-px outline-none focus:outline-none ${
                       isActive
-                        ? "bg-white/[0.1] text-white shadow-sm"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+                        ? "text-white font-semibold border-white"
+                        : "text-zinc-400 hover:text-zinc-200 border-transparent"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
-                    <span>{section.label}</span>
+                    {section.label}
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* Section 1: Profile & Identity */}
-          {activeSection === "profile" && (
-            <div className="space-y-6">
-              <form onSubmit={handleSaveProfile} className="rounded-2xl bg-[#141414] border border-white/[0.08] p-6 space-y-6 shadow-xl">
-                <div className="flex flex-wrap items-start justify-between gap-3 pb-1">
-                  <div>
-                    <h3 className="text-base font-bold text-white">Channel Identity</h3>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      Your public appearance on Entropy video streams and comments.
-                    </p>
-                  </div>
+            {/* Section 1: Account / Profile */}
+            {activeSection === "profile" && (
+              <form onSubmit={handleSaveProfile} className="max-w-xl space-y-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-base font-bold text-white">Account details</h2>
                   <Link
                     href="/profile"
-                    className="text-xs text-white/90 hover:text-white font-medium flex items-center gap-1.5 transition-colors"
+                    className="text-xs text-zinc-400 hover:text-white font-medium flex items-center gap-1.5 transition-colors"
                   >
-                    <span>View public channel</span>
+                    <span>View channel</span>
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>
 
-                {/* Main 2-column layout: Avatar on left, Identity fields on right */}
-                <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 items-start">
-                  {/* Left: Compact Avatar Card */}
-                  <div className="flex flex-col items-center text-center p-4 rounded-2xl bg-[#0a0a0a] border border-white/[0.08] space-y-3">
-                    <div className="relative h-24 w-24 rounded-full overflow-hidden bg-[#181818] flex items-center justify-center text-white font-bold text-2xl shadow-inner">
-                      <img
-                        src={avatarUrl || "/default-avatar.png"}
-                        alt="Avatar"
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                        }}
-                      />
-                    </div>
-
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleImageFileSelect}
-                      accept="image/*"
-                      className="hidden"
+                {/* Avatar Row */}
+                <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 rounded-full overflow-hidden bg-[#181818] flex items-center justify-center flex-shrink-0">
+                    <img
+                      src={avatarUrl || "/default-avatar.png"}
+                      alt="Avatar"
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                      }}
                     />
-
-                    <div className="flex flex-col w-full gap-2">
+                  </div>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleImageFileSelect}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-200 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      <span>Change avatar</span>
+                    </button>
+                    {avatarUrl && (
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center justify-center gap-1.5 rounded-lg bg-white hover:bg-zinc-200 text-black px-3 py-2 text-xs font-bold transition-all cursor-pointer shadow-sm w-full"
+                        onClick={() => setAvatarUrl("")}
+                        className="rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-400 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                       >
-                        <Camera className="h-3.5 w-3.5" />
-                        <span>Import Image</span>
+                        Remove
                       </button>
-
-                      {avatarUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setAvatarUrl("")}
-                          className="flex items-center justify-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-300 hover:text-red-400 border border-white/[0.08] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer w-full"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          <span>Remove</span>
-                        </button>
-                      )}
-                    </div>
-
-                    <p className="text-[10px] text-zinc-500 leading-relaxed">
-                      PNG, JPG, WebP. Scaled automatically.
-                    </p>
+                    )}
                   </div>
+                </div>
 
-                  {/* Right: Identity Fields */}
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-xs font-semibold text-zinc-300">
-                            Display Name
-                          </label>
-                          <span className="text-[11px] font-mono text-zinc-500">
-                            {name.length}/20
-                          </span>
-                        </div>
-                        <input
-                          type="text"
-                          required
-                          minLength={3}
-                          maxLength={20}
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
-                        />
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-xs font-semibold text-zinc-300">
-                            Channel Handle
-                          </label>
-                          <span className="text-[11px] font-mono text-zinc-500">
-                            {handle.replace(/^@/, "").length}/30
-                          </span>
-                        </div>
-                        <div className="flex items-center rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3.5 py-2.5 focus-within:border-white/20 transition-colors">
-                          <span className="text-zinc-500 text-xs font-mono select-none">@</span>
-                          <input
-                            type="text"
-                            required
-                            minLength={3}
-                            maxLength={30}
-                            value={handle.replace(/^@/, "")}
-                            onChange={(e) => setHandle(e.target.value)}
-                            className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none ml-1 font-mono"
-                          />
-                        </div>
-                        <p className="text-[10px] text-zinc-500 mt-1">
-                          3–30 chars (letters, numbers, _ - . ·).
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                        Country / Location
-                      </label>
-                      <input
-                        type="text"
-                        value={country}
-                        onChange={(e) => setCountry(e.target.value)}
-                        placeholder="e.g. United States, United Kingdom, Greece..."
-                        className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                        About / Bio
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={bio}
-                        onChange={(e) => setBio(e.target.value)}
-                        placeholder="Tell your audience about yourself or your channel..."
-                        className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors resize-none leading-relaxed"
-                      />
-                    </div>
+                {/* Display Name */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-200">
+                      Display name
+                    </label>
+                    <span className="text-[11px] font-mono text-zinc-500">
+                      {name.length}/20
+                    </span>
                   </div>
+                  <div className="flex items-center rounded-lg bg-[#111111] border border-white/[0.08] px-3.5 py-2.5 focus-within:border-white/25 transition-colors">
+                    <input
+                      type="text"
+                      required
+                      minLength={3}
+                      maxLength={20}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 outline-none"
+                    />
+                    <Pencil className="h-3.5 w-3.5 text-zinc-500 flex-shrink-0 ml-2" />
+                  </div>
+                </div>
+
+                {/* Username / Handle */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-200">
+                      Username
+                    </label>
+                    <span className="text-[11px] font-mono text-zinc-500">
+                      {handle.replace(/^@/, "").length}/30
+                    </span>
+                  </div>
+                  <div className="flex items-center rounded-lg bg-[#111111] border border-white/[0.08] px-3.5 py-2.5 focus-within:border-white/25 transition-colors">
+                    <span className="text-zinc-500 text-xs sm:text-sm font-mono select-none">@</span>
+                    <input
+                      type="text"
+                      required
+                      minLength={3}
+                      maxLength={30}
+                      value={handle.replace(/^@/, "")}
+                      onChange={(e) => setHandle(e.target.value)}
+                      className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 outline-none ml-0.5 font-mono"
+                    />
+                    <Pencil className="h-3.5 w-3.5 text-zinc-500 flex-shrink-0 ml-2" />
+                  </div>
+                </div>
+
+                {/* Country / Location */}
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    Country / Location
+                  </label>
+                  <div className="flex items-center rounded-lg bg-[#111111] border border-white/[0.08] px-3.5 py-2.5 focus-within:border-white/25 transition-colors">
+                    <input
+                      type="text"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      placeholder="e.g. United States, Germany, Japan"
+                      className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 outline-none"
+                    />
+                    <Pencil className="h-3.5 w-3.5 text-zinc-500 flex-shrink-0 ml-2" />
+                  </div>
+                </div>
+
+                {/* About / Bio */}
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    About / Bio
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="Tell your audience about yourself or your channel..."
+                    className="w-full rounded-lg bg-[#111111] border border-white/[0.08] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-white/25 transition-colors resize-none leading-relaxed"
+                  />
                 </div>
 
                 <div className="flex items-center justify-end pt-2">
                   <button
                     type="submit"
-                    className="flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-black px-5 py-2.5 text-xs font-bold transition-all cursor-pointer shadow-md"
+                    className="flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-black px-5 py-2 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Save className="h-3.5 w-3.5" />
-                    <span>Save Profile</span>
+                    <span>Save changes</span>
                   </button>
                 </div>
               </form>
-            </div>
-          )}
+            )}
 
-          {/* Section 2: Playback & Player */}
-          {activeSection === "playback" && (
-            <div className="rounded-2xl bg-[#141414] border border-white/[0.08] p-6 space-y-6 shadow-xl">
-              <div>
-                <h3 className="text-base font-bold text-white">Player & Playback Preferences</h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Tune video streaming performance, automatic actions, and visual fidelity.
-                </p>
-              </div>
-
-              {/* Default Quality */}
-              <div className="flex items-center justify-between py-3">
+            {/* Section 2: Playback & Player */}
+            {activeSection === "playback" && (
+              <div className="max-w-xl space-y-6">
                 <div>
-                  <p className="text-sm font-semibold text-white">Default Video Quality</p>
-                  <p className="text-xs text-zinc-400">Choose preferred resolution for new video playbacks</p>
+                  <h2 className="text-base font-bold text-white">Playback & player</h2>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Tune video streaming quality, autoplay, and visual preferences.
+                  </p>
                 </div>
-                <QualitySelect
-                  value={settings.defaultQuality}
-                  onChange={(val) => updateSetting("defaultQuality", val)}
-                />
-              </div>
 
-              {/* Autoplay Next */}
-              <div className="flex items-center justify-between py-3">
+                <div className="divide-y divide-white/[0.06]">
+                  {/* Default Quality */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Default video quality</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Preferred resolution for new playbacks</p>
+                    </div>
+                    <StudioDropdown
+                      value={settings.defaultQuality}
+                      onChange={(val) => updateSetting("defaultQuality", val)}
+                      options={QUALITY_OPTIONS}
+                      align="right"
+                      buttonClassName="!bg-[#111111] hover:!bg-[#181818] !border-white/[0.08] !rounded-lg min-w-[164px] py-2 px-3 text-xs text-white shadow-none"
+                      menuClassName="!bg-[#111111] !border-white/[0.08] !rounded-lg"
+                    />
+                  </div>
+
+                  {/* Autoplay Next */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Autoplay next video</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Automatically play the next recommended video</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.autoplay}
+                      onChange={() => updateSetting("autoplay", !settings.autoplay)}
+                      label="Autoplay Next Video"
+                    />
+                  </div>
+
+                  {/* Chapter Jump Markers */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">In-player chapter markers</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Display chapter segments on the progress bar</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.chapterMarkers}
+                      onChange={() => updateSetting("chapterMarkers", !settings.chapterMarkers)}
+                      label="In-Player Chapter Markers"
+                    />
+                  </div>
+
+                  {/* Ambient Glow */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Ambient glow lighting</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Cast subtle light reflections around the video player</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.ambientGlow}
+                      onChange={() => updateSetting("ambientGlow", !settings.ambientGlow)}
+                      label="Ambient Glow Lighting"
+                    />
+                  </div>
+
+                  {/* Christmas Mode */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Christmas mode</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Show winter snowfall in the sidebar and seasonal logo</p>
+                    </div>
+                    <BoxToggle
+                      checked={christmasMode}
+                      onChange={() => setChristmasMode(!christmasMode)}
+                      label="Christmas Mode"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Section 3: Privacy & Data */}
+            {activeSection === "privacy" && (
+              <div className="max-w-xl space-y-6">
                 <div>
-                  <p className="text-sm font-semibold text-white">Autoplay Next Video</p>
-                  <p className="text-xs text-zinc-400">Automatically play next recommended video when one ends</p>
+                  <h2 className="text-base font-bold text-white">Privacy & data</h2>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Control what viewers and other creators see on your channel.
+                  </p>
                 </div>
-                <BoxToggle
-                  checked={settings.autoplay}
-                  onChange={() => updateSetting("autoplay", !settings.autoplay)}
-                  label="Autoplay Next Video"
-                />
-              </div>
 
-              {/* Chapter Jump Markers */}
-              <div className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">In-Player Chapter Markers</p>
-                  <p className="text-xs text-zinc-400">Display chapter segments and timestamps on the progress bar</p>
+                <div className="divide-y divide-white/[0.06]">
+                  {/* Private Subscriptions */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Keep subscriptions private</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Hide subscribed channels from your public profile</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.privateSubscriptions}
+                      onChange={() => updateSetting("privateSubscriptions", !settings.privateSubscriptions)}
+                      label="Keep Subscriptions Private"
+                    />
+                  </div>
+
+                  {/* Private Playlists */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Keep saved playlists private</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Hide your playlists tab from public visitors</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.privatePlaylists}
+                      onChange={() => updateSetting("privatePlaylists", !settings.privatePlaylists)}
+                      label="Keep Saved Playlists Private"
+                    />
+                  </div>
                 </div>
-                <BoxToggle
-                  checked={settings.chapterMarkers}
-                  onChange={() => updateSetting("chapterMarkers", !settings.chapterMarkers)}
-                  label="In-Player Chapter Markers"
-                />
-              </div>
 
-              {/* Ambient Glow */}
-              <div className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">Ambient Glow Lighting</p>
-                  <p className="text-xs text-zinc-400">Cast subtle light reflections from video player into the page</p>
-                </div>
-                <BoxToggle
-                  checked={settings.ambientGlow}
-                  onChange={() => updateSetting("ambientGlow", !settings.ambientGlow)}
-                  label="Ambient Glow Lighting"
-                />
-              </div>
-
-              {/* Christmas Mode */}
-              <div className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">Christmas Mode</p>
-                  <p className="text-xs text-zinc-400">Show winter snowfall in the sidebar and Christmas Entropy logo</p>
-                </div>
-                <BoxToggle
-                  checked={christmasMode}
-                  onChange={() => setChristmasMode(!christmasMode)}
-                  label="Christmas Mode"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Section 3: Privacy & Data */}
-          {activeSection === "privacy" && (
-            <div className="rounded-2xl bg-[#141414] border border-white/[0.08] p-6 space-y-6 shadow-xl">
-              <div>
-                <h3 className="text-base font-bold text-white">Privacy & Channel Visibility</h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Control what viewers and other creators see on your profile.
-                </p>
-              </div>
-
-              {/* Private Subscriptions */}
-              <div className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">Keep Subscriptions Private</p>
-                  <p className="text-xs text-zinc-400">Do not display subscribed channels on your public profile</p>
-                </div>
-                <BoxToggle
-                  checked={settings.privateSubscriptions}
-                  onChange={() => updateSetting("privateSubscriptions", !settings.privateSubscriptions)}
-                  label="Keep Subscriptions Private"
-                />
-              </div>
-
-              {/* Private Playlists */}
-              <div className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">Keep Saved Playlists Private</p>
-                  <p className="text-xs text-zinc-400">Hide your created playlists tab from public visitors</p>
-                </div>
-                <BoxToggle
-                  checked={settings.privatePlaylists}
-                  onChange={() => updateSetting("privatePlaylists", !settings.privatePlaylists)}
-                  label="Keep Saved Playlists Private"
-                />
-              </div>
-
-              {/* Clear History Actions */}
-              <div className="pt-2">
-                <p className="text-sm font-semibold text-white mb-2">History & Storage</p>
-                <div className="flex flex-wrap gap-3">
+                {/* Clear Watch History (matching danger/action row layout) */}
+                <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-base font-bold text-white">Clear watch history</h3>
+                    <p className="text-xs text-zinc-400 mt-1 max-w-sm">
+                      Remove all previously watched videos from your local watch history.
+                    </p>
+                  </div>
                   <button
                     type="button"
                     onClick={handleClearHistory}
-                    className="flex items-center gap-2 rounded-xl bg-[#181818] hover:bg-[#222222] border border-white/[0.08] px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#ef4444] hover:bg-[#dc2626] px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0"
                   >
-                    <History className="h-3.5 w-3.5" />
-                    <span>Clear Watch History</span>
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Clear history</span>
                   </button>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Section 4: Notifications */}
-          {activeSection === "notifications" && (
-            <div className="rounded-2xl bg-[#141414] border border-white/[0.08] p-6 space-y-6 shadow-xl">
-              <div>
-                <h3 className="text-base font-bold text-white">Notifications & Alerts</h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Choose how and when Entropy alerts you to activity.
-                </p>
-              </div>
-
-              {/* Uploads Notifications */}
-              <div className="flex items-center justify-between py-3">
+            {/* Section 4: Notifications */}
+            {activeSection === "notifications" && (
+              <div className="max-w-xl space-y-6">
                 <div>
-                  <p className="text-sm font-semibold text-white">New Upload Notifications</p>
-                  <p className="text-xs text-zinc-400">Get notified when channels you subscribe to post new videos</p>
+                  <h2 className="text-base font-bold text-white">Notifications</h2>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Choose how and when Entropy alerts you to activity.
+                  </p>
                 </div>
-                <BoxToggle
-                  checked={settings.notifyUploads}
-                  onChange={() => updateSetting("notifyUploads", !settings.notifyUploads)}
-                  label="New Upload Notifications"
-                />
-              </div>
 
-              {/* Comments & Replies */}
-              <div className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">Comments & Replies</p>
-                  <p className="text-xs text-zinc-400">Notify me about activity on my comments and videos</p>
+                <div className="divide-y divide-white/[0.06]">
+                  {/* Uploads Notifications */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">New upload notifications</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Get notified when subscribed channels upload videos</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.notifyUploads}
+                      onChange={() => updateSetting("notifyUploads", !settings.notifyUploads)}
+                      label="New Upload Notifications"
+                    />
+                  </div>
+
+                  {/* Comments & Replies */}
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-white">Comments & replies</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">Notify me about activity on my comments and videos</p>
+                    </div>
+                    <BoxToggle
+                      checked={settings.notifyComments}
+                      onChange={() => updateSetting("notifyComments", !settings.notifyComments)}
+                      label="Comments & Replies"
+                    />
+                  </div>
                 </div>
-                <BoxToggle
-                  checked={settings.notifyComments}
-                  onChange={() => updateSetting("notifyComments", !settings.notifyComments)}
-                  label="Comments & Replies"
-                />
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </main>
       </div>
 
