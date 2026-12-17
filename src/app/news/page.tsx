@@ -710,7 +710,7 @@ export default function GlobalNewsPage() {
                         }
                         setShowComposer(!showComposer);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-sm self-start sm:self-auto"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-sm self-start sm:self-auto"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>New Discussion</span>
@@ -785,7 +785,7 @@ export default function GlobalNewsPage() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search discussions..."
-                        className="w-full pl-9 pr-3.5 py-1.5 rounded-full bg-[#111111]/90 border border-white/[0.08] text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
+                        className="w-full pl-9 pr-3.5 py-1.5 rounded-lg bg-[#111111]/90 border border-white/[0.08] text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
                       />
                     </div>
                   )}
