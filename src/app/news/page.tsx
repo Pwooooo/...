@@ -570,14 +570,24 @@ export default function GlobalNewsPage() {
     if (!text || !user) return;
 
     try {
-      const stored = localStorage.getItem("entropy_news_posts");
-      const allPosts: NewsPost[] = stored ? JSON.parse(stored) : [];
+      let allPosts: NewsPost[] = [];
+      try {
+        const stored = localStorage.getItem("entropy_news_posts");
+        const parsed = stored ? JSON.parse(stored) : [];
+        allPosts = Array.isArray(parsed) && parsed.length > 0 ? parsed : posts;
+      } catch {
+        allPosts = posts;
+      }
+
+      const rawAvatar = user.avatarUrl || user.avatar || "";
+      const safeAvatar =
+        rawAvatar.startsWith("data:") && rawAvatar.length > 4096 ? "" : rawAvatar;
 
       const newComment: CommunityComment = {
         id: `comm-${Date.now()}`,
         authorHandle: user.handle,
         authorName: user.name || user.handle,
-        authorAvatar: user.avatarUrl || user.avatar || "",
+        authorAvatar: safeAvatar,
         content: text,
         createdAt: new Date().toISOString(),
         likes: 0,
@@ -594,15 +604,52 @@ export default function GlobalNewsPage() {
         return post;
       });
 
-      localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+      const trySave = (list: NewsPost[]) => {
+        localStorage.setItem("entropy_news_posts", JSON.stringify(list));
+      };
+
+      try {
+        trySave(updated);
+      } catch {
+        const compacted = updated.map((p) => ({
+          ...p,
+          channelAvatar:
+            p.channelAvatar && p.channelAvatar.startsWith("data:") && p.channelAvatar.length > 4096
+              ? ""
+              : p.channelAvatar,
+          comments: (p.comments || []).map((c) => ({
+            ...c,
+            authorAvatar:
+              c.authorAvatar && c.authorAvatar.startsWith("data:") && c.authorAvatar.length > 4096
+                ? ""
+                : c.authorAvatar,
+          })),
+        }));
+        try {
+          trySave(compacted);
+        } catch {
+          const trimmed = compacted.map((p) => ({
+            ...p,
+            imageUrl: p.imageUrl?.startsWith("data:") ? undefined : p.imageUrl,
+          }));
+          trySave(trimmed);
+        }
+      }
+
+      setPosts(updated);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
 
       setCommentInputs({ ...commentInputs, [postId]: "" });
       showToast("Reply posted");
-    } catch {
-      showToast("Failed to post reply");
+    } catch (err) {
+      console.error("Failed to post reply:", err);
+      showToast(
+        err instanceof Error && err.name === "QuotaExceededError"
+          ? "Browser storage full — could not save reply"
+          : "Failed to post reply"
+      );
     }
   };
 
