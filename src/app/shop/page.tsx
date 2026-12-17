@@ -91,15 +91,15 @@ export default function ShopPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
                 {/* First Avatar Decoration: Entropy Decoration */}
                 <div
                   onClick={() => showToast("Entropy Decoration equipping is coming soon!")}
                   onContextMenu={(e) => e.preventDefault()}
-                  className="rounded-xl bg-[#111111] hover:bg-[#151515] border border-white/[0.07] p-4 flex flex-col justify-between gap-4 transition-colors cursor-pointer group select-none"
+                  className="rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group select-none"
                 >
-                  <div className="flex items-center justify-center py-3">
-                    <div className="relative h-32 w-32 flex-shrink-0">
+                  <div className="flex items-center justify-center py-1.5">
+                    <div className="relative h-24 w-24 flex-shrink-0">
                       <div className="absolute left-[49.66%] top-[46.75%] -translate-x-1/2 -translate-y-1/2 w-[57.5%] h-[57.5%] rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
                         {user?.avatarUrl &&
                         (user.avatarUrl.startsWith("data:video/") ||
@@ -144,14 +144,14 @@ export default function ShopPage() {
                         src="/decorations/entropy-decoration.gif"
                         alt="Entropy Decoration"
                         draggable={false}
-                        className="absolute inset-0 h-32 w-32 object-contain pointer-events-none select-none"
+                        className="absolute inset-0 h-24 w-24 object-contain pointer-events-none select-none"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-white">Entropy Decoration</h3>
-                    <p className="text-sm font-bold text-white mt-0.5">Free</p>
+                    <h3 className="text-xs font-semibold text-white">Entropy Decoration</h3>
+                    <p className="text-xs font-bold text-white mt-0.5">Free</p>
                   </div>
                 </div>
 
@@ -161,11 +161,11 @@ export default function ShopPage() {
                     <div
                       key={item.id}
                       onClick={() => showToast(`${item.title} are coming soon!`)}
-                      className="rounded-xl bg-[#111111] hover:bg-[#151515] border border-white/[0.07] p-4 flex flex-col justify-between gap-4 transition-colors cursor-pointer group"
+                      className="rounded-xl bg-[#111111] hover:bg-[#151515] p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="h-10 w-10 rounded-lg bg-[#181818] flex items-center justify-center text-zinc-300 group-hover:text-white transition-colors">
-                          <Icon className="h-5 w-5" />
+                        <div className="h-8 w-8 rounded-lg bg-[#181818] flex items-center justify-center text-zinc-300 group-hover:text-white transition-colors">
+                          <Icon className="h-4 w-4" />
                         </div>
                         <span className="rounded bg-white/[0.06] text-zinc-400 px-2 py-0.5 text-[10px] font-medium">
                           {item.tag}
@@ -173,8 +173,8 @@ export default function ShopPage() {
                       </div>
 
                       <div>
-                        <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                        <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                        <h3 className="text-xs font-semibold text-white">{item.title}</h3>
+                        <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
                           {item.description}
                         </p>
                       </div>
