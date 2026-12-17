@@ -54,7 +54,7 @@ export default function ShopPage() {
             </div>
 
             {/* Shop Category Tabs */}
-            <div className="flex items-center gap-6 border-b border-white/[0.08] overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {[
                 { id: "featured", label: "Featured" },
                 { id: "decorations", label: "Avatar Decorations" },
@@ -67,10 +67,10 @@ export default function ShopPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                    className={`pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px outline-none focus:outline-none ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap outline-none focus:outline-none ${
                       isActive
-                        ? "border-white text-white font-semibold"
-                        : "border-transparent text-zinc-400 hover:text-zinc-200 font-medium"
+                        ? "bg-[#1b1b1b] text-white"
+                        : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                   >
                     {tab.label}
@@ -192,8 +192,8 @@ export default function ShopPage() {
               </section>
             )}
 
-            {/* Subscriptions Section (at bottom, styled like example card) */}
-            {(activeTab === "featured" || activeTab === "subscriptions") && (
+            {/* Subscriptions Section (only on Subscriptions tab) */}
+            {activeTab === "subscriptions" && (
             <section className="space-y-4">
               <h2 className="text-base font-bold text-white">Subscriptions</h2>
 
