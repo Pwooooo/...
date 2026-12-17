@@ -586,7 +586,7 @@ export default function ShortsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col">
       <Navbar onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} />
       <Sidebar drawer isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
@@ -622,7 +622,7 @@ export default function ShortsPage() {
                 {/* Vertical Video Container */}
                 <div
                   onClick={togglePlayPause}
-                  className="relative aspect-[9/16] h-[calc(100vh-100px)] max-h-[760px] w-auto max-w-[430px] rounded-2xl overflow-hidden bg-black shadow-2xl border border-zinc-800 flex items-center justify-center cursor-pointer select-none group"
+                  className="relative aspect-[9/16] h-[calc(100vh-100px)] max-h-[760px] w-auto max-w-[430px] rounded-xl overflow-hidden bg-black shadow-2xl ring-1 ring-inset ring-white/[0.08] flex items-center justify-center cursor-pointer select-none group"
                 >
                   <video
                     ref={videoRef}
@@ -637,22 +637,22 @@ export default function ShortsPage() {
 
                   {/* Paused Play Icon Indicator */}
                   {!isPlaying && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 pointer-events-none z-10 animate-in fade-in zoom-in-75 duration-150">
-                      <div className="h-16 w-16 rounded-full bg-black/80 backdrop-blur-md flex items-center justify-center border border-white/20 text-white shadow-2xl">
-                        <Play className="h-7 w-7 fill-white ml-1" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/35 pointer-events-none z-10 animate-in fade-in zoom-in-75 duration-150">
+                      <div className="h-14 w-14 rounded-full bg-black/65 backdrop-blur-md flex items-center justify-center text-white shadow-2xl">
+                        <Play className="h-6 w-6 fill-white ml-0.5" />
                       </div>
                     </div>
                   )}
 
                   {/* Overlay Content */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 flex flex-col justify-between p-4 pointer-events-none">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 flex flex-col justify-between p-4 pointer-events-none">
                     <div className="flex justify-end items-center pointer-events-auto">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setIsMuted((prev) => !prev);
                         }}
-                        className="p-2.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-white/10 transition-colors cursor-pointer"
+                        className="h-9 w-9 flex items-center justify-center rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md text-white transition-colors cursor-pointer"
                         title={isMuted ? "Unmute (M)" : "Mute (M)"}
                       >
                         {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -712,21 +712,21 @@ export default function ShortsPage() {
                 </div>
 
                 {/* Right Action Bar */}
-                <div className="flex flex-col items-center gap-4 pb-2 flex-shrink-0">
+                <div className="flex flex-col items-center gap-3.5 pb-2 flex-shrink-0">
                   {/* Like */}
                   <div className="flex flex-col items-center gap-1">
                     <button
                       onClick={() => toggleLike(currentShort.id)}
-                      className={`rounded-full p-3 transition-colors cursor-pointer ${
+                      className={`h-11 w-11 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                         likedMap[currentShort.id]
-                          ? "bg-zinc-800 text-white"
-                          : "bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300"
+                          ? "bg-[#262626] text-white ring-1 ring-white/15"
+                          : "bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white"
                       }`}
                       title="Like"
                     >
-                      <ThumbsUp className={`h-6 w-6 ${likedMap[currentShort.id] ? "fill-white text-white" : ""}`} />
+                      <ThumbsUp className={`h-5 w-5 ${likedMap[currentShort.id] ? "fill-white text-white" : ""}`} />
                     </button>
-                    <span className="text-xs font-semibold text-zinc-300">
+                    <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
                       {(likes[currentShort.id] ?? currentShort.likesCount ?? 0).toLocaleString()}
                     </span>
                   </div>
@@ -735,16 +735,16 @@ export default function ShortsPage() {
                   <div className="flex flex-col items-center gap-1">
                     <button
                       onClick={() => toggleDislike(currentShort.id)}
-                      className={`rounded-full p-3 transition-colors cursor-pointer ${
+                      className={`h-11 w-11 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                         dislikedMap[currentShort.id]
-                          ? "bg-zinc-800 text-white"
-                          : "bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300"
+                          ? "bg-[#262626] text-white ring-1 ring-white/15"
+                          : "bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white"
                       }`}
                       title="Dislike"
                     >
-                      <ThumbsDown className={`h-6 w-6 ${dislikedMap[currentShort.id] ? "fill-white text-white" : ""}`} />
+                      <ThumbsDown className={`h-5 w-5 ${dislikedMap[currentShort.id] ? "fill-white text-white" : ""}`} />
                     </button>
-                    <span className="text-xs font-semibold text-zinc-300">
+                    <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
                       {(dislikes[currentShort.id] ?? 0).toLocaleString()}
                     </span>
                   </div>
@@ -753,16 +753,16 @@ export default function ShortsPage() {
                   <div className="flex flex-col items-center gap-1">
                     <button
                       onClick={() => setIsCommentsOpen((prev) => !prev)}
-                      className={`rounded-full p-3 transition-colors cursor-pointer ${
+                      className={`h-11 w-11 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                         isCommentsOpen
-                          ? "bg-white text-black"
-                          : "bg-zinc-900/90 hover:bg-zinc-800 text-white"
+                          ? "bg-[#262626] text-white ring-1 ring-white/15"
+                          : "bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white"
                       }`}
                       title="Comments"
                     >
-                      <MessageSquare className="h-6 w-6" />
+                      <MessageSquare className="h-5 w-5" />
                     </button>
-                    <span className="text-xs font-semibold text-zinc-200">
+                    <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
                       {(commentsMap[currentShort.id]?.length ?? currentShort.commentsCount ?? 0).toLocaleString()}
                     </span>
                   </div>
@@ -776,45 +776,47 @@ export default function ShortsPage() {
                           showToast("Link copied to clipboard!");
                         }
                       }}
-                      className="rounded-full p-3 bg-zinc-900/90 hover:bg-zinc-800 text-white transition-colors cursor-pointer"
+                      className="h-11 w-11 flex items-center justify-center rounded-lg bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                       title="Share"
                     >
-                      <Share2 className="h-6 w-6" />
+                      <Share2 className="h-5 w-5" />
                     </button>
-                    <span className="text-xs font-semibold text-zinc-200">Share</span>
+                    <span className="text-[11px] font-medium text-zinc-400">Share</span>
                   </div>
 
                   {/* Settings / More Options */}
                   <div className="relative">
                     <button
                       onClick={() => setIsSettingsOpen((prev) => !prev)}
-                      className={`rounded-full p-3 transition-colors cursor-pointer ${
-                        isSettingsOpen ? "bg-white text-black" : "bg-zinc-900/90 hover:bg-zinc-800 text-white"
+                      className={`h-11 w-11 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                        isSettingsOpen
+                          ? "bg-[#262626] text-white ring-1 ring-white/15"
+                          : "bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white"
                       }`}
                       title="Settings"
                     >
-                      <MoreVertical className="h-6 w-6" />
+                      <MoreVertical className="h-5 w-5" />
                     </button>
 
                     {isSettingsOpen && (
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute right-full bottom-0 mr-3 w-56 rounded-2xl bg-[#141414] border border-white/[0.12] p-2.5 shadow-2xl z-40 animate-in fade-in slide-in-from-right-2 duration-150 text-xs"
+                        className="absolute right-full bottom-0 mr-3 w-56 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 space-y-1 shadow-2xl z-40 animate-in fade-in slide-in-from-right-2 duration-150 text-xs"
                       >
                         {/* Playback speed */}
-                        <div className="px-2 py-1.5 text-zinc-400 font-bold text-[11px] uppercase tracking-wider">
+                        <div className="px-2 py-1 text-zinc-400 font-semibold text-[11px] uppercase tracking-wider">
                           Playback Speed
                         </div>
-                        <div className="grid grid-cols-4 gap-1 mb-2">
+                        <div className="grid grid-cols-4 gap-1 mb-1">
                           {[0.5, 1, 1.5, 2].map((spd) => (
                             <button
                               key={spd}
                               type="button"
                               onClick={() => handleSpeedChange(spd)}
-                              className={`py-1 rounded-lg font-bold text-center transition-colors cursor-pointer text-xs ${
+                              className={`py-1 rounded-md font-medium text-center transition-colors cursor-pointer text-xs ${
                                 playbackSpeed === spd
-                                  ? "bg-white text-black"
-                                  : "bg-white/[0.05] text-zinc-300 hover:bg-white/[0.1]"
+                                  ? "bg-white/[0.14] text-white font-semibold"
+                                  : "bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08] hover:text-white"
                               }`}
                             >
                               {spd === 1 ? "1x" : `${spd}x`}
@@ -822,30 +824,30 @@ export default function ShortsPage() {
                           ))}
                         </div>
 
-                        <div className="h-[1px] bg-white/[0.06] my-1" />
+                        <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent my-1" />
 
                         {/* Loop toggle */}
                         <button
                           type="button"
                           onClick={toggleLoop}
-                          className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
                         >
                           <div className="flex items-center gap-2">
                             <RotateCw className="h-4 w-4 text-zinc-400" />
                             <span>Loop video</span>
                           </div>
-                          <span className="text-[11px] font-semibold text-zinc-400">
+                          <span className="text-[11px] font-medium text-zinc-400">
                             {isLooping ? "On" : "Off"}
                           </span>
                         </button>
 
                         {/* Quality */}
-                        <div className="flex items-center justify-between px-2 py-2 rounded-xl text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer">
+                        <div className="flex items-center justify-between px-2.5 py-2 rounded-md text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
                           <div className="flex items-center gap-2">
                             <SlidersHorizontal className="h-4 w-4 text-zinc-400" />
                             <span>Quality</span>
                           </div>
-                          <span className="text-[11px] font-semibold text-zinc-400">1080p (HD)</span>
+                          <span className="text-[11px] font-medium text-zinc-400">1080p (HD)</span>
                         </div>
 
                         {/* Report */}
@@ -855,9 +857,9 @@ export default function ShortsPage() {
                             showToast("Feedback sent. Thank you!");
                             setIsSettingsOpen(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2 py-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer text-left"
                         >
-                          <Flag className="h-4 w-4" />
+                          <Flag className="h-4 w-4 text-zinc-400" />
                           <span>Report</span>
                         </button>
                       </div>
@@ -869,25 +871,26 @@ export default function ShortsPage() {
               {/* Desktop Comments Section (Placed on the right side of the Short, matching YouTube) */}
               {isCommentsOpen && (
                 <div
-                  className="hidden md:flex flex-col w-[380px] lg:w-[420px] h-[calc(100vh-100px)] max-h-[760px] rounded-2xl bg-[#0f0f0f] border border-white/[0.08] shadow-2xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200 flex-shrink-0"
+                  className="hidden md:flex flex-col w-[380px] lg:w-[420px] h-[calc(100vh-100px)] max-h-[760px] rounded-xl bg-[#111111] border border-white/[0.08] shadow-2xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200 flex-shrink-0"
                 >
                   {/* Header */}
-                  <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.08]">
+                  <div className="flex items-center justify-between px-4 py-3.5">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-base text-white">Comments</h3>
-                      <span className="text-xs text-zinc-400 font-semibold">
+                      <h3 className="font-semibold text-sm text-white">Comments</h3>
+                      <span className="text-xs text-zinc-400 font-medium tabular-nums">
                         {(commentsMap[currentShort.id]?.length ?? 0).toLocaleString()}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsCommentsOpen(false)}
-                      className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                       title="Close"
                     >
-                      <X className="h-5 w-5" />
+                      <X className="h-4 w-4" />
                     </button>
                   </div>
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
 
                   {/* Comment List */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -959,9 +962,10 @@ export default function ShortsPage() {
                   </div>
 
                   {/* Add Comment Input Bar */}
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
                   <form
                     onSubmit={handleAddComment}
-                    className="p-3 border-t border-white/[0.08] bg-[#121212] flex items-center gap-2.5"
+                    className="p-3 bg-[#111111] flex items-center gap-2.5"
                   >
                     <img
                       src={user?.avatarUrl || user?.avatar || "/default-avatar.png"}
@@ -976,7 +980,7 @@ export default function ShortsPage() {
                       placeholder="Add a comment..."
                       value={commentInput}
                       onChange={(e) => setCommentInput(e.target.value)}
-                      className="flex-1 bg-white/[0.06] border border-white/[0.08] rounded-full px-4 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
+                      className="flex-1 bg-[#0a0a0a] border border-white/[0.08] rounded-lg px-3.5 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/25 transition-colors"
                     />
                     <button
                       type="submit"
@@ -1072,22 +1076,22 @@ export default function ShortsPage() {
               )}
 
               {/* Up/Down Navigation Controls */}
-              <div className="hidden xl:flex flex-col gap-3 flex-shrink-0 ml-2">
+              <div className="hidden xl:flex flex-col gap-2.5 flex-shrink-0 ml-2">
                 <button
                   onClick={handlePrev}
                   disabled={currentIndex === 0}
-                  className="rounded-full p-3 bg-zinc-800 text-white disabled:opacity-30 hover:bg-zinc-700 transition-colors cursor-pointer"
+                  className="rounded-lg p-2.5 bg-[#161616] text-zinc-300 disabled:opacity-30 hover:bg-[#222222] hover:text-white transition-colors cursor-pointer"
                   title="Previous Short (↑)"
                 >
-                  <ChevronUp className="h-6 w-6" />
+                  <ChevronUp className="h-5 w-5" />
                 </button>
                 <button
                   onClick={handleNext}
                   disabled={currentIndex === shortsList.length - 1}
-                  className="rounded-full p-3 bg-zinc-800 text-white disabled:opacity-30 hover:bg-zinc-700 transition-colors cursor-pointer"
+                  className="rounded-lg p-2.5 bg-[#161616] text-zinc-300 disabled:opacity-30 hover:bg-[#222222] hover:text-white transition-colors cursor-pointer"
                   title="Next Short (↓)"
                 >
-                  <ChevronDown className="h-6 w-6" />
+                  <ChevronDown className="h-5 w-5" />
                 </button>
               </div>
             </div>
