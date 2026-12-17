@@ -586,7 +586,7 @@ export default function ChannelProfileView({
                       title="Click to edit profile"
                       aria-label="Edit profile and avatar"
                     >
-                      <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-black bg-zinc-900 text-white shadow-2xl overflow-hidden flex items-center justify-center font-bold text-3xl sm:text-4xl transition-transform duration-200 group-hover:scale-105">
+                      <div className={`relative h-24 w-24 sm:h-28 sm:w-28 rounded-full ${channel.avatarDecoration ? "" : "border-4 border-black"} bg-zinc-900 text-white shadow-2xl overflow-hidden flex items-center justify-center font-bold text-3xl sm:text-4xl transition-transform duration-200 group-hover:scale-105`}>
                         {isVideoMedia(channelAvatar) ? (
                           <video
                             src={channelAvatar}
@@ -637,7 +637,7 @@ export default function ChannelProfileView({
                     </button>
                   ) : (
                     <div className="relative flex-shrink-0 z-10">
-                      <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-black bg-zinc-900 text-white shadow-2xl overflow-hidden flex items-center justify-center font-bold text-3xl sm:text-4xl">
+                      <div className={`relative h-24 w-24 sm:h-28 sm:w-28 rounded-full ${channel.avatarDecoration ? "" : "border-4 border-black"} bg-zinc-900 text-white shadow-2xl overflow-hidden flex items-center justify-center font-bold text-3xl sm:text-4xl`}>
                         {isVideoMedia(channelAvatar) ? (
                           <video
                             src={channelAvatar}
@@ -1133,7 +1133,7 @@ export default function ChannelProfileView({
                           type="button"
                           disabled={isUploadingMedia !== null}
                           onClick={() => setIsAvatarMenuOpen((v) => !v)}
-                          className="relative h-20 w-20 rounded-full border-4 border-[#111111] bg-[#0a0a0a] overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg"
+                          className={`relative h-20 w-20 rounded-full ${editDecoration ? "" : "border-4 border-[#111111]"} bg-[#0a0a0a] overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg`}
                           title="Edit avatar or decoration"
                         >
                           {isVideoMedia(editAvatarUrl) ? (
