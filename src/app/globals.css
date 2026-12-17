@@ -117,4 +117,13 @@ body {
   background-image: linear-gradient(to bottom, #ffffff, #efefef);
 }
 
+@keyframes spin-y {
+  from {
+    transform: perspective(600px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(600px) rotateY(360deg);
+  }
+}
+
 

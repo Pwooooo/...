@@ -170,7 +170,7 @@ export default function ShopPage() {
                     <img
                       src="/entropy-icon.png"
                       alt="Free"
-                      className="h-32 w-32 object-contain opacity-95 relative z-10 animate-[spin_10s_linear_infinite]"
+                      className="h-32 w-32 object-contain opacity-95 relative z-10 animate-[spin-y_8s_linear_infinite]"
                     />
                     <span className="absolute bottom-3 right-3 rounded-md bg-[#0a0a0a]/85 border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
                       Free. Forever.
