@@ -637,14 +637,14 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               <div className="flex items-center gap-2 min-w-0">
                 <button
                   onClick={togglePlay}
-                  className="h-9 w-9 flex items-center justify-center rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md text-white transition-colors cursor-pointer shrink-0"
+                  className="h-9 w-9 flex items-center justify-center rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md text-white transition-colors cursor-pointer shrink-0"
                   aria-label={isPlaying ? "Pause" : "Play"}
                 >
                   {isPlaying ? <Pause className="h-4 w-4 fill-white" /> : <Play className="h-4 w-4 fill-white translate-x-0.5" />}
                 </button>
 
-                {/* Volume Pill (Example 4 style) */}
-                <div className="h-9 flex items-center gap-2 px-3 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md transition-colors shrink-0">
+                {/* Volume Control */}
+                <div className="h-9 flex items-center gap-2 px-3 rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md transition-colors shrink-0">
                   <button onClick={toggleMute} className="hover:text-zinc-200 cursor-pointer flex items-center" title="Mute (M)">
                     {isMuted || volume === 0 ? (
                       <VolumeX className="h-4 w-4 text-zinc-400" />
@@ -663,14 +663,14 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   />
                 </div>
 
-                {/* Time Pill */}
-                <div className="h-9 flex items-center gap-1 px-3.5 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-medium text-white tabular-nums shrink-0">
+                {/* Time */}
+                <div className="h-9 flex items-center gap-1 px-3.5 rounded-lg bg-black/55 backdrop-blur-md text-[11px] font-medium text-white tabular-nums shrink-0">
                   <span>{formatDuration(Math.floor(currentTime))}</span>
                   <span className="text-white/50">/</span>
                   <span className="text-white/80">{formatDuration(Math.floor(duration))}</span>
                 </div>
 
-                {/* Active Chapter Pill */}
+                {/* Active Chapter */}
                 {chapters.length > 0 && (
                   <button
                     type="button"
@@ -679,7 +679,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       setShowChaptersDrawer((prev) => !prev);
                       if (onToggleChapters) onToggleChapters();
                     }}
-                    className="hidden sm:inline-flex h-9 items-center gap-1 px-3.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md text-xs text-white font-medium transition-colors cursor-pointer group/chap min-w-0"
+                    className="hidden sm:inline-flex h-9 items-center gap-1 px-3.5 rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md text-xs text-white font-medium transition-colors cursor-pointer group/chap min-w-0"
                     title="Click to view chapters"
                   >
                     <span className="truncate max-w-[140px] md:max-w-[220px]">
@@ -690,13 +690,13 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                 )}
               </div>
 
-              {/* Right Pill Controls (Example 3 style) */}
-              <div className="h-9 flex items-center gap-1 px-1.5 rounded-full bg-black/55 backdrop-blur-md relative shrink-0">
+              {/* Right Controls */}
+              <div className="h-9 flex items-center gap-1 px-1.5 rounded-lg bg-black/55 backdrop-blur-md relative shrink-0">
                 <button
                   onClick={() => {
                     if (videoRef.current) videoRef.current.currentTime -= 10;
                   }}
-                  className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
+                  className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
                   title="Rewind 10s (J)"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -706,7 +706,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   <div className="relative">
                     <button
                       onClick={() => setShowSettings(!showSettings)}
-                      className={`h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors cursor-pointer ${
+                      className={`h-7 w-7 flex items-center justify-center rounded-md hover:bg-white/15 transition-colors cursor-pointer ${
                         showSettings ? "bg-white/15 text-white" : "text-white/90 hover:text-white"
                       }`}
                       title="Playback Quality"
@@ -754,7 +754,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       }
                     }
                   }}
-                  className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
+                  className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
                   title="Miniplayer (i)"
                 >
                   <PictureInPicture2 className="h-4 w-4" />
@@ -765,7 +765,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   <button
                     type="button"
                     onClick={onToggleTheater}
-                    className={`h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors cursor-pointer ${
+                    className={`h-7 w-7 flex items-center justify-center rounded-md hover:bg-white/15 transition-colors cursor-pointer ${
                       isTheaterMode ? "text-white" : "text-white/80 hover:text-white"
                     }`}
                     title={isTheaterMode ? "Default view (t)" : "Theater mode (t)"}
@@ -776,7 +776,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
 
                 <button
                   onClick={toggleFullscreen}
-                  className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
+                  className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
                   title="Fullscreen (F)"
                 >
                   {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
