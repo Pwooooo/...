@@ -274,8 +274,8 @@ export default function SettingsPage() {
 
         <main className="flex-1 min-w-0 px-4 md:px-10 py-6">
           <div className="max-w-4xl w-full">
-            {/* Top Underline Navigation Tabs */}
-            <div className="flex items-center gap-6 sm:gap-8 border-b border-white/[0.08] mb-7 overflow-x-auto scrollbar-none">
+            {/* Top Navigation Tabs */}
+            <div className="flex items-center gap-1.5 mb-7 overflow-x-auto scrollbar-none">
               {SETTINGS_SECTIONS.map((section) => {
                 const isActive = activeSection === section.id;
                 return (
@@ -283,10 +283,10 @@ export default function SettingsPage() {
                     key={section.id}
                     type="button"
                     onClick={() => setActiveSection(section.id)}
-                    className={`pb-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-px outline-none focus:outline-none ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap outline-none focus:outline-none ${
                       isActive
-                        ? "text-white font-semibold border-white"
-                        : "text-zinc-400 hover:text-zinc-200 border-transparent"
+                        ? "bg-[#1b1b1b] text-white"
+                        : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                   >
                     {section.label}
