@@ -197,7 +197,7 @@ export default function SubscriptionsPage() {
   }, [selectedHandle, allKnownChannels]);
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col font-sans">
       <Navbar onToggleSidebar={() => setCollapsedSidebar(!collapsedSidebar)} />
 
       <div className="flex flex-1">
@@ -311,18 +311,18 @@ export default function SubscriptionsPage() {
               </h1>
             </div>
 
-            {/* Filter Pills (All / Videos / Shorts) & View Mode */}
+            {/* Filter Tabs (All / Videos / Shorts) & View Mode */}
             {subscribedChannelsList.length > 0 && (
-              <div className="flex items-center gap-2.5">
-                {/* Content Type Filter Pills */}
-                <div className="flex items-center gap-1 bg-[#141416] border border-white/[0.08] p-1 rounded-xl">
+              <div className="flex items-center gap-2">
+                {/* Content Type Filter Tabs */}
+                <div className="flex items-center gap-1 bg-[#111111] p-1 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setFilterType("all")}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer outline-none focus:outline-none ${
                       filterType === "all"
-                        ? "bg-white text-black font-bold shadow-sm"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+                        ? "bg-[#1b1b1b] text-white"
+                        : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                   >
                     All
@@ -330,10 +330,10 @@ export default function SubscriptionsPage() {
                   <button
                     type="button"
                     onClick={() => setFilterType("videos")}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer outline-none focus:outline-none ${
                       filterType === "videos"
-                        ? "bg-white text-black font-bold shadow-sm"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+                        ? "bg-[#1b1b1b] text-white"
+                        : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                   >
                     Videos
@@ -341,25 +341,25 @@ export default function SubscriptionsPage() {
                   <button
                     type="button"
                     onClick={() => setFilterType("shorts")}
-                    className={`flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer outline-none focus:outline-none ${
                       filterType === "shorts"
-                        ? "bg-white text-black font-bold shadow-sm"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+                        ? "bg-[#1b1b1b] text-white"
+                        : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                   >
-                    <Flame className="h-3 w-3" />
+                    <Flame className="h-3.5 w-3.5" />
                     <span>Shorts</span>
                   </button>
                 </div>
 
                 {/* Grid / List Mode */}
-                <div className="flex items-center gap-1 bg-[#141416] border border-white/[0.08] p-1 rounded-xl">
+                <div className="flex items-center gap-1 bg-[#111111] p-1 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setViewMode("grid")}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    className={`p-1.5 rounded-md transition-colors cursor-pointer outline-none focus:outline-none ${
                       viewMode === "grid"
-                        ? "bg-white/[0.12] text-white"
+                        ? "bg-[#1b1b1b] text-white"
                         : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                     title="Grid view"
@@ -369,9 +369,9 @@ export default function SubscriptionsPage() {
                   <button
                     type="button"
                     onClick={() => setViewMode("list")}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    className={`p-1.5 rounded-md transition-colors cursor-pointer outline-none focus:outline-none ${
                       viewMode === "list"
-                        ? "bg-white/[0.12] text-white"
+                        ? "bg-[#1b1b1b] text-white"
                         : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                     title="List view"
