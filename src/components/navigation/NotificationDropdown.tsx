@@ -178,7 +178,7 @@ export default function NotificationDropdown({ isOpen, onClose }: NotificationDr
       </div>
 
       {/* Notification Items List */}
-      <div className="max-h-[380px] overflow-y-auto divide-y divide-white/[0.04] scrollbar-thin">
+      <div className="max-h-[380px] overflow-y-auto p-1.5 space-y-1 scrollbar-thin">
         {filteredNotifications.length === 0 ? (
           <div className="py-12 px-6 text-center flex flex-col items-center justify-center">
             <div className="h-11 w-11 rounded-xl bg-white/[0.04] flex items-center justify-center text-zinc-500 mb-3">
@@ -202,7 +202,7 @@ export default function NotificationDropdown({ isOpen, onClose }: NotificationDr
               <div
                 key={item.id}
                 onClick={(e) => handleItemClick(item, e)}
-                className={`group relative flex items-start gap-3 p-3 transition-colors cursor-pointer ${
+                className={`group relative flex items-start gap-3 p-2.5 rounded-lg transition-colors cursor-pointer ${
                   item.read
                     ? "hover:bg-[#161616]"
                     : "bg-[#151515] hover:bg-[#1b1b1b]"
