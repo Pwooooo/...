@@ -186,108 +186,124 @@ export default function ShopPage() {
 
             {/* Name Colors Section */}
             {activeTab === "name-colors" && (
-              <section className="space-y-4">
+              <section className="space-y-6">
                 <div>
                   <h2 className="text-base font-bold text-white">Name Colors</h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Custom solid and gradient colors for your channel name.
+                    Solid colors, custom gradients, and animated styles for your display name and handle.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {NAME_COLORS.map((color) => {
-                    const isEquipped = user?.nameColor === color.id;
-                    return (
-                      <div
-                        key={color.id}
-                        onClick={() => {
-                          if (!user) {
-                            openAuthModal();
-                            return;
-                          }
-                          const next = isEquipped ? "" : color.id;
-                          updateUser({ nameColor: next });
-                          showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
-                        }}
-                        className={`rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer select-none ${
-                          isEquipped ? "bg-[#171717]" : "bg-[#111111] hover:bg-[#151515]"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 px-3 py-3.5 rounded-lg bg-[#0a0a0a]">
-                          <div className="relative h-9 w-9 flex-shrink-0">
-                            <div className="h-9 w-9 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
-                              {user?.avatarUrl &&
-                              (user.avatarUrl.startsWith("data:video/") ||
-                                /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
-                                <video
-                                  src={user.avatarUrl}
-                                  autoPlay
-                                  loop
-                                  muted
-                                  playsInline
-                                  className="h-full w-full object-cover pointer-events-none select-none"
-                                  style={
-                                    user.avatarPosition
-                                      ? {
-                                          objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                          transform: `scale(${user.avatarPosition.zoom})`,
+                {(
+                  [
+                    { key: "solid", heading: "Solid Colors" },
+                    { key: "gradient", heading: "Gradients" },
+                    { key: "animated", heading: "Animated" },
+                  ] as const
+                ).map((group) => {
+                  const items = NAME_COLORS.filter((c) => c.category === group.key);
+                  return (
+                    <div key={group.key} className="space-y-3">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        {group.heading}
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {items.map((color) => {
+                          const isEquipped = user?.nameColor === color.id;
+                          return (
+                            <div
+                              key={color.id}
+                              onClick={() => {
+                                if (!user) {
+                                  openAuthModal();
+                                  return;
+                                }
+                                const next = isEquipped ? "" : color.id;
+                                updateUser({ nameColor: next });
+                                showToast(next ? `Equipped ${color.title}!` : `Unequipped ${color.title}`);
+                              }}
+                              className={`rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-colors cursor-pointer select-none ${
+                                isEquipped ? "bg-[#171717]" : "bg-[#111111] hover:bg-[#151515]"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 px-3 py-3.5 rounded-lg bg-[#0a0a0a]">
+                                <div className="relative h-9 w-9 flex-shrink-0">
+                                  <div className="h-9 w-9 rounded-full bg-[#1a1a1a] overflow-hidden flex items-center justify-center">
+                                    {user?.avatarUrl &&
+                                    (user.avatarUrl.startsWith("data:video/") ||
+                                      /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
+                                      <video
+                                        src={user.avatarUrl}
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        className="h-full w-full object-cover pointer-events-none select-none"
+                                        style={
+                                          user.avatarPosition
+                                            ? {
+                                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                                transform: `scale(${user.avatarPosition.zoom})`,
+                                              }
+                                            : undefined
                                         }
-                                      : undefined
-                                  }
-                                />
-                              ) : (
-                                <img
-                                  src={user?.avatarUrl || "/default-avatar.png"}
-                                  alt="Avatar preview"
-                                  draggable={false}
-                                  className="h-full w-full object-cover pointer-events-none select-none"
-                                  style={
-                                    user?.avatarPosition
-                                      ? {
-                                          objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                          transform: `scale(${user.avatarPosition.zoom})`,
+                                      />
+                                    ) : (
+                                      <img
+                                        src={user?.avatarUrl || "/default-avatar.png"}
+                                        alt="Avatar preview"
+                                        draggable={false}
+                                        className="h-full w-full object-cover pointer-events-none select-none"
+                                        style={
+                                          user?.avatarPosition
+                                            ? {
+                                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                                transform: `scale(${user.avatarPosition.zoom})`,
+                                              }
+                                            : undefined
                                         }
-                                      : undefined
-                                  }
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                                  }}
-                                />
-                              )}
-                            </div>
-                            <AvatarDecorationOverlay decorationId={user?.avatarDecoration} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className={`text-xs font-bold leading-tight truncate ${color.textClass}`}>
-                              {user?.name || "Entropy"}
-                            </p>
-                            <p className={`text-[11px] font-semibold leading-tight truncate mt-0.5 ${color.textClass}`}>
-                              @{user?.handle || "entropy"}
-                            </p>
-                          </div>
-                        </div>
+                                        onError={(e) => {
+                                          (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                                        }}
+                                      />
+                                    )}
+                                  </div>
+                                  <AvatarDecorationOverlay decorationId={user?.avatarDecoration} />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className={`text-xs font-bold leading-tight truncate ${color.textClass}`}>
+                                    {user?.name || "Entropy"}
+                                  </p>
+                                  <p className={`text-[11px] font-semibold leading-tight truncate mt-0.5 ${color.textClass}`}>
+                                    @{user?.handle || "entropy"}
+                                  </p>
+                                </div>
+                              </div>
 
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span
-                              className="h-2.5 w-2.5 rounded-full shrink-0"
-                              style={{ background: color.swatchStyle }}
-                            />
-                            <div className="min-w-0">
-                              <h3 className="text-xs font-semibold text-white truncate">{color.title}</h3>
-                              <p className="text-xs font-bold text-white mt-0.5">{color.price}</p>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                                    style={{ background: color.swatchStyle }}
+                                  />
+                                  <div className="min-w-0">
+                                    <h4 className="text-xs font-semibold text-white truncate">{color.title}</h4>
+                                    <p className="text-xs font-bold text-white mt-0.5">{color.price}</p>
+                                  </div>
+                                </div>
+                                {isEquipped && (
+                                  <span className="rounded bg-white/[0.1] text-white px-2 py-0.5 text-[10px] font-medium shrink-0">
+                                    Equipped
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          {isEquipped && (
-                            <span className="rounded bg-white/[0.1] text-white px-2 py-0.5 text-[10px] font-medium shrink-0">
-                              Equipped
-                            </span>
-                          )}
-                        </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </section>
             )}
 

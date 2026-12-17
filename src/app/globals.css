@@ -126,4 +126,21 @@ body {
   }
 }
 
+@keyframes name-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-name-gradient {
+  background-size: 200% auto;
+  animation: name-gradient-shift 4s linear infinite;
+}
+
 
