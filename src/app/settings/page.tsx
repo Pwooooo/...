@@ -451,9 +451,9 @@ export default function SettingsPage() {
                   </p>
                 </div>
 
-                <div className="divide-y divide-white/[0.06]">
+                <div className="space-y-1">
                   {/* Default Quality */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Default video quality</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Preferred resolution for new playbacks</p>
@@ -468,8 +468,10 @@ export default function SettingsPage() {
                     />
                   </div>
 
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                   {/* Autoplay Next */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Autoplay next video</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Automatically play the next recommended video</p>
@@ -481,8 +483,10 @@ export default function SettingsPage() {
                     />
                   </div>
 
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                   {/* Chapter Jump Markers */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">In-player chapter markers</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Display chapter segments on the progress bar</p>
@@ -494,8 +498,10 @@ export default function SettingsPage() {
                     />
                   </div>
 
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                   {/* Ambient Glow */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Ambient glow lighting</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Cast subtle light reflections around the video player</p>
@@ -507,8 +513,10 @@ export default function SettingsPage() {
                     />
                   </div>
 
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                   {/* Christmas Mode */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Christmas mode</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Show winter snowfall in the sidebar and seasonal logo</p>
@@ -533,9 +541,9 @@ export default function SettingsPage() {
                   </p>
                 </div>
 
-                <div className="divide-y divide-white/[0.06]">
+                <div className="space-y-1">
                   {/* Private Subscriptions */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Keep subscriptions private</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Hide subscribed channels from your public profile</p>
@@ -547,8 +555,10 @@ export default function SettingsPage() {
                     />
                   </div>
 
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                   {/* Private Playlists */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Keep saved playlists private</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Hide your playlists tab from public visitors</p>
@@ -561,8 +571,10 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
+                <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                 {/* Clear Watch History (matching danger/action row layout) */}
-                <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h3 className="text-base font-bold text-white">Clear watch history</h3>
                     <p className="text-xs text-zinc-400 mt-1 max-w-sm">
@@ -591,9 +603,9 @@ export default function SettingsPage() {
                   </p>
                 </div>
 
-                <div className="divide-y divide-white/[0.06]">
+                <div className="space-y-1">
                   {/* Uploads Notifications */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">New upload notifications</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Get notified when subscribed channels upload videos</p>
@@ -605,8 +617,10 @@ export default function SettingsPage() {
                     />
                   </div>
 
+                  <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
                   {/* Comments & Replies */}
-                  <div className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex items-center justify-between gap-4 px-3 -mx-3 py-3.5 rounded-lg hover:bg-white/[0.025] transition-colors">
                     <div>
                       <p className="text-sm font-medium text-white">Comments & replies</p>
                       <p className="text-xs text-zinc-400 mt-0.5">Notify me about activity on my comments and videos</p>
