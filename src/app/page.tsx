@@ -154,9 +154,10 @@ export default function HomePage() {
                       <Link
                         key={short.id}
                         href={`/shorts?id=${short.id}`}
-                        className="group flex flex-col cursor-pointer p-2 -m-2 rounded-xl hover:bg-[#141414]/80 transition-colors"
+                        className="group relative flex flex-col cursor-pointer"
                       >
-                        <div className="relative aspect-[9/16] w-full rounded-lg overflow-hidden bg-[#141414] ring-1 ring-inset ring-white/[0.06] group-hover:ring-white/[0.16] transition-all duration-200">
+                        <div className="pointer-events-none absolute -inset-2.5 rounded-xl bg-[#161616]/90 opacity-0 scale-[0.96] group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out" />
+                        <div className="relative z-10 aspect-[9/16] w-full rounded-lg overflow-hidden bg-[#141414] ring-1 ring-inset ring-white/[0.06] group-hover:ring-white/[0.16] transition-all duration-200">
                           {short.thumbnailUrl ? (
                             <img
                               src={short.thumbnailUrl}
@@ -170,7 +171,7 @@ export default function HomePage() {
                           )}
                         </div>
 
-                        <div className="mt-2.5">
+                        <div className="relative z-10 mt-2.5">
                           <h3 className="text-xs sm:text-sm font-semibold text-white line-clamp-2 leading-snug group-hover:text-zinc-200 transition-colors">
                             {short.title}
                           </h3>

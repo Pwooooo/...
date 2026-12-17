@@ -115,11 +115,14 @@ export default function VideoCard({ video }: VideoCardProps) {
   };
 
   return (
-    <div className="group flex flex-col gap-3 p-2 -m-2 rounded-xl hover:bg-[#141414]/80 transition-colors">
+    <div className="group relative flex flex-col gap-3">
+      {/* YouTube-style expanding hover backdrop */}
+      <div className="pointer-events-none absolute -inset-2.5 rounded-xl bg-[#161616]/90 opacity-0 scale-[0.96] group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out" />
+
       {/* Thumbnail Container */}
       <Link
         href={targetUrl}
-        className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#141414] ring-1 ring-inset ring-white/[0.06] group-hover:ring-white/[0.14] transition-all"
+        className="relative z-10 aspect-video w-full overflow-hidden rounded-lg bg-[#141414] ring-1 ring-inset ring-white/[0.06] group-hover:ring-white/[0.14] transition-all"
       >
         <img
           src={video.thumbnailUrl || "/placeholder-thumb.jpg"}
@@ -156,7 +159,7 @@ export default function VideoCard({ video }: VideoCardProps) {
       </Link>
 
       {/* Video Details */}
-      <div className="flex gap-3 px-1">
+      <div className="relative z-10 flex gap-3 px-1">
         {/* Channel Avatar */}
         <Link
           href={`/@${cleanHandle}`}
