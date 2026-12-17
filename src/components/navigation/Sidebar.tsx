@@ -284,7 +284,7 @@ function SidebarContent({
         />
 
         {/* Slide-over Drawer */}
-        <aside className="relative flex h-full w-60 flex-col bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
+        <aside className="relative flex h-full w-60 flex-col bg-[#131211] text-[#f1f1f1] border-r border-white/[0.08] z-50 overflow-y-auto px-3 py-3 shadow-2xl animate-in slide-in-from-left duration-250 select-none scrollbar-none font-sidebar">
           {christmasMode && (
             <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
           )}
@@ -343,7 +343,7 @@ function SidebarContent({
     return (
       <>
         <div className="hidden md:block flex-shrink-0 w-16" aria-hidden="true" />
-        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none overflow-y-auto font-sidebar">
+        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3.5 bg-[#131211] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none overflow-y-auto font-sidebar">
           {christmasMode && (
             <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-16 z-10 select-none" />
           )}
@@ -413,7 +413,7 @@ function SidebarContent({
   return (
     <>
       <div className="hidden md:block flex-shrink-0 w-60" aria-hidden="true" />
-      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#111111] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none font-sidebar">
+      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-60 flex-col overflow-y-auto px-3 py-3.5 bg-[#131211] text-[#f1f1f1] border-r border-white/[0.08] select-none scrollbar-none font-sidebar">
         {christmasMode && (
           <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-60 z-10 select-none" />
         )}
