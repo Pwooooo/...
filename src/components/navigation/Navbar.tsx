@@ -341,7 +341,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
               type="button"
               onClick={handleUserClick}
               onMouseDown={(e) => e.stopPropagation()}
-              className={`flex items-center justify-center p-1 rounded-full transition-all duration-200 cursor-pointer border-none outline-none group ${
+              className={`relative flex items-center justify-center p-1 rounded-full transition-all duration-200 cursor-pointer border-none outline-none group ${
+                user.avatarDecoration ? "mx-1.5" : ""
+              } ${
                 isUserMenuOpen
                   ? "bg-white/[0.12] ring-2 ring-white/20"
                   : "hover:bg-white/[0.08] hover:ring-2 hover:ring-white/10"
