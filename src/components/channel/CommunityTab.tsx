@@ -538,7 +538,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                 <button
                   type="submit"
                   disabled={!postText.trim()}
-                  className="rounded-full bg-white hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-black px-5 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-md"
+                  className="btn-white disabled:opacity-40 disabled:cursor-not-allowed px-5 py-1.5 text-xs font-semibold cursor-pointer"
                 >
                   Post
                 </button>
@@ -767,7 +767,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                           type="button"
                           onClick={() => handleAddComment(post.id)}
                           disabled={!(commentInputs[post.id] || "").trim()}
-                          className="rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-black px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer flex-shrink-0"
+                          className="btn-white disabled:opacity-40 px-3.5 py-1.5 text-xs font-semibold cursor-pointer flex-shrink-0"
                         >
                           Comment
                         </button>

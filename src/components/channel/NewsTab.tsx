@@ -352,7 +352,7 @@ export default function NewsTab({ channel, isOwnProfile = false }: NewsTabProps)
                   <button
                     type="submit"
                     disabled={!postText.trim()}
-                    className="flex items-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-black px-4 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-md"
+                    className="btn-white flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-1.5 text-xs font-semibold cursor-pointer"
                   >
                     <Send className="h-3.5 w-3.5" />
                     <span>Post</span>

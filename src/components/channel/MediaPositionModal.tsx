@@ -434,7 +434,7 @@ export default function MediaPositionModal({
             <button
               type="button"
               onClick={handleConfirm}
-              className="px-5 py-2 rounded-full bg-white hover:bg-zinc-200 text-xs font-bold text-black transition-colors cursor-pointer shadow-sm"
+              className="btn-white px-5 py-2 text-xs font-semibold cursor-pointer"
             >
               Done
             </button>

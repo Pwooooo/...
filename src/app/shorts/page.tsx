@@ -981,7 +981,7 @@ export default function ShortsPage() {
                     <button
                       type="submit"
                       disabled={!commentInput.trim()}
-                      className="px-4 py-2 rounded-full bg-white hover:bg-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed text-black text-xs font-bold transition-colors cursor-pointer flex-shrink-0"
+                      className="btn-white px-4 py-2 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer flex-shrink-0"
                     >
                       Post
                     </button>
@@ -1063,7 +1063,7 @@ export default function ShortsPage() {
                     <button
                       type="submit"
                       disabled={!commentInput.trim()}
-                      className="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-bold disabled:opacity-30 cursor-pointer"
+                      className="btn-white px-3.5 py-1.5 text-xs font-semibold disabled:opacity-30 cursor-pointer"
                     >
                       Post
                     </button>

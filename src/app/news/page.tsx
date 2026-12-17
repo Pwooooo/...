@@ -1611,7 +1611,7 @@ export default function GlobalNewsPage() {
                       <button
                         type="button"
                         onClick={() => setShowComposer(true)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs font-bold transition-all cursor-pointer"
+                        className="btn-white inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>New Discussion</span>
