@@ -781,8 +781,8 @@ export default function GlobalNewsPage() {
                         onChange={(val) => handleCategoryChange(val)}
                         options={FORUM_CATEGORIES.map((cat) => cat.name)}
                         className="w-full"
-                        buttonClassName="bg-[#0a0a0a] hover:bg-[#141414] border-white/[0.08] rounded-lg py-2 px-3 text-xs text-white"
-                        menuClassName="w-full bg-[#161616] border-white/[0.08] rounded-xl"
+                        buttonClassName="!bg-[#0a0a0a] hover:!bg-[#121212] !border-white/[0.08] !rounded-lg py-2 px-3 text-xs text-white shadow-none"
+                        menuClassName="!w-full !max-w-none !bg-[#0c0c0c] !border-white/[0.08] !rounded-lg"
                       />
                     </div>
 
@@ -797,8 +797,8 @@ export default function GlobalNewsPage() {
                           FORUM_CATEGORIES.find((c) => c.name === composerCategory)?.subcategories || []
                         }
                         className="w-full"
-                        buttonClassName="bg-[#0a0a0a] hover:bg-[#141414] border-white/[0.08] rounded-lg py-2 px-3 text-xs text-white"
-                        menuClassName="w-full bg-[#161616] border-white/[0.08] rounded-xl"
+                        buttonClassName="!bg-[#0a0a0a] hover:!bg-[#121212] !border-white/[0.08] !rounded-lg py-2 px-3 text-xs text-white shadow-none"
+                        menuClassName="!w-full !max-w-none !bg-[#0c0c0c] !border-white/[0.08] !rounded-lg"
                       />
                     </div>
                   </div>
