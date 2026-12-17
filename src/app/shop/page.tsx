@@ -20,6 +20,7 @@ const SUBSCRIPTION_PERKS = [
 export default function ShopPage() {
   const { user, updateUser, openAuthModal } = useAuth();
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
+  const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "nameplates">("featured");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -52,7 +53,34 @@ export default function ShopPage() {
               </div>
             </div>
 
-            {/* Avatar & Profile Cosmetics Section (Coming Soon) */}
+            {/* Shop Category Tabs */}
+            <div className="flex items-center gap-6 border-b border-white/[0.08] overflow-x-auto no-scrollbar">
+              {[
+                { id: "featured", label: "Featured" },
+                { id: "decorations", label: "Avatar Decorations" },
+                { id: "subscriptions", label: "Subscriptions" },
+                { id: "nameplates", label: "Nameplates" },
+              ].map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                    className={`pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px outline-none focus:outline-none ${
+                      isActive
+                        ? "border-white text-white font-semibold"
+                        : "border-transparent text-zinc-400 hover:text-zinc-200 font-medium"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Avatar Decorations Section */}
+            {(activeTab === "featured" || activeTab === "decorations") && (
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -152,8 +180,20 @@ export default function ShopPage() {
                 })}
               </div>
             </section>
+            )}
+
+            {/* Nameplates Section */}
+            {activeTab === "nameplates" && (
+              <section className="rounded-xl bg-[#111111] p-8 text-center space-y-2">
+                <h2 className="text-sm font-semibold text-white">Nameplates</h2>
+                <p className="text-xs text-zinc-400">
+                  Animated channel & profile nameplates are coming soon.
+                </p>
+              </section>
+            )}
 
             {/* Subscriptions Section (at bottom, styled like example card) */}
+            {(activeTab === "featured" || activeTab === "subscriptions") && (
             <section className="space-y-4">
               <h2 className="text-base font-bold text-white">Subscriptions</h2>
 
@@ -279,6 +319,7 @@ export default function ShopPage() {
                 </div>
               </div>
             </section>
+            )}
           </div>
         </main>
       </div>
