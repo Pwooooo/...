@@ -273,7 +273,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           <button
             type="button"
             onClick={handleCreateClick}
-            className="flex items-center gap-1.5 rounded-full bg-[#272727] hover:bg-[#3f3f3f] px-3.5 py-1.5 text-xs font-semibold text-[#f1f1f1] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg bg-[#272727] hover:bg-[#3f3f3f] px-3.5 py-1.5 text-xs font-semibold text-[#f1f1f1] transition-colors cursor-pointer"
           >
             <VideoIcon className="h-4 w-4 text-[#f1f1f1]" />
             <span className="hidden md:inline">Create</span>

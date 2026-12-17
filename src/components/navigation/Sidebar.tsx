@@ -241,7 +241,7 @@ function SidebarContent({
         href={item.href}
         onClick={isDrawerMode ? onClose : undefined}
         className={cn(
-          "group flex items-center justify-between px-3 py-[7px] rounded-md text-[13.5px] font-medium transition-all duration-150 select-none",
+          "group flex items-center justify-between px-3 py-[7px] rounded-[4px] text-[13.5px] font-medium transition-all duration-150 select-none",
           isActive
             ? "bg-[#181818] text-[#f0f0f0] font-semibold"
             : "text-[#8c8c8c] hover:text-[#ebebeb] hover:bg-[#181818]/60"
@@ -383,7 +383,7 @@ function SidebarContent({
                         key={item.href}
                         href={item.href}
                         className={cn(
-                          "relative flex items-center justify-center w-10 h-10 rounded-md transition-all duration-150",
+                          "relative flex items-center justify-center w-10 h-10 rounded-[4px] transition-all duration-150",
                           isActive
                             ? "bg-[#181818] text-[#f0f0f0]"
                             : "text-[#8c8c8c] hover:text-[#ebebeb] hover:bg-[#181818]/60"
@@ -478,7 +478,7 @@ function SidebarContent({
         <button
           type="button"
           onClick={() => setChristmasMode(!christmasMode)}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-xs font-medium text-[#aaaaaa] hover:text-[#f1f1f1] hover:bg-white/[0.06] transition-colors cursor-pointer"
+          className="w-full flex items-center justify-between px-3 py-2 rounded-[4px] text-xs font-medium text-[#aaaaaa] hover:text-[#f1f1f1] hover:bg-white/[0.06] transition-colors cursor-pointer"
           title={christmasMode ? "Switch to standard mode" : "Switch to Christmas mode"}
         >
           <span className="flex items-center gap-3">
