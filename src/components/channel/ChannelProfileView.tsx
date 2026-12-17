@@ -1262,7 +1262,7 @@ export default function ChannelProfileView({
                     <input
                       type="text"
                       required
-                      minLength={3}
+                      minLength={1}
                       maxLength={20}
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
@@ -1284,7 +1284,7 @@ export default function ChannelProfileView({
                       <input
                         type="text"
                         required
-                        minLength={3}
+                        minLength={1}
                         maxLength={30}
                         value={editHandle.replace(/^@/, "")}
                         onChange={(e) => setEditHandle(e.target.value)}

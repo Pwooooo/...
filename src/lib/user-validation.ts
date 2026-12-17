@@ -182,15 +182,12 @@ export interface ValidationResult {
 }
 
 /**
- * Validates display name (3-20 letters/characters)
+ * Validates display name (1-20 letters/characters)
  */
 export function validateDisplayName(name: string): ValidationResult {
   const trimmed = name.trim();
   if (!trimmed) {
-    return { valid: false, error: "Name is required (3–20 characters)." };
-  }
-  if (trimmed.length < 3) {
-    return { valid: false, error: "Name must be at least 3 characters." };
+    return { valid: false, error: "Name is required (1–20 characters)." };
   }
   if (trimmed.length > 20) {
     return { valid: false, error: "Name cannot exceed 20 characters." };
@@ -213,11 +210,7 @@ export function validateHandle(rawHandle: string, currentUserId?: string): Valid
   }
 
   if (!handle) {
-    return { valid: false, error: "Handle is required (3–30 characters)." };
-  }
-
-  if (handle.length < 3) {
-    return { valid: false, error: "Handle must be at least 3 characters long." };
+    return { valid: false, error: "Handle is required (1–30 characters)." };
   }
 
   if (handle.length > 30) {

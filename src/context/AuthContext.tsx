@@ -378,7 +378,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                       <input
                         type="text"
                         required
-                        minLength={3}
+                        minLength={1}
                         maxLength={20}
                         placeholder="Your Name (3–20 characters)"
                         value={nameInput}
@@ -406,7 +406,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                       <input
                         type="text"
                         required
-                        minLength={3}
+                        minLength={1}
                         maxLength={30}
                         placeholder="handle (e.g. user_123)"
                         value={handleInput.replace(/^@/, "")}
