@@ -39,7 +39,7 @@ export default function ShopPage() {
         <Sidebar collapsed={collapsedSidebar} />
 
         <main className="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8">
-          <div className="max-w-5xl mx-auto w-full space-y-10">
+          <div className="max-w-3xl mx-auto w-full space-y-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -63,7 +63,7 @@ export default function ShopPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {AVATAR_DECORATIONS.map((deco) => {
                   const isEquipped = user?.avatarDecoration === deco.id;
                   return (
@@ -187,9 +187,9 @@ export default function ShopPage() {
               </div>
 
               {/* Subscription Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Free Card */}
-                <div className="rounded-xl bg-[#111111] border border-white/[0.08] overflow-hidden flex flex-col">
+                <div className="rounded-xl bg-[#111111] overflow-hidden flex flex-col">
                   <div
                     onContextMenu={(e) => e.preventDefault()}
                     className="relative h-52 bg-[#181818] flex items-center justify-center overflow-hidden select-none"
@@ -233,7 +233,7 @@ export default function ShopPage() {
                 </div>
 
                 {/* Entropy+ Paid Card */}
-                <div className="rounded-xl bg-[#111111] border border-white/[0.08] overflow-hidden flex flex-col">
+                <div className="rounded-xl bg-[#111111] overflow-hidden flex flex-col">
                   <div
                     onContextMenu={(e) => e.preventDefault()}
                     className="relative h-52 bg-[#181818] flex items-center justify-center overflow-hidden select-none"
