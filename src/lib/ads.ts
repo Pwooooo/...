@@ -1,4 +1,8 @@
 export const VAST_TAG_URL = process.env.NEXT_PUBLIC_VAST_TAG_URL?.trim() || "";
+export const ADSENSE_CLIENT_ID =
+  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim() || "ca-pub-5926012054334512";
+export const ADSENSE_SLOT_WATCH = process.env.NEXT_PUBLIC_ADSENSE_SLOT_WATCH?.trim() || "";
+export const ADSENSE_SLOT_HOME = process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() || "";
 
 let imaScriptPromise: Promise<boolean> | null = null;
 

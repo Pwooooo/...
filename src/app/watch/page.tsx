@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import VideoPlayer, { VideoPlayerHandle } from "@/components/video/VideoPlayer";
+import AdBanner from "@/components/ads/AdBanner";
+import { ADSENSE_SLOT_WATCH } from "@/lib/ads";
 import { useMiniPlayer } from "@/context/MiniPlayerContext";
 import {
   ThumbsUp,
@@ -2143,6 +2145,7 @@ function WatchContent() {
           </div>
         )}
 
+        <AdBanner slot={ADSENSE_SLOT_WATCH} className="mb-1" />
         <h3 className="text-sm font-bold text-zinc-300 mb-1">Up next</h3>
         {allRecommendedVideos.map((rec) => (
           <Link
