@@ -195,7 +195,9 @@ function SidebarContent({
       title: "Explore",
       items: [
         { label: "Trending", href: "/trending", icon: Compass },
-        { label: "Shop", href: "/shop", icon: ShoppingBag },
+        ...(localIsZero
+          ? [{ label: "Shop", href: "/shop", icon: ShoppingBag, badge: "Tester Only" }]
+          : []),
         { label: "News", href: "/news", icon: Newspaper, hasExternal: true },
       ],
     },

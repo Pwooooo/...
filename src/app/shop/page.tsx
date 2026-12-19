@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { useAuth } from "@/context/AuthContext";
@@ -22,6 +23,9 @@ const SUBSCRIPTION_PERKS = [
 
 export default function ShopPage() {
   const { user, updateUser, openAuthModal } = useAuth();
+  const isTester = Boolean(
+    user && (user.handle?.toLowerCase() === "0" || user.name === "0")
+  );
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
   const [activeTab, setActiveTab] = useState<"featured" | "decorations" | "subscriptions" | "name-colors">("featured");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
@@ -49,6 +53,25 @@ export default function ShopPage() {
         <Sidebar collapsed={collapsedSidebar} />
 
         <main className="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8">
+          {!isTester ? (
+            <div className="max-w-md mx-auto mt-20 rounded-xl bg-[#111111] p-8 text-center space-y-3">
+              <span className="inline-block rounded bg-white/[0.08] text-zinc-200 px-2.5 py-0.5 text-[11px] font-semibold">
+                Tester Only
+              </span>
+              <h1 className="text-lg font-bold text-white">Shop Access Restricted</h1>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                The Entropy Shop is currently only available to testers.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/"
+                  className="btn-white inline-block px-5 py-2 text-xs font-semibold"
+                >
+                  Back to Home
+                </Link>
+              </div>
+            </div>
+          ) : (
           <div className="max-w-3xl mx-auto w-full space-y-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -536,6 +559,7 @@ export default function ShopPage() {
             </section>
             )}
           </div>
+          )}
         </main>
       </div>
 
