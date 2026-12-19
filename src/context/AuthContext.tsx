@@ -97,6 +97,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     syncUser();
 
     if (typeof window !== "undefined") {
+      // Hydrate latest platform users (including avatarDecoration & nameColor) for all visitors
+      fetch("/api/users", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data?.success && Array.isArray(data.users)) {
+            data.users.forEach((u: User) => saveRegisteredUser(u));
+            window.dispatchEvent(new Event("entropy_user_updated"));
+          }
+        })
+        .catch(() => {});
+
       window.addEventListener("storage", syncUser);
       window.addEventListener("entropy_user_updated", syncUser);
       return () => {

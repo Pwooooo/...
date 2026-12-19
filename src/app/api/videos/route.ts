@@ -5,6 +5,7 @@ import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } fro
 import { put, del, list, get } from "@vercel/blob";
 import { VideoItem } from "@/types";
 import { ALL_VIDEOS } from "@/lib/mock-data";
+import { getAllKvUsers } from "@/lib/kv-users";
 import {
   isTigrisConfigured,
   getTigrisConfig,
@@ -568,11 +569,43 @@ export async function GET(req: NextRequest) {
     // Sort so user/cloud uploaded videos appear first before sample videos
     const userCloudVideos = allItems.filter((v) => !v.id.startsWith("sample-"));
     const sampleVideos = allItems.filter((v) => v.id.startsWith("sample-"));
-    const all = [...userCloudVideos, ...sampleVideos];
+    let all = [...userCloudVideos, ...sampleVideos];
 
     // Keep local store warm if running locally and cloud had new items
     if (tigrisVideos.length > 0 || r2Videos.length > 0 || blobVideos.length > 0) {
       writeLocalVideos(all);
+    }
+
+    // Enrich video channels with latest user cosmetics (avatarDecoration, nameColor)
+    try {
+      const kvUsers = await getAllKvUsers();
+      if (kvUsers.length > 0) {
+        const byHandle = new Map(
+          kvUsers.map((u) => [u.handle.replace(/^@/, "").trim().toLowerCase(), u])
+        );
+        all = all.map((v) => {
+          const chHandle = (v.channel?.handle || v.channel?.displayName || "")
+            .replace(/^@/, "")
+            .trim()
+            .toLowerCase();
+          const matched = chHandle ? byHandle.get(chHandle) : undefined;
+          if (!matched) return v;
+          return {
+            ...v,
+            channel: {
+              ...v.channel,
+              avatarDecoration: matched.avatarDecoration || v.channel?.avatarDecoration || "",
+              nameColor: matched.nameColor || v.channel?.nameColor || "",
+              avatarUrl:
+                matched.avatarUrl && matched.avatarUrl !== "/default-avatar.png"
+                  ? matched.avatarUrl
+                  : v.channel?.avatarUrl,
+            },
+          };
+        });
+      }
+    } catch {
+      // Non-fatal: return videos without cosmetics enrichment
     }
 
     const storageStatus = {

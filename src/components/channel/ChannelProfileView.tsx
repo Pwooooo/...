@@ -199,16 +199,17 @@ export default function ChannelProfileView({
     };
   }, [cleanHandle]);
 
-  // If handle is not found locally, query Key-Value store via API
+  // Always refresh remote user from Key-Value store for latest cosmetics & profile data
   useEffect(() => {
-    if (cleanHandle && !isOwnProfile && !findUserByHandle(cleanHandle)) {
-      setIsCheckingRemote(true);
+    if (cleanHandle && !isOwnProfile) {
+      const hasLocal = Boolean(findUserByHandle(cleanHandle));
+      if (!hasLocal) setIsCheckingRemote(true);
       fetchRemoteUserByHandle(cleanHandle)
         .then((found) => {
           if (found) setRemoteUser(found);
         })
         .finally(() => {
-          setIsCheckingRemote(false);
+          if (!hasLocal) setIsCheckingRemote(false);
         });
     }
   }, [cleanHandle, isOwnProfile]);
@@ -257,7 +258,7 @@ export default function ChannelProfileView({
   });
 
   // Check if channel exists (either logged in user, registered in localStorage/KV, or creator of uploaded videos)
-  const registeredUser = (cleanHandle ? findUserByHandle(cleanHandle) : null) || remoteUser;
+  const registeredUser = remoteUser || (cleanHandle ? findUserByHandle(cleanHandle) : null);
   const channelExists = isOwnProfile || Boolean(registeredUser) || channelVideos.length > 0;
 
   if (isCheckingRemote) {
