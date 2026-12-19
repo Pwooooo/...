@@ -116,14 +116,36 @@ export async function getAllKvUsers(): Promise<UserRecord[]> {
   const redis = getRedisClient();
   if (redis) {
     try {
+      const handleSet = new Set<string>();
       const handles = await redis.smembers("entropy:users:all_handles");
-      if (Array.isArray(handles) && handles.length > 0) {
-        for (const h of handles) {
-          if (typeof h === "string") {
-            const u = await redis.get<UserRecord>(`entropy:user:handle:${h}`);
-            if (u && u.handle) {
-              map.set(u.handle.toLowerCase(), u);
-            }
+      if (Array.isArray(handles)) {
+        handles.forEach((h) => {
+          if (typeof h === "string" && h.trim()) handleSet.add(h.trim().toLowerCase());
+        });
+      }
+
+      // Also scan for any entropy:user:handle:* keys not in the set
+      let cursor = "0";
+      do {
+        const res = await redis.scan(cursor, { match: "entropy:user:handle:*", count: 200 });
+        cursor = String(res[0]);
+        const keys = res[1] || [];
+        for (const k of keys) {
+          if (typeof k === "string" && k.startsWith("entropy:user:handle:")) {
+            const h = k.slice("entropy:user:handle:".length).trim().toLowerCase();
+            if (h) handleSet.add(h);
+          }
+        }
+      } while (cursor !== "0");
+
+      const allHandles = Array.from(handleSet);
+      if (allHandles.length > 0) {
+        const records = await Promise.all(
+          allHandles.map((h) => redis.get<UserRecord>(`entropy:user:handle:${h}`).catch(() => null))
+        );
+        for (const u of records) {
+          if (u && u.handle) {
+            map.set(u.handle.toLowerCase(), u);
           }
         }
       }

@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const users = (await getAllKvUsers()).map(({ email: _email, ...publicUser }) => publicUser);
     return NextResponse.json(
       { success: true, users },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+      { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Error fetching users";

@@ -35,6 +35,8 @@ import {
 import { NewsPost, CommunityComment, CommunityPollOption } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { getRegisteredUsers, resolveChannelAvatar, UserRecord } from "@/lib/user-validation";
+import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
+import { getNameColorClass } from "@/lib/name-colors";
 import Link from "next/link";
 import StudioDropdown from "@/components/ui/StudioDropdown";
 
@@ -145,13 +147,83 @@ export default function GlobalNewsPage() {
   const loadAllPlatformUsers = async () => {
     setIsLoadingUsers(true);
     try {
-      const res = await fetch("/api/users");
-      const data = await res.json();
-      const fromServer = data.success && Array.isArray(data.users) ? data.users : [];
+      const [usersRes, videosRes] = await Promise.all([
+        fetch("/api/users", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/videos", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+      ]);
+
+      const fromServer: UserRecord[] =
+        usersRes?.success && Array.isArray(usersRes.users) ? usersRes.users : [];
       const fromLocal = getRegisteredUsers();
       const map = new Map<string, UserRecord>();
-      fromServer.forEach((u: UserRecord) => map.set(u.handle.toLowerCase(), u));
-      fromLocal.forEach((u: UserRecord) => map.set(u.handle.toLowerCase(), u));
+
+      const upsertUser = (u: Partial<UserRecord> & { handle?: string }) => {
+        const clean = (u.handle || "").replace(/^@/, "").trim().toLowerCase();
+        if (!clean) return;
+        const existing = map.get(clean);
+        map.set(clean, {
+          id: existing?.id || u.id || `u-${clean}`,
+          name: u.name || existing?.name || clean,
+          handle: clean,
+          email: u.email || existing?.email,
+          avatarUrl:
+            (u.avatarUrl && u.avatarUrl !== "/default-avatar.png" ? u.avatarUrl : "") ||
+            existing?.avatarUrl ||
+            u.avatarUrl ||
+            "",
+          avatar: u.avatar || existing?.avatar,
+          avatarDecoration: u.avatarDecoration ?? existing?.avatarDecoration,
+          nameColor: u.nameColor ?? existing?.nameColor,
+          bio: u.bio || existing?.bio,
+          country: u.country || existing?.country,
+          joinedAt: u.joinedAt || existing?.joinedAt,
+          subscribersCount: u.subscribersCount ?? existing?.subscribersCount,
+        });
+      };
+
+      // 1. Registered server users
+      fromServer.forEach(upsertUser);
+
+      // 2. Creators from all server videos
+      const serverVideos = Array.isArray(videosRes?.videos)
+        ? videosRes.videos
+        : Array.isArray(videosRes)
+        ? videosRes
+        : [];
+      for (const v of serverVideos) {
+        const ch = v?.channel;
+        if (ch && (ch.handle || ch.displayName)) {
+          const handle = (ch.handle || ch.displayName || "").replace(/^@/, "").trim().toLowerCase();
+          if (handle) {
+            upsertUser({
+              id: ch.id || `u-${handle}`,
+              name: ch.displayName || handle,
+              handle,
+              avatarUrl: ch.avatarUrl || "",
+              avatarDecoration: ch.avatarDecoration || undefined,
+              nameColor: ch.nameColor || undefined,
+              subscribersCount: ch.subscribersCount,
+            });
+          }
+        }
+      }
+
+      // 3. Forum post authors
+      for (const p of posts) {
+        const handle = (p.channelHandle || p.channelName || "").replace(/^@/, "").trim().toLowerCase();
+        if (handle) {
+          upsertUser({
+            id: `u-${handle}`,
+            name: p.channelName || handle,
+            handle,
+            avatarUrl: p.channelAvatar || "",
+          });
+        }
+      }
+
+      // 4. Local registered users (highest freshness on current browser)
+      fromLocal.forEach(upsertUser);
+
       setAllPlatformUsers(Array.from(map.values()));
     } catch {
       setAllPlatformUsers(getRegisteredUsers());
@@ -1200,19 +1272,22 @@ export default function GlobalNewsPage() {
                                 className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
                               >
                                 <div className="flex items-center gap-3.5">
-                                  <div className="relative h-12 w-12 rounded-full border border-white/10 bg-zinc-900 overflow-hidden flex items-center justify-center font-bold text-lg text-white flex-shrink-0">
-                                    <img
-                                      src={u.avatarUrl || u.avatar || "/default-avatar.png"}
-                                      alt={u.name}
-                                      className="h-full w-full object-cover"
-                                      onError={(e) => {
-                                        (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                                      }}
-                                    />
+                                  <div className="relative h-12 w-12 flex-shrink-0">
+                                    <div className={`relative h-12 w-12 rounded-full ${u.avatarDecoration ? "" : "border border-white/10"} bg-zinc-900 overflow-hidden flex items-center justify-center font-bold text-lg text-white`}>
+                                      <img
+                                        src={u.avatarUrl || u.avatar || "/default-avatar.png"}
+                                        alt={u.name}
+                                        className="h-full w-full object-cover"
+                                        onError={(e) => {
+                                          (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                                        }}
+                                      />
+                                    </div>
+                                    <AvatarDecorationOverlay decorationId={u.avatarDecoration} />
                                   </div>
                                   <div>
                                     <div className="flex items-center gap-2">
-                                      <span className="font-bold text-sm text-white">{u.name}</span>
+                                      <span className={`font-bold text-sm ${getNameColorClass(u.nameColor, "text-white")}`}>{u.name}</span>
                                       {isSelf && (
                                         <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[10px] font-semibold">
                                           Admin / You
