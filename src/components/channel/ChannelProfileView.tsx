@@ -1140,9 +1140,19 @@ export default function ChannelProfileView({
                         <button
                           type="button"
                           disabled={isUploadingMedia !== null}
-                          onClick={() => setIsAvatarMenuOpen((v) => !v)}
+                          onClick={() => {
+                            if (user?.handle?.toLowerCase() === "0" || user?.name === "0") {
+                              setIsAvatarMenuOpen((v) => !v);
+                            } else {
+                              fileInputRef.current?.click();
+                            }
+                          }}
                           className={`relative h-20 w-20 rounded-full ${editDecoration ? "" : "border-4 border-[#111111]"} bg-[#0a0a0a] overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg`}
-                          title="Edit avatar or decoration"
+                          title={
+                            user?.handle?.toLowerCase() === "0" || user?.name === "0"
+                              ? "Edit avatar or decoration"
+                              : "Change profile picture"
+                          }
                         >
                           {isVideoMedia(editAvatarUrl) ? (
                             <video
@@ -1174,7 +1184,7 @@ export default function ChannelProfileView({
                         </button>
                         <AvatarDecorationOverlay decorationId={editDecoration} />
 
-                        {isAvatarMenuOpen && (
+                        {isAvatarMenuOpen && (user?.handle?.toLowerCase() === "0" || user?.name === "0") && (
                           <div className="absolute left-0 top-full mt-2 w-44 rounded-lg bg-[#0a0a0a] p-1 shadow-2xl z-30 animate-in fade-in zoom-in-95 duration-150">
                             <button
                               type="button"
@@ -1358,8 +1368,8 @@ export default function ChannelProfileView({
         </div>
       )}
 
-      {/* Avatar Decoration Modal */}
-      {isDecoModalOpen && (
+      {/* Avatar Decoration Modal (Tester Only) */}
+      {isDecoModalOpen && (user?.handle?.toLowerCase() === "0" || user?.name === "0") && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
           <div
             className="fixed inset-0"
