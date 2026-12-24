@@ -839,6 +839,93 @@ export default function GlobalNewsPage() {
     return firstLine?.trim() || "Untitled Discussion";
   };
 
+  const renderInlineMarkdown = (text: string, keyPrefix: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return parts.map((part, i) => {
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+        return (
+          <strong key={`${keyPrefix}-b-${i}`} className="font-semibold text-white">
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+        return (
+          <code
+            key={`${keyPrefix}-c-${i}`}
+            className="rounded bg-white/[0.08] px-1 py-0.5 font-mono text-[0.88em] text-zinc-100"
+          >
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      return <React.Fragment key={`${keyPrefix}-t-${i}`}>{part}</React.Fragment>;
+    });
+  };
+
+  const renderForumMarkdown = (raw: string) => {
+    if (!raw) return null;
+    const lines = raw.split(/\r?\n/);
+    const elements: React.ReactNode[] = [];
+    let bulletBuffer: string[] = [];
+
+    const flushBullets = (key: string) => {
+      if (bulletBuffer.length === 0) return;
+      elements.push(
+        <ul key={key} className="list-disc pl-5 space-y-1 text-sm text-zinc-200 leading-relaxed">
+          {bulletBuffer.map((item, idx) => (
+            <li key={`${key}-${idx}`}>{renderInlineMarkdown(item, `${key}-${idx}`)}</li>
+          ))}
+        </ul>
+      );
+      bulletBuffer = [];
+    };
+
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (/^[-*]\s+/.test(trimmed)) {
+        bulletBuffer.push(trimmed.replace(/^[-*]\s+/, ""));
+        return;
+      }
+
+      flushBullets(`ul-${idx}`);
+
+      if (!trimmed) {
+        elements.push(<div key={`sp-${idx}`} className="h-1.5" />);
+        return;
+      }
+
+      if (trimmed.startsWith("### ")) {
+        elements.push(
+          <h4 key={`h3-${idx}`} className="text-sm font-bold text-white pt-2">
+            {renderInlineMarkdown(trimmed.slice(4), `h3-${idx}`)}
+          </h4>
+        );
+      } else if (trimmed.startsWith("## ")) {
+        elements.push(
+          <h3 key={`h2-${idx}`} className="text-base font-bold text-white pt-2.5">
+            {renderInlineMarkdown(trimmed.slice(3), `h2-${idx}`)}
+          </h3>
+        );
+      } else if (trimmed.startsWith("# ")) {
+        elements.push(
+          <h2 key={`h1-${idx}`} className="text-lg font-bold text-white pt-2.5">
+            {renderInlineMarkdown(trimmed.slice(2), `h1-${idx}`)}
+          </h2>
+        );
+      } else {
+        elements.push(
+          <p key={`p-${idx}`} className="text-sm text-zinc-200 leading-relaxed">
+            {renderInlineMarkdown(line, `p-${idx}`)}
+          </p>
+        );
+      }
+    });
+
+    flushBullets("ul-end");
+    return <div className="space-y-1.5">{elements}</div>;
+  };
+
   const getPostBody = (post: NewsPost) => {
     const lines = (post.content || "").split(/\r?\n/);
     const firstIdx = lines.findIndex((l) => l.trim().length > 0);
@@ -1528,9 +1615,7 @@ export default function GlobalNewsPage() {
                       </div>
 
                       <div className="pl-12 mt-2 space-y-4">
-                        <p className="text-sm text-zinc-200 whitespace-pre-wrap leading-relaxed">
-                          {getPostBody(post)}
-                        </p>
+                        {renderForumMarkdown(getPostBody(post))}
 
                         {post.imageUrl && (
                           <div className="rounded-xl overflow-hidden border border-white/[0.08] max-h-[480px] bg-[#0a0a0a]">
