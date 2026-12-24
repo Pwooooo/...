@@ -4,7 +4,6 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { X, Check, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import {
   saveRegisteredUser,
-  validateDisplayName,
   validateHandle,
   suggestHandleFromName,
   getRegisteredUsers,
@@ -28,6 +27,7 @@ export interface User {
   bannerPosition?: { x: number; y: number; zoom: number };
   bio?: string;
   country?: string;
+  birthday?: string;
   joinedAt?: string;
   subscribersCount?: number;
   twoFactorEnabled?: boolean;
@@ -56,9 +56,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
-  const [nameInput, setNameInput] = useState("");
+  const [birthdayInput, setBirthdayInput] = useState("");
   const [handleInput, setHandleInput] = useState("");
-  const [handleManuallyEdited, setHandleManuallyEdited] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [verificationStep, setVerificationStep] = useState(false);
@@ -278,6 +277,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       avatar: userData?.avatar || userData?.avatarUrl || "/default-avatar.png",
       bio: userData?.bio || "",
       country: userData?.country || "",
+      birthday: userData?.birthday,
       joinedAt: userJoinedAt,
     };
     setUser(newUser);
@@ -376,9 +376,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthError(null);
     setEmailInput("");
     setPasswordInput("");
-    setNameInput("");
+    setBirthdayInput("");
     setHandleInput("");
-    setHandleManuallyEdited(false);
     setVerificationStep(false);
     setVerificationCode("");
     setIsSendingCode(false);
@@ -432,11 +431,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setAuthError(data?.error || "Invalid verification code.");
             return;
           }
+          const signupHandle = pendingSignupHandle || handleInput.replace(/^@/, "").trim().toLowerCase();
           login({
             id: `u-${Date.now()}`,
-            name: nameInput.trim(),
+            name: handleInput.replace(/^@/, "").trim() || signupHandle,
             email: emailInput.trim(),
-            handle: pendingSignupHandle || handleInput.replace(/^@/, "").trim().toLowerCase(),
+            handle: signupHandle,
+            birthday: birthdayInput || undefined,
             avatarUrl: "",
             avatar: "",
           });
@@ -448,9 +449,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const nameVal = validateDisplayName(nameInput);
-      if (!nameVal.valid) {
-        setAuthError(nameVal.error || "Display name must be 3–20 characters.");
+      if (!birthdayInput) {
+        setAuthError("Please enter your birthday.");
+        return;
+      }
+      const birthDate = new Date(birthdayInput + "T00:00:00");
+      if (isNaN(birthDate.getTime())) {
+        setAuthError("Please enter a valid birthday.");
+        return;
+      }
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      if (age < 13) {
+        setAuthError("You must be at least 13 years old to create an account.");
         return;
       }
 
@@ -497,9 +512,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setEmailInput("");
     setPasswordInput("");
-    setNameInput("");
+    setBirthdayInput("");
     setHandleInput("");
-    setHandleManuallyEdited(false);
   };
 
   return (
@@ -571,51 +585,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 {authMode === "signup" && (
                   <>
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[13px] font-semibold text-white">Name</label>
-                        <span className="text-[11px] font-mono text-zinc-500">{nameInput.length}/20</span>
-                      </div>
+                      <label className="block text-[13px] font-semibold text-white mb-1.5">
+                        Birthday
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        max={new Date().toISOString().split("T")[0]}
+                        value={birthdayInput}
+                        onChange={(e) => setBirthdayInput(e.target.value)}
+                        className="w-full rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-white/40 transition-colors [color-scheme:dark]"
+                      />
+                      <p className="text-[12px] text-zinc-400 mt-1.5">
+                        You must be at least 13 years old.
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-[13px] font-semibold text-white mb-1.5">
+                        Username
+                      </label>
                       <input
                         type="text"
                         required
                         minLength={3}
-                        maxLength={20}
-                        placeholder="Enter your display name"
-                        value={nameInput}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setNameInput(val);
-                          if (!handleManuallyEdited) {
-                            setHandleInput(suggestHandleFromName(val));
-                          }
-                        }}
+                        maxLength={30}
+                        placeholder="Enter your preferred username"
+                        value={handleInput.replace(/^@/, "")}
+                        onChange={(e) => setHandleInput(e.target.value)}
                         className="w-full rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-white/40 transition-colors"
                       />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[13px] font-semibold text-white">Username</label>
-                        <span className="text-[11px] font-mono text-zinc-500">
-                          {handleInput.replace(/^@/, "").length}/30
-                        </span>
-                      </div>
-                      <div className="relative flex items-center rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-3.5 py-2.5 focus-within:border-white/40 transition-colors">
-                        <span className="text-zinc-500 text-sm font-mono select-none">@</span>
-                        <input
-                          type="text"
-                          required
-                          minLength={3}
-                          maxLength={30}
-                          placeholder="Enter your preferred username"
-                          value={handleInput.replace(/^@/, "")}
-                          onChange={(e) => {
-                            setHandleManuallyEdited(true);
-                            setHandleInput(e.target.value);
-                          }}
-                          className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none ml-1.5"
-                        />
-                      </div>
                     </div>
                   </>
                 )}
