@@ -22,14 +22,8 @@ export default function ChristmasGiftModal() {
     active: false,
   });
 
-  const isOwner =
-    Boolean(user) &&
-    ((user?.handle || "").replace(/^@/, "").trim().toLowerCase() === "0" ||
-      (user?.name || "").trim().toLowerCase() === "0" ||
-      (user?.id || "").trim().toLowerCase() === "u-1792083556851");
-
   useEffect(() => {
-    if (!isOwner) {
+    if (!user) {
       setOpen(false);
       return;
     }
@@ -41,7 +35,7 @@ export default function ChristmasGiftModal() {
     } catch {
       setOpen(true);
     }
-  }, [isOwner]);
+  }, [user]);
 
   if (!open || !user) return null;
 
