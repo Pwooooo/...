@@ -11,6 +11,7 @@ import {
 } from "@/lib/user-validation";
 import { syncUserChannelInfo } from "@/lib/video-storage";
 import { applyTheme, getSavedTheme } from "@/lib/theme";
+import ChristmasGiftModal from "@/components/modals/ChristmasGiftModal";
 
 export interface User {
   id: string;
@@ -473,6 +474,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+
+      {/* Exclusive Christmas 2026 Gift Popup */}
+      <ChristmasGiftModal />
 
       {/* Toast Notification */}
       {toastMessage && (

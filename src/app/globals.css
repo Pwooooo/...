@@ -309,6 +309,13 @@ html[data-theme="christmas2026"] button.from-white:hover:not(:disabled) {
   background-image: linear-gradient(to bottom, #ffffff, #e0eeff) !important;
 }
 
+/* Frosty hover highlights over Christmas 2026 banner */
+html[data-theme="christmas2026"] .hover\:bg-white\/\[0\.04\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-white\/\[0\.06\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-white\/\[0\.08\]:hover {
+  background-color: rgba(147, 197, 253, 0.14) !important;
+}
+
 /* Crisp readable subtle blue-tinted secondary text over the banner */
 html[data-theme="christmas2026"] .text-zinc-400,
 html[data-theme="christmas2026"] .text-zinc-500 {
