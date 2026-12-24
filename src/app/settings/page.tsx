@@ -30,6 +30,7 @@ import Link from "next/link";
 import StudioDropdown from "@/components/ui/StudioDropdown";
 import { validateDisplayName, validateHandle } from "@/lib/user-validation";
 import { useChristmasMode } from "@/lib/christmas-mode";
+import { EntropyTheme, getSavedTheme, applyTheme } from "@/lib/theme";
 
 const QUALITY_OPTIONS = [
   { value: "Auto", label: "Auto (Adaptive)" },
@@ -94,9 +95,57 @@ const DEFAULT_SETTINGS: EntropySettings = {
 const SETTINGS_SECTIONS = [
   { id: "profile", label: "Account" },
   { id: "security", label: "Security" },
+  { id: "appearance", label: "Appearance" },
   { id: "playback", label: "Playback" },
   { id: "privacy", label: "Privacy" },
   { id: "notifications", label: "Notifications" },
+];
+
+const THEME_OPTIONS: {
+  id: EntropyTheme;
+  label: string;
+  sidebarBg: string;
+  mainBg: string;
+  cardBg: string;
+  barBg: string;
+  border: string;
+}[] = [
+  {
+    id: "system",
+    label: "System",
+    sidebarBg: "#121212",
+    mainBg: "#0b0b0b",
+    cardBg: "#171717",
+    barBg: "#242424",
+    border: "rgba(255,255,255,0.08)",
+  },
+  {
+    id: "light",
+    label: "Light",
+    sidebarBg: "#ffffff",
+    mainBg: "#f3f4f6",
+    cardBg: "#ffffff",
+    barBg: "#dcdfe4",
+    border: "rgba(0,0,0,0.08)",
+  },
+  {
+    id: "dark",
+    label: "Dark",
+    sidebarBg: "#111111",
+    mainBg: "#0a0a0a",
+    cardBg: "#161616",
+    barBg: "#242424",
+    border: "rgba(255,255,255,0.08)",
+  },
+  {
+    id: "darker",
+    label: "Darker",
+    sidebarBg: "#050505",
+    mainBg: "#000000",
+    cardBg: "#0d0d0d",
+    barBg: "#1c1c1c",
+    border: "rgba(255,255,255,0.07)",
+  },
 ];
 
 function maskEmail(email: string): string {
@@ -113,6 +162,7 @@ export default function SettingsPage() {
   const { user, openAuthModal, updateUser, logout } = useAuth();
   const [activeSection, setActiveSection] = useState("profile");
   const [christmasMode, setChristmasMode] = useChristmasMode();
+  const [selectedTheme, setSelectedTheme] = useState<EntropyTheme>("dark");
 
   // Profile form state
   const [name, setName] = useState("");
@@ -169,9 +219,10 @@ export default function SettingsPage() {
     }
 
     if (typeof window !== "undefined") {
+      setSelectedTheme(getSavedTheme());
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab") || params.get("section");
-      if (tab && ["profile", "security", "playback", "privacy", "notifications"].includes(tab)) {
+      if (tab && ["profile", "security", "appearance", "playback", "privacy", "notifications"].includes(tab)) {
         setActiveSection(tab);
       }
 
@@ -911,7 +962,95 @@ export default function SettingsPage() {
               </div>
             )}
 
-            {/* Section 2: Playback & Player */}
+            {/* Section 3: Appearance */}
+            {activeSection === "appearance" && (
+              <div className="max-w-2xl space-y-6">
+                <div>
+                  <h2 className="text-base font-bold text-white">Default themes</h2>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Choose one of Entropy&apos;s built-in themes.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {THEME_OPTIONS.map((t) => {
+                    const isSelected = selectedTheme === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTheme(t.id);
+                          applyTheme(t.id);
+                          showToast(`${t.label} theme applied`);
+                        }}
+                        className="group flex flex-col items-center gap-2.5 cursor-pointer text-left outline-none focus:outline-none"
+                      >
+                        <div
+                          data-no-invert
+                          className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden flex transition-all duration-150 ${
+                            isSelected
+                              ? "ring-2 ring-white ring-offset-2 ring-offset-[#0a0a0a]"
+                              : "border border-white/[0.08] group-hover:border-white/25"
+                          }`}
+                          style={{ backgroundColor: t.mainBg }}
+                        >
+                          {/* Mini Sidebar */}
+                          <div
+                            className="w-[22%] h-full p-2 flex flex-col gap-1.5 border-r"
+                            style={{ backgroundColor: t.sidebarBg, borderColor: t.border }}
+                          >
+                            <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: t.barBg }} />
+                            <div className="h-1.5 w-full rounded-full" style={{ backgroundColor: t.barBg }} />
+                            <div className="h-1.5 w-2/3 rounded-full" style={{ backgroundColor: t.barBg }} />
+                          </div>
+
+                          {/* Mini Content */}
+                          <div className="flex-1 p-2.5 flex flex-col justify-center gap-2 relative">
+                            {/* Radio Indicator */}
+                            <div
+                              className={`absolute top-2 right-2 h-4 w-4 rounded-full flex items-center justify-center transition-colors ${
+                                isSelected
+                                  ? "bg-white"
+                                  : t.id === "light"
+                                  ? "bg-black"
+                                  : "bg-black/60 border border-white/15"
+                              }`}
+                            >
+                              {isSelected && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-black" />
+                              )}
+                            </div>
+
+                            {/* Mini Cards Row */}
+                            <div className="grid grid-cols-2 gap-1.5 mt-2">
+                              <div className="h-8 rounded-md" style={{ backgroundColor: t.cardBg }} />
+                              <div className="h-8 rounded-md" style={{ backgroundColor: t.cardBg }} />
+                            </div>
+
+                            {/* Mini Text Lines */}
+                            <div className="space-y-1.5">
+                              <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: t.barBg }} />
+                              <div className="h-1.5 w-1/2 rounded-full" style={{ backgroundColor: t.barBg }} />
+                            </div>
+                          </div>
+                        </div>
+
+                        <span
+                          className={`text-xs font-semibold transition-colors ${
+                            isSelected ? "text-white" : "text-zinc-400 group-hover:text-zinc-200"
+                          }`}
+                        >
+                          {t.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Section 4: Playback & Player */}
             {activeSection === "playback" && (
               <div className="max-w-xl space-y-6">
                 <div>

@@ -33,9 +33,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark h-full antialiased ${titilliumWeb.variable}`}>
+    <html lang="en" className={`dark h-full antialiased ${titilliumWeb.variable}`} suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#0a0a0a" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('entropy_theme')||'dark';var r=t==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.setAttribute('data-theme',r);document.documentElement.setAttribute('data-theme-pref',t);if(r==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){}`,
+          }}
+        />
         <link rel="icon" href="/entropy-icon.png" type="image/png" sizes="any" />
         <link rel="shortcut icon" href="/entropy-icon.png" />
         <link rel="apple-touch-icon" href="/entropy-icon.png" />
