@@ -225,7 +225,7 @@ html[data-theme="christmas2026"] aside {
   border-color: rgba(147, 197, 253, 0.08) !important;
 }
 
-/* Harmonize all dark gray surfaces (including !important utility overrides) to cohesive midnight blue-slate */
+/* Harmonize EVERY dark gray surface (audited across src/) to cohesive midnight blue-slate */
 html[data-theme="christmas2026"] .bg-\[\#111111\],
 html[data-theme="christmas2026"] .\!bg-\[\#111111\],
 html[data-theme="christmas2026"] .bg-\[\#0c0c0c\],
@@ -236,13 +236,17 @@ html[data-theme="christmas2026"] .\!bg-\[\#0f0f0f\] {
   border-color: rgba(147, 197, 253, 0.14) !important;
 }
 
+html[data-theme="christmas2026"] .bg-\[\#121212\],
+html[data-theme="christmas2026"] .bg-\[\#121214\],
 html[data-theme="christmas2026"] .bg-\[\#141414\],
 html[data-theme="christmas2026"] .\!bg-\[\#141414\],
-html[data-theme="christmas2026"] .bg-\[\#121212\],
+html[data-theme="christmas2026"] .bg-\[\#141416\],
 html[data-theme="christmas2026"] .bg-\[\#151515\],
 html[data-theme="christmas2026"] .bg-\[\#161616\],
+html[data-theme="christmas2026"] .bg-\[\#171717\],
 html[data-theme="christmas2026"] .bg-\[\#181818\],
 html[data-theme="christmas2026"] .\!bg-\[\#181818\],
+html[data-theme="christmas2026"] .bg-\[\#1a1a1a\],
 html[data-theme="christmas2026"] .bg-\[\#1b1b1b\],
 html[data-theme="christmas2026"] .bg-\[\#1c1c1c\],
 html[data-theme="christmas2026"] .bg-zinc-900,
@@ -254,12 +258,40 @@ html[data-theme="christmas2026"] .bg-zinc-800 {
   border-color: rgba(147, 197, 253, 0.14) !important;
 }
 
+html[data-theme="christmas2026"] .bg-\[\#1e1e1e\],
+html[data-theme="christmas2026"] .bg-\[\#1f1f1f\],
+html[data-theme="christmas2026"] .bg-\[\#212121\],
 html[data-theme="christmas2026"] .bg-\[\#222222\],
+html[data-theme="christmas2026"] .bg-\[\#262626\],
+html[data-theme="christmas2026"] .bg-\[\#272727\],
+html[data-theme="christmas2026"] .bg-\[\#282828\] {
+  background-color: rgba(20, 40, 65, 0.92) !important;
+  border-color: rgba(147, 197, 253, 0.16) !important;
+}
+
+html[data-theme="christmas2026"] .hover\:bg-\[\#141414\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#151515\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#161616\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#171717\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#181818\]:hover,
 html[data-theme="christmas2026"] .hover\:\!bg-\[\#181818\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#1a1a1a\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#1a1a1e\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#1b1b1b\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#1c1c1c\]:hover,
-html[data-theme="christmas2026"] .hover\:bg-\[\#222222\]:hover {
-  background-color: rgba(24, 47, 74, 0.94) !important;
+html[data-theme="christmas2026"] .hover\:bg-\[\#1d1d1d\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#1e1e1e\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#222222\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#242424\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#252525\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#262626\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#272727\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#282828\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#333333\]:hover,
+html[data-theme="christmas2026"] .hover\:bg-\[\#3f3f3f\]:hover,
+html[data-theme="christmas2026"] aside a:hover,
+html[data-theme="christmas2026"] aside button:hover {
+  background-color: rgba(29, 58, 92, 0.92) !important;
 }
 
 /* Frosty blue-white tint on primary white buttons */
