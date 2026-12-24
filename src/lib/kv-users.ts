@@ -1,4 +1,6 @@
 import { Redis } from "@upstash/redis";
+import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getVerifiedTigrisClient } from "@/lib/tigris";
 
 export interface UserRecord {
   id: string;
@@ -44,7 +46,11 @@ function getRedisClient(): Redis | null {
   }
 }
 
-// Local in-memory cache for development or when Redis is pending configuration
+function getTigrisUserKey(handle: string): string {
+  return `metadata/users/${handle}.json`;
+}
+
+// Local in-memory cache for fast repeated reads within a warm lambda
 const memoryStore = new Map<string, UserRecord>();
 SEED_USERS.forEach((u) => {
   memoryStore.set(u.handle.toLowerCase(), u);
@@ -60,6 +66,7 @@ export async function getKvUserByHandle(rawHandle: string): Promise<UserRecord |
     try {
       const data = await redis.get<UserRecord>(`entropy:user:handle:${clean}`);
       if (data && data.handle) {
+        memoryStore.set(clean, data);
         return data;
       }
     } catch (err) {
@@ -67,12 +74,41 @@ export async function getKvUserByHandle(rawHandle: string): Promise<UserRecord |
     }
   }
 
-  // 2. Check in-memory store
+  // 2. Check Tigris S3 metadata store (persistent across serverless cold starts!)
+  try {
+    const tigris = await getVerifiedTigrisClient();
+    if (tigris) {
+      const res = await tigris.client.send(
+        new GetObjectCommand({
+          Bucket: tigris.bucket,
+          Key: getTigrisUserKey(clean),
+        })
+      );
+      const bodyStr = await res.Body?.transformToString();
+      if (bodyStr) {
+        const parsed = JSON.parse(bodyStr) as UserRecord;
+        if (parsed && parsed.handle) {
+          memoryStore.set(clean, parsed);
+          return parsed;
+        }
+      }
+    }
+  } catch (err: unknown) {
+    const code =
+      (err as { name?: string; Code?: string })?.name ||
+      (err as { Code?: string })?.Code ||
+      "";
+    if (code !== "NoSuchKey" && code !== "NotFound") {
+      console.warn("Tigris lookup failed for handle:", clean, err);
+    }
+  }
+
+  // 3. Check in-memory store
   if (memoryStore.has(clean)) {
     return memoryStore.get(clean) || null;
   }
 
-  // 3. Check seed users
+  // 4. Check seed users
   const seedMatch = SEED_USERS.find((u) => u.handle.toLowerCase() === clean);
   if (seedMatch) return seedMatch;
 
@@ -87,22 +123,43 @@ export async function saveKvUser(user: UserRecord): Promise<boolean> {
     handle: cleanHandle,
   };
 
-  // Always store in memory store
+  // Always update in-memory cache
   memoryStore.set(cleanHandle, normalized);
 
-  // Store in Redis if configured
+  let savedRedis = false;
+  let savedTigris = false;
+
+  // 1. Store in Redis if configured
   const redis = getRedisClient();
   if (redis) {
     try {
       await redis.set(`entropy:user:handle:${cleanHandle}`, normalized);
       await redis.sadd("entropy:users:all_handles", cleanHandle);
-      return true;
+      savedRedis = true;
     } catch (err) {
       console.warn("Redis save failed for user:", cleanHandle, err);
     }
   }
 
-  return true;
+  // 2. Also store in Tigris S3 metadata store (persistent!)
+  try {
+    const tigris = await getVerifiedTigrisClient();
+    if (tigris) {
+      await tigris.client.send(
+        new PutObjectCommand({
+          Bucket: tigris.bucket,
+          Key: getTigrisUserKey(cleanHandle),
+          Body: Buffer.from(JSON.stringify(normalized)),
+          ContentType: "application/json",
+        })
+      );
+      savedTigris = true;
+    }
+  } catch (err) {
+    console.warn("Tigris save failed for user:", cleanHandle, err);
+  }
+
+  return savedRedis || savedTigris || true;
 }
 
 export async function getAllKvUsers(): Promise<UserRecord[]> {
@@ -114,7 +171,49 @@ export async function getAllKvUsers(): Promise<UserRecord[]> {
   // Add memory store
   memoryStore.forEach((u, h) => map.set(h, u));
 
-  // Fetch from Redis if configured
+  // 1. Fetch from Tigris S3 metadata store
+  try {
+    const tigris = await getVerifiedTigrisClient();
+    if (tigris) {
+      const listRes = await tigris.client.send(
+        new ListObjectsV2Command({
+          Bucket: tigris.bucket,
+          Prefix: "metadata/users/",
+          MaxKeys: 500,
+        })
+      );
+      const keys = (listRes.Contents || [])
+        .map((obj) => obj.Key)
+        .filter((k): k is string => Boolean(k && k.endsWith(".json")));
+
+      if (keys.length > 0) {
+        const records = await Promise.all(
+          keys.map(async (key) => {
+            try {
+              const res = await tigris.client.send(
+                new GetObjectCommand({ Bucket: tigris.bucket, Key: key })
+              );
+              const str = await res.Body?.transformToString();
+              return str ? (JSON.parse(str) as UserRecord) : null;
+            } catch {
+              return null;
+            }
+          })
+        );
+        for (const u of records) {
+          if (u && u.handle) {
+            const h = u.handle.toLowerCase();
+            map.set(h, u);
+            memoryStore.set(h, u);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Tigris fetch all users failed:", err);
+  }
+
+  // 2. Fetch from Redis if configured (overrides older Tigris copy if newer)
   const redis = getRedisClient();
   if (redis) {
     try {
@@ -126,7 +225,6 @@ export async function getAllKvUsers(): Promise<UserRecord[]> {
         });
       }
 
-      // Also scan for any entropy:user:handle:* keys not in the set
       let cursor = "0";
       do {
         const res = await redis.scan(cursor, { match: "entropy:user:handle:*", count: 200 });
@@ -147,7 +245,9 @@ export async function getAllKvUsers(): Promise<UserRecord[]> {
         );
         for (const u of records) {
           if (u && u.handle) {
-            map.set(u.handle.toLowerCase(), u);
+            const h = u.handle.toLowerCase();
+            map.set(h, u);
+            memoryStore.set(h, u);
           }
         }
       }

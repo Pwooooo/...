@@ -193,6 +193,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   };
                   localStorage.setItem("entropy_user", JSON.stringify(merged));
                   setUser(merged);
+                } else if (localHandle) {
+                  // Server doesn't have this user yet — backfill profile (bio, nameColor, decoration, etc.)
+                  const payload: Partial<User> = { ...localUser };
+                  if (payload.avatarUrl?.startsWith("data:") && payload.avatarUrl.length > 50000) {
+                    delete payload.avatarUrl;
+                  }
+                  if (payload.avatar?.startsWith("data:") && payload.avatar.length > 50000) {
+                    delete payload.avatar;
+                  }
+                  if (payload.bannerUrl?.startsWith("data:") && payload.bannerUrl.length > 50000) {
+                    delete payload.bannerUrl;
+                  }
+                  fetch("/api/users", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                  }).catch(() => {});
                 }
               }
             } catch {
