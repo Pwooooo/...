@@ -1,8 +1,8 @@
-export type EntropyTheme = "system" | "light" | "dark" | "darker";
+export type EntropyTheme = "system" | "light" | "dark" | "darker" | "christmas2026";
 
 const THEME_KEY = "entropy_theme";
 
-export function resolveTheme(theme: EntropyTheme): "light" | "dark" | "darker" {
+export function resolveTheme(theme: EntropyTheme): "light" | "dark" | "darker" | "christmas2026" {
   if (theme === "system") {
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches) {
       return "light";
@@ -16,7 +16,13 @@ export function getSavedTheme(): EntropyTheme {
   if (typeof window === "undefined") return "dark";
   try {
     const raw = localStorage.getItem(THEME_KEY);
-    if (raw === "system" || raw === "light" || raw === "dark" || raw === "darker") {
+    if (
+      raw === "system" ||
+      raw === "light" ||
+      raw === "dark" ||
+      raw === "darker" ||
+      raw === "christmas2026"
+    ) {
       return raw;
     }
   } catch {}

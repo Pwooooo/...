@@ -146,6 +146,15 @@ const THEME_OPTIONS: {
     barBg: "#1c1c1c",
     border: "rgba(255,255,255,0.07)",
   },
+  {
+    id: "christmas2026",
+    label: "Christmas 2026",
+    sidebarBg: "#0a1b13",
+    mainBg: "#07120d",
+    cardBg: "#10271c",
+    barBg: "#1e3d2d",
+    border: "rgba(255,255,255,0.09)",
+  },
 ];
 
 function maskEmail(email: string): string {
@@ -982,6 +991,9 @@ export default function SettingsPage() {
                         onClick={() => {
                           setSelectedTheme(t.id);
                           applyTheme(t.id);
+                          if (t.id === "christmas2026") {
+                            setChristmasMode(true);
+                          }
                           showToast(`${t.label} theme applied`);
                         }}
                         className="group flex flex-col items-center gap-2.5 cursor-pointer text-left outline-none focus:outline-none"
@@ -1006,7 +1018,23 @@ export default function SettingsPage() {
                           </div>
 
                           {/* Mini Content */}
-                          <div className="flex-1 p-2.5 flex flex-col justify-center gap-2 relative">
+                          <div className="flex-1 p-2.5 flex flex-col justify-center gap-2 relative overflow-hidden">
+                            {t.id === "christmas2026" && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 top-0 h-[56%]"
+                                style={{
+                                  background:
+                                    "linear-gradient(180deg, rgba(16,185,129,0.52) 0%, rgba(185,28,28,0.28) 42%, rgba(7,18,13,0) 100%)",
+                                }}
+                              >
+                                <span className="absolute left-3 top-2 h-1 w-1 rounded-full bg-white/85" />
+                                <span className="absolute left-9 top-4 h-1.5 w-1.5 rounded-full bg-amber-200/80" />
+                                <span className="absolute left-16 top-1.5 h-1 w-1 rounded-full bg-white/75" />
+                                <span className="absolute right-10 top-3 h-1.5 w-1.5 rounded-full bg-white/90" />
+                                <span className="absolute right-5 top-6 h-1 w-1 rounded-full bg-emerald-100/80" />
+                              </div>
+                            )}
                             {/* Radio Indicator */}
                             <div
                               className={`absolute top-2 right-2 h-4 w-4 rounded-full flex items-center justify-center transition-colors ${
