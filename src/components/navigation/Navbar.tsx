@@ -396,7 +396,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
             {isUserMenuOpen && (
               <div
-                className="absolute right-0 top-full mt-2 w-56 rounded-lg bg-[#111111] border border-white/[0.08] shadow-2xl z-50 select-none text-white overflow-hidden"
+                className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] border border-white/[0.08] shadow-2xl z-50 select-none text-white overflow-hidden"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -404,9 +404,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                 <Link
                   href={`/profile/@${user.handle || "user"}`}
                   onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-3 border-b border-white/[0.08] hover:bg-white/[0.05] transition-colors cursor-pointer group"
+                  className="flex items-center gap-2.5 px-2.5 py-2 border-b border-white/[0.08] hover:bg-white/[0.08] transition-colors cursor-pointer group"
                 >
-                  <div className="h-9 w-9 rounded-full overflow-hidden bg-[#181818] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+                  <div className="h-8 w-8 rounded-full overflow-hidden bg-[#181818] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
                     {user.avatarUrl && (user.avatarUrl.startsWith("data:video/") || /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
                       <video
                         src={user.avatarUrl}
@@ -443,49 +443,49 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                       />
                     )}
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 leading-tight">
                     <p className={`text-xs font-bold truncate ${getNameColorClass(user.nameColor, "text-white")}`}>{user.name || "User"}</p>
                     <p className={`text-[11px] truncate ${getNameColorClass(user.nameColor, "text-zinc-400")}`}>@{user.handle || "user"}</p>
                   </div>
                 </Link>
 
-                <div className="py-1">
+                <div className="p-0.5 space-y-0">
                   <Link
                     href={`/profile/@${user.handle || "user"}`}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
                   >
-                    <User className="h-4 w-4 text-zinc-200" />
+                    <User className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Profile</span>
                   </Link>
 
                   <Link
                     href="/settings"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
                   >
-                    <Settings className="h-4 w-4 text-zinc-200" />
+                    <Settings className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Settings</span>
                   </Link>
                 </div>
 
-                <div className="border-t border-white/[0.08] py-1">
+                <div className="border-t border-white/[0.08] p-0.5 space-y-0">
                   <Link
                     href="/studio"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
                   >
-                    <Tv className="h-4 w-4 text-zinc-200" />
+                    <Tv className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Entropy Studio</span>
                   </Link>
 
                   <Link
                     href="/notifications"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center justify-between px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
                   >
-                    <div className="flex items-center gap-3">
-                      <Bell className="h-4 w-4 text-zinc-200" />
+                    <div className="flex items-center gap-2.5">
+                      <Bell className="h-3.5 w-3.5 text-zinc-200" />
                       <span>Notifications</span>
                     </div>
                     {unreadCount > 0 && (
@@ -496,15 +496,15 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   </Link>
                 </div>
 
-                <div className="border-t border-white/[0.08] p-1">
+                <div className="border-t border-white/[0.08] p-0.5">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-3 px-2.5 py-2 rounded-md text-[13px] font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
                   >
-                    <LogOut className="h-4 w-4" />
+                    <LogOut className="h-3.5 w-3.5" />
                     <span>Log Out</span>
                   </button>
                 </div>
