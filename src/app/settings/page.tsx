@@ -1020,20 +1020,12 @@ export default function SettingsPage() {
                           {/* Mini Content */}
                           <div className="flex-1 p-2.5 flex flex-col justify-center gap-2 relative overflow-hidden">
                             {t.id === "christmas2026" && (
-                              <div
+                              <img
+                                src="/christmas-2026-banner.svg"
+                                alt=""
                                 aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 top-0 h-[56%]"
-                                style={{
-                                  background:
-                                    "linear-gradient(180deg, rgba(16,185,129,0.52) 0%, rgba(185,28,28,0.28) 42%, rgba(7,18,13,0) 100%)",
-                                }}
-                              >
-                                <span className="absolute left-3 top-2 h-1 w-1 rounded-full bg-white/85" />
-                                <span className="absolute left-9 top-4 h-1.5 w-1.5 rounded-full bg-amber-200/80" />
-                                <span className="absolute left-16 top-1.5 h-1 w-1 rounded-full bg-white/75" />
-                                <span className="absolute right-10 top-3 h-1.5 w-1.5 rounded-full bg-white/90" />
-                                <span className="absolute right-5 top-6 h-1 w-1 rounded-full bg-emerald-100/80" />
-                              </div>
+                                className="pointer-events-none absolute inset-x-0 top-0 h-[62%] w-full object-cover object-top"
+                              />
                             )}
                             {/* Radio Indicator */}
                             <div

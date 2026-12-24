@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 560" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.65">
+      <stop offset="0%" stop-color="#6e1111"/>
+      <stop offset="32%" stop-color="#8c1818"/>
+      <stop offset="68%" stop-color="#193d2b"/>
+      <stop offset="100%" stop-color="#0f291d"/>
+    </linearGradient>
+    <radialGradient id="glowWarm" cx="0.22" cy="0.28" r="0.5">
+      <stop offset="0%" stop-color="#d97706" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPine" cx="0.78" cy="0.22" r="0.48">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b120e" stop-opacity="0"/>
+      <stop offset="56%" stop-color="#0b120e" stop-opacity="0.18"/>
+      <stop offset="82%" stop-color="#0b120e" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#0b120e" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="goldLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="crimsonLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="pineLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="pineDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#052e16"/>
+    </linearGradient>
+    <linearGradient id="frost" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.58"/>
+    </linearGradient>
+
+    <!-- Reusable 6-point geometric snowflake -->
+    <g id="flake">
+      <g stroke-linecap="round" fill="none">
+        <line x1="0" y1="-48" x2="0" y2="48" stroke-width="5"/>
+        <line x1="-41.6" y1="-24" x2="41.6" y2="24" stroke-width="5"/>
+        <line x1="41.6" y1="-24" x2="-41.6" y2="24" stroke-width="5"/>
+        <path d="M-12,-30 L0,-18 L12,-30 M-12,30 L0,18 L12,30" stroke-width="3.6"/>
+        <path d="M-29,-4 L-15,-9 L-19,-23 M29,4 L15,9 L19,23" stroke-width="3.6"/>
+        <path d="M29,-4 L15,-9 L19,-23 M-29,4 L-15,9 L-19,23" stroke-width="3.6"/>
+        <circle cx="0" cy="0" r="8" fill="currentColor" stroke="none"/>
+      </g>
+    </g>
+
+    <!-- Reusable holly leaf -->
+    <path id="holly" d="M0,0 C18,-18 36,-4 52,-14 C48,8 62,22 46,38 C32,30 16,44 0,24 C-10,16 -8,8 0,0 Z"/>
+
+    <!-- Reusable 4-point star -->
+    <path id="star4" d="M0,-24 L6,-6 L24,0 L6,6 L0,24 L-6,6 L-24,0 L-6,-6 Z"/>
+  </defs>
+
+  <!-- Base gradient -->
+  <rect width="1920" height="560" fill="url(#bg)"/>
+  <rect width="1920" height="560" fill="url(#glowWarm)"/>
+  <rect width="1920" height="560" fill="url(#glowPine)"/>
+
+  <!-- Background oversized soft layered silhouettes -->
+  <g opacity="0.22" stroke="#f8fafc">
+    <use href="#flake" transform="translate(150,115) scale(2.8) rotate(14)"/>
+    <use href="#flake" transform="translate(610,210) scale(2.4) rotate(34)"/>
+    <use href="#flake" transform="translate(1160,120) scale(3.0) rotate(-18)"/>
+    <use href="#flake" transform="translate(1690,165) scale(2.6) rotate(22)"/>
+  </g>
+
+  <!-- Layered stylized pine boughs across top & sides -->
+  <g opacity="0.88">
+    <g transform="translate(-40,30) rotate(18)">
+      <path d="M0,0 Q180,35 340,120 Q230,90 120,75 Q175,135 250,205 Q145,150 65,115 Q95,180 140,255 Q45,175 -10,105 Z" fill="url(#pineDark)"/>
+    </g>
+    <g transform="translate(380,-40) rotate(68) scale(0.95)">
+      <path d="M0,0 Q180,35 340,120 Q230,90 120,75 Q175,135 250,205 Q145,150 65,115 Q95,180 140,255 Q45,175 -10,105 Z" fill="url(#pineLeaf)"/>
+    </g>
+    <g transform="translate(880,-55) rotate(82) scale(1.1)">
+      <path d="M0,0 Q180,35 340,120 Q230,90 120,75 Q175,135 250,205 Q145,150 65,115 Q95,180 140,255 Q45,175 -10,105 Z" fill="url(#pineDark)"/>
+    </g>
+    <g transform="translate(1480,-30) rotate(125) scale(1.15)">
+      <path d="M0,0 Q180,35 340,120 Q230,90 120,75 Q175,135 250,205 Q145,150 65,115 Q95,180 140,255 Q45,175 -10,105 Z" fill="url(#pineLeaf)"/>
+    </g>
+    <g transform="translate(1970,35) rotate(162) scale(1.25)">
+      <path d="M0,0 Q180,35 340,120 Q230,90 120,75 Q175,135 250,205 Q145,150 65,115 Q95,180 140,255 Q45,175 -10,105 Z" fill="url(#pineDark)"/>
+    </g>
+  </g>
+
+  <!-- Oversized layered holly & golden graphic accents -->
+  <g>
+    <use href="#holly" transform="translate(260,65) scale(2.5) rotate(-25)" fill="url(#goldLeaf)" opacity="0.72"/>
+    <use href="#holly" transform="translate(520,25) scale(2.1) rotate(35)" fill="url(#crimsonLeaf)" opacity="0.82"/>
+    <use href="#holly" transform="translate(760,155) scale(2.2) rotate(-42)" fill="url(#goldLeaf)" opacity="0.68"/>
+    <use href="#holly" transform="translate(1050,60) scale(2.4) rotate(28)" fill="url(#crimsonLeaf)" opacity="0.78"/>
+    <use href="#holly" transform="translate(1320,130) scale(2.6) rotate(-18)" fill="url(#goldLeaf)" opacity="0.7"/>
+    <use href="#holly" transform="translate(1590,45) scale(2.3) rotate(40)" fill="url(#crimsonLeaf)" opacity="0.82"/>
+    <use href="#holly" transform="translate(1820,175) scale(2.2) rotate(-32)" fill="url(#pineLeaf)" opacity="0.74"/>
+  </g>
+
+  <!-- Crimson holly berries -->
+  <g>
+    <circle cx="290" cy="110" r="14" fill="#ef4444"/>
+    <circle cx="318" cy="128" r="12" fill="#dc2626"/>
+    <circle cx="305" cy="90" r="11" fill="#f87171"/>
+
+    <circle cx="1030" cy="125" r="15" fill="#f59e0b"/>
+    <circle cx="1060" cy="142" r="12" fill="#fbbf24"/>
+    <circle cx="1044" cy="103" r="11" fill="#ef4444"/>
+
+    <circle cx="1545" cy="102" r="14" fill="#ef4444"/>
+    <circle cx="1574" cy="118" r="12" fill="#f87171"/>
+    <circle cx="1556" cy="80" r="11" fill="#fbbf24"/>
+  </g>
+
+  <!-- Crisp foreground hanging baubles -->
+  <g>
+    <line x1="435" y1="0" x2="435" y2="112" stroke="#fbbf24" stroke-width="2.5" stroke-opacity="0.75"/>
+    <circle cx="435" cy="150" r="38" fill="url(#goldLeaf)"/>
+    <circle cx="423" cy="138" r="10" fill="#fffbeb" opacity="0.4"/>
+    <rect x="427" y="106" width="16" height="10" rx="2" fill="#fef3c7"/>
+
+    <line x1="1245" y1="0" x2="1245" y2="140" stroke="#fde68a" stroke-width="2.5" stroke-opacity="0.7"/>
+    <circle cx="1245" cy="184" r="44" fill="url(#crimsonLeaf)"/>
+    <circle cx="1231" cy="169" r="12" fill="#fee2e2" opacity="0.35"/>
+    <rect x="1236" y="133" width="18" height="11" rx="2" fill="#fde68a"/>
+
+    <line x1="1755" y1="0" x2="1755" y2="88" stroke="#fde68a" stroke-width="2.5" stroke-opacity="0.7"/>
+    <circle cx="1755" cy="122" r="34" fill="url(#goldLeaf)"/>
+    <circle cx="1744" cy="111" r="9" fill="#fffbeb" opacity="0.45"/>
+    <rect x="1748" y="83" width="14" height="9" rx="2" fill="#fef3c7"/>
+  </g>
+
+  <!-- Crisp frosty foreground snowflakes -->
+  <g stroke="url(#frost)" color="#ffffff">
+    <use href="#flake" transform="translate(95,210) scale(1.05) rotate(12)" opacity="0.88"/>
+    <use href="#flake" transform="translate(690,95) scale(1.25) rotate(-22)" opacity="0.9"/>
+    <use href="#flake" transform="translate(945,235) scale(0.95) rotate(32)" opacity="0.72"/>
+    <use href="#flake" transform="translate(1410,85) scale(1.32) rotate(19)" opacity="0.92"/>
+    <use href="#flake" transform="translate(1850,245) scale(1.0) rotate(-14)" opacity="0.8"/>
+  </g>
+
+  <!-- Twinkling golden & ivory 4-point stars -->
+  <g fill="#fef3c7">
+    <use href="#star4" transform="translate(215,58) scale(0.75)" opacity="0.9"/>
+    <use href="#star4" transform="translate(565,240) scale(0.55)" opacity="0.75"/>
+    <use href="#star4" transform="translate(835,68) scale(0.9)" opacity="0.92"/>
+    <use href="#star4" transform="translate(1125,210) scale(0.62)" opacity="0.8"/>
+    <use href="#star4" transform="translate(1475,230) scale(0.72)" opacity="0.85"/>
+    <use href="#star4" transform="translate(1665,78) scale(0.82)" opacity="0.9"/>
+    <use href="#star4" transform="translate(190,260) scale(0.45)" opacity="0.65"/>
+    <use href="#star4" transform="translate(1315,55) scale(0.52)" opacity="0.75"/>
+  </g>
+
+  <!-- Subtle falling snow dust -->
+  <g fill="#ffffff">
+    <circle cx="70" cy="70" r="3" opacity="0.7"/>
+    <circle cx="340" cy="195" r="4" opacity="0.65"/>
+    <circle cx="620" cy="135" r="3.5" opacity="0.75"/>
+    <circle cx="790" cy="245" r="2.5" opacity="0.55"/>
+    <circle cx="1010" cy="165" r="3.5" opacity="0.6"/>
+    <circle cx="1195" cy="95" r="3" opacity="0.7"/>
+    <circle cx="1370" cy="200" r="4" opacity="0.65"/>
+    <circle cx="1510" cy="155" r="2.5" opacity="0.6"/>
+    <circle cx="1710" cy="215" r="3.5" opacity="0.7"/>
+    <circle cx="1875" cy="90" r="3" opacity="0.75"/>
+  </g>
+
+  <!-- Smooth dark bottom fade into app canvas -->
+  <rect width="1920" height="560" fill="url(#fadeBottom)"/>
+</svg>

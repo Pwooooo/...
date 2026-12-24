@@ -180,33 +180,36 @@ html[data-theme="light"] [data-no-invert] canvas {
 
 /* Christmas 2026 Custom Theme */
 html[data-theme="christmas2026"] {
-  --background: #07120d;
-  --sidebar: #091811;
-  --card: #0e2218;
+  --background: #0b120e;
+  --sidebar: #111310;
+  --card: #121c16;
   --border: #ffffff14;
 }
 
 html[data-theme="christmas2026"] body {
-  background-color: #07120d !important;
-  background-image:
-    radial-gradient(ellipse 90% 42% at 50% -10%, rgba(16, 185, 129, 0.16) 0%, rgba(185, 28, 28, 0.08) 45%, transparent 72%),
-    radial-gradient(ellipse 65% 32% at 85% 0%, rgba(251, 191, 36, 0.07) 0%, transparent 65%);
+  background-color: #0b120e !important;
+  background-image: url("/christmas-2026-banner.svg");
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 420px;
   background-attachment: fixed;
 }
 
-html[data-theme="christmas2026"] .bg-\[\#0a0a0a\] {
-  background-color: #07120d !important;
+html[data-theme="christmas2026"] .bg-\[\#0a0a0a\],
+html[data-theme="christmas2026"] .bg-black {
+  background-color: transparent !important;
 }
 
 html[data-theme="christmas2026"] .bg-\[\#111111\],
 html[data-theme="christmas2026"] aside {
-  background-color: #091811 !important;
+  background-color: rgba(14, 17, 14, 0.92) !important;
+  backdrop-filter: blur(8px);
 }
 
 html[data-theme="christmas2026"] .bg-\[\#141414\],
 html[data-theme="christmas2026"] .bg-\[\#161616\],
 html[data-theme="christmas2026"] .bg-\[\#181818\] {
-  background-color: #0e2218 !important;
+  background-color: rgba(18, 28, 22, 0.88) !important;
 }
 
 
