@@ -27,6 +27,7 @@ export interface User {
   country?: string;
   joinedAt?: string;
   subscribersCount?: number;
+  twoFactorEnabled?: boolean;
 }
 
 interface AuthContextType {
@@ -170,6 +171,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     bannerUrl: remoteMatch.bannerUrl !== undefined ? remoteMatch.bannerUrl : localUser.bannerUrl,
                     bannerPosition: remoteMatch.bannerPosition ?? localUser.bannerPosition,
                     joinedAt: remoteMatch.joinedAt || localUser.joinedAt,
+                    twoFactorEnabled: remoteMatch.twoFactorEnabled ?? localUser.twoFactorEnabled,
                   };
                   localStorage.setItem("entropy_user", JSON.stringify(merged));
                   setUser(merged);

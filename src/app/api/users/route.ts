@@ -3,6 +3,14 @@ import { getKvUserByHandle, saveKvUser, getAllKvUsers, UserRecord } from "@/lib/
 
 export const dynamic = "force-dynamic";
 
+function sanitizePublicUser(user: UserRecord, includeEmail = false) {
+  const { twoFactorSecret: _secret, email, ...rest } = user;
+  if (includeEmail && email !== undefined) {
+    return { ...rest, email };
+  }
+  return rest;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -14,12 +22,12 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: "User not found" }, { status: 404 });
       }
       return NextResponse.json(
-        { success: true, user },
+        { success: true, user: sanitizePublicUser(user, true) },
         { headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    const users = (await getAllKvUsers()).map(({ email: _email, ...publicUser }) => publicUser);
+    const users = (await getAllKvUsers()).map((u) => sanitizePublicUser(u, false));
     return NextResponse.json(
       { success: true, users },
       { headers: { "Cache-Control": "no-store" } }
@@ -57,11 +65,13 @@ export async function POST(req: NextRequest) {
       bannerUrl: bannerUrl !== undefined ? bannerUrl : existing?.bannerUrl,
       bannerPosition: bannerPosition !== undefined ? bannerPosition : existing?.bannerPosition,
       joinedAt: body.joinedAt || existing?.joinedAt || "Joined recently",
+      twoFactorEnabled: existing?.twoFactorEnabled,
+      twoFactorSecret: existing?.twoFactorSecret,
     };
 
     await saveKvUser(userToSave);
 
-    return NextResponse.json({ success: true, user: userToSave });
+    return NextResponse.json({ success: true, user: sanitizePublicUser(userToSave, true) });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Error saving user";
     return NextResponse.json({ success: false, error: message }, { status: 500 });

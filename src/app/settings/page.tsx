@@ -18,6 +18,10 @@ import {
   ExternalLink,
   History,
   Pencil,
+  Copy,
+  Check,
+  ShieldCheck,
+  ShieldOff,
 } from "lucide-react";
 import Link from "next/link";
 import StudioDropdown from "@/components/ui/StudioDropdown";
@@ -107,6 +111,18 @@ export default function SettingsPage() {
   // App settings state
   const [settings, setSettings] = useState<EntropySettings>(DEFAULT_SETTINGS);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Two-Factor Authentication (2FA) state
+  const [twoFactorBusy, setTwoFactorBusy] = useState(false);
+  const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
+  const [twoFactorSetup, setTwoFactorSetup] = useState<{
+    secret: string;
+    otpauthUri: string;
+    qrUrl: string;
+  } | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+  const [twoFactorDisableMode, setTwoFactorDisableMode] = useState(false);
+  const [secretCopied, setSecretCopied] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -236,6 +252,119 @@ export default function SettingsPage() {
     }
   };
 
+  const handleStart2FASetup = async () => {
+    if (!user?.handle) return;
+    setTwoFactorBusy(true);
+    setTwoFactorError(null);
+    setTwoFactorCode("");
+    try {
+      const res = await fetch("/api/auth/2fa/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: user.handle }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setTwoFactorError(data?.error || "Could not start 2FA setup.");
+        return;
+      }
+      setTwoFactorSetup({
+        secret: data.secret,
+        otpauthUri: data.otpauthUri,
+        qrUrl: data.qrUrl,
+      });
+    } catch {
+      setTwoFactorError("Network error while starting 2FA setup.");
+    } finally {
+      setTwoFactorBusy(false);
+    }
+  };
+
+  const handleCopySecret = async () => {
+    if (!twoFactorSetup?.secret) return;
+    try {
+      await navigator.clipboard.writeText(twoFactorSetup.secret);
+      setSecretCopied(true);
+      showToast("Secret key copied");
+      setTimeout(() => setSecretCopied(false), 2000);
+    } catch {
+      showToast("Could not copy secret key");
+    }
+  };
+
+  const handleVerifyEnable2FA = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.handle || !twoFactorSetup?.secret) return;
+    const cleanCode = twoFactorCode.replace(/\D/g, "").slice(0, 6);
+    if (cleanCode.length !== 6) {
+      setTwoFactorError("Enter the 6-digit code from your authenticator app.");
+      return;
+    }
+    setTwoFactorBusy(true);
+    setTwoFactorError(null);
+    try {
+      const res = await fetch("/api/auth/2fa/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          handle: user.handle,
+          code: cleanCode,
+          mode: "enable",
+          secret: twoFactorSetup.secret,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setTwoFactorError(data?.error || "Invalid verification code.");
+        return;
+      }
+      updateUser({ twoFactorEnabled: true });
+      setTwoFactorSetup(null);
+      setTwoFactorCode("");
+      showToast("Two-factor authentication enabled");
+    } catch {
+      setTwoFactorError("Network error while verifying 2FA code.");
+    } finally {
+      setTwoFactorBusy(false);
+    }
+  };
+
+  const handleVerifyDisable2FA = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.handle) return;
+    const cleanCode = twoFactorCode.replace(/\D/g, "").slice(0, 6);
+    if (cleanCode.length !== 6) {
+      setTwoFactorError("Enter your current 6-digit authenticator code.");
+      return;
+    }
+    setTwoFactorBusy(true);
+    setTwoFactorError(null);
+    try {
+      const res = await fetch("/api/auth/2fa/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          handle: user.handle,
+          code: cleanCode,
+          mode: "disable",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setTwoFactorError(data?.error || "Invalid authenticator code.");
+        return;
+      }
+      updateUser({ twoFactorEnabled: false });
+      setTwoFactorDisableMode(false);
+      setTwoFactorCode("");
+      showToast("Two-factor authentication disabled");
+    } catch {
+      setTwoFactorError("Network error while disabling 2FA.");
+    } finally {
+      setTwoFactorBusy(false);
+    }
+  };
+
   if (!user) {
     return (
       <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col">
@@ -297,7 +426,8 @@ export default function SettingsPage() {
 
             {/* Section 1: Account / Profile */}
             {activeSection === "profile" && (
-              <form onSubmit={handleSaveProfile} className="max-w-xl space-y-6">
+              <div className="max-w-xl space-y-8">
+              <form onSubmit={handleSaveProfile} className="space-y-6">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-base font-bold text-white">Account details</h2>
                   <Link
@@ -439,6 +569,199 @@ export default function SettingsPage() {
                   </button>
                 </div>
               </form>
+
+              <div className="h-px bg-gradient-to-r from-white/[0.09] via-white/[0.04] to-transparent" />
+
+              {/* Two-Factor Authentication (2FA) */}
+              <div className="rounded-xl bg-[#111111] p-5 space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+                        user.twoFactorEnabled
+                          ? "bg-[#10b981]/15 text-[#10b981]"
+                          : "bg-white/[0.06] text-zinc-300"
+                      }`}
+                    >
+                      {user.twoFactorEnabled ? (
+                        <ShieldCheck className="h-4 w-4" />
+                      ) : (
+                        <Shield className="h-4 w-4" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-white">
+                          Two-factor authentication (2FA)
+                        </h3>
+                        {user.twoFactorEnabled && (
+                          <span className="inline-flex items-center rounded-md bg-[#10b981] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                            Enabled
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                        Protect your account using an authenticator app like Google Authenticator,
+                        Authy, 1Password, or Apple Passwords.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {twoFactorError && (
+                  <div className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                    {twoFactorError}
+                  </div>
+                )}
+
+                {!user.twoFactorEnabled && !twoFactorSetup && (
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={handleStart2FASetup}
+                      disabled={twoFactorBusy}
+                      className="rounded-lg bg-white text-black hover:bg-zinc-200 px-4 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {twoFactorBusy ? "Starting..." : "Enable 2FA"}
+                    </button>
+                  </div>
+                )}
+
+                {!user.twoFactorEnabled && twoFactorSetup && (
+                  <form onSubmit={handleVerifyEnable2FA} className="space-y-4 pt-1">
+                    <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start rounded-xl bg-[#0a0a0a] p-4">
+                      <div className="h-36 w-36 rounded-lg bg-white p-2 shrink-0 flex items-center justify-center">
+                        <img
+                          src={twoFactorSetup.qrUrl}
+                          alt="2FA QR Code"
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                      <div className="space-y-2.5 text-center sm:text-left min-w-0 flex-1">
+                        <p className="text-xs text-zinc-300 leading-relaxed">
+                          1. Scan this QR code in your authenticator app.
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          Or enter this setup key manually:
+                        </p>
+                        <div className="flex items-center gap-2 rounded-lg bg-[#141414] px-3 py-2">
+                          <code className="text-[11px] font-mono text-zinc-200 truncate flex-1 select-all">
+                            {twoFactorSetup.secret}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={handleCopySecret}
+                            className="text-zinc-400 hover:text-white transition-colors cursor-pointer shrink-0"
+                            title="Copy setup key"
+                          >
+                            {secretCopied ? (
+                              <Check className="h-3.5 w-3.5 text-[#10b981]" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                        <p className="text-xs text-zinc-300 leading-relaxed pt-1">
+                          2. Enter the 6-digit code shown in the app to verify.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="000000"
+                        value={twoFactorCode}
+                        onChange={(e) =>
+                          setTwoFactorCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                        }
+                        className="flex-1 rounded-lg bg-[#0a0a0a] px-4 py-2.5 text-center sm:text-left text-sm font-mono font-semibold tracking-[0.35em] text-white placeholder-zinc-600 outline-none focus:ring-1 focus:ring-white/25"
+                      />
+                      <div className="flex items-center gap-2 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTwoFactorSetup(null);
+                            setTwoFactorCode("");
+                            setTwoFactorError(null);
+                          }}
+                          className="rounded-lg bg-[#1c1c1c] hover:bg-[#252525] text-zinc-300 hover:text-white px-4 py-2.5 text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={twoFactorBusy || twoFactorCode.length !== 6}
+                          className="rounded-lg bg-white text-black hover:bg-zinc-200 px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                        >
+                          {twoFactorBusy ? "Verifying..." : "Verify & Enable"}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                {user.twoFactorEnabled && !twoFactorDisableMode && (
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTwoFactorDisableMode(true);
+                        setTwoFactorCode("");
+                        setTwoFactorError(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1c1c1c] hover:bg-red-500/20 text-zinc-300 hover:text-red-300 px-4 py-2 text-xs font-medium transition-colors cursor-pointer"
+                    >
+                      <ShieldOff className="h-3.5 w-3.5" />
+                      <span>Disable 2FA</span>
+                    </button>
+                  </div>
+                )}
+
+                {user.twoFactorEnabled && twoFactorDisableMode && (
+                  <form onSubmit={handleVerifyDisable2FA} className="space-y-3 pt-1">
+                    <p className="text-xs text-zinc-400">
+                      Enter a current 6-digit code from your authenticator app to turn off 2FA.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="000000"
+                        value={twoFactorCode}
+                        onChange={(e) =>
+                          setTwoFactorCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                        }
+                        className="flex-1 rounded-lg bg-[#0a0a0a] px-4 py-2.5 text-center sm:text-left text-sm font-mono font-semibold tracking-[0.35em] text-white placeholder-zinc-600 outline-none focus:ring-1 focus:ring-white/25"
+                      />
+                      <div className="flex items-center gap-2 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTwoFactorDisableMode(false);
+                            setTwoFactorCode("");
+                            setTwoFactorError(null);
+                          }}
+                          className="rounded-lg bg-[#1c1c1c] hover:bg-[#252525] text-zinc-300 hover:text-white px-4 py-2.5 text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={twoFactorBusy || twoFactorCode.length !== 6}
+                          className="rounded-lg bg-red-500/90 hover:bg-red-500 text-white px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                        >
+                          {twoFactorBusy ? "Disabling..." : "Confirm Disable"}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+              </div>
+              </div>
             )}
 
             {/* Section 2: Playback & Player */}

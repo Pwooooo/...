@@ -15,6 +15,8 @@ export interface UserRecord {
   bio?: string;
   country?: string;
   joinedAt?: string;
+  twoFactorEnabled?: boolean;
+  twoFactorSecret?: string;
 }
 
 // Built-in seed users that are always available
