@@ -170,7 +170,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const MAX_DIM = 1200;
+        const MAX_DIM = 900;
         let width = img.width;
         let height = img.height;
 
@@ -187,7 +187,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
         const ctx = canvas.getContext("2d");
         if (ctx) {
           ctx.drawImage(img, 0, 0, width, height);
-          setAttachedImage(canvas.toDataURL("image/jpeg", 0.85));
+          setAttachedImage(canvas.toDataURL("image/jpeg", 0.78));
         } else {
           setAttachedImage(event.target?.result as string);
         }
@@ -231,11 +231,14 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
       }
     }
 
+    const safeAvatar =
+      avatarUrl && avatarUrl.startsWith("data:") && avatarUrl.length > 4096 ? "" : avatarUrl;
+
     const newPost: CommunityPost = {
       id: `cpost-${Date.now()}`,
-      channelHandle: cleanHandle,
+      channelHandle: cleanHandle.toLowerCase(),
       channelName: displayName,
-      channelAvatar: avatarUrl,
+      channelAvatar: safeAvatar,
       content: postText.trim(),
       imageUrl: attachedImage || undefined,
       pollOptions: pollData,
@@ -260,7 +263,16 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
           channelHandle: cleanHandle.toLowerCase(),
           post: newPost,
         }),
-      }).catch(() => {});
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            const err = await res.json().catch(() => null);
+            showToast(err?.error || "Failed to sync post to server");
+          }
+        })
+        .catch(() => {
+          showToast("Failed to sync post to server");
+        });
 
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_community_updated"));
@@ -433,11 +445,15 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
       return;
     }
 
+    const rawCommentAvatar = user.avatarUrl || user.avatar || "";
+    const safeCommentAvatar =
+      rawCommentAvatar.startsWith("data:") && rawCommentAvatar.length > 4096 ? "" : rawCommentAvatar;
+
     const newComment: CommunityComment = {
       id: `comm-${Date.now()}`,
       authorHandle: user.handle,
       authorName: user.name || user.handle,
-      authorAvatar: user.avatarUrl || user.avatar || "",
+      authorAvatar: safeCommentAvatar,
       content: text,
       createdAt: new Date().toISOString(),
       likes: 0,
