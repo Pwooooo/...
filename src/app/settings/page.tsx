@@ -229,6 +229,8 @@ export default function SettingsPage() {
 
     if (typeof window !== "undefined") {
       setSelectedTheme(getSavedTheme());
+      const onThemeChanged = () => setSelectedTheme(getSavedTheme());
+      window.addEventListener("entropy_theme_changed", onThemeChanged);
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab") || params.get("section");
       if (tab && ["profile", "security", "appearance", "playback", "privacy", "notifications"].includes(tab)) {
@@ -246,6 +248,10 @@ export default function SettingsPage() {
         ua: navigator.userAgent || "Web Browser",
         signedInAt: nowLabel,
       });
+
+      return () => {
+        window.removeEventListener("entropy_theme_changed", onThemeChanged);
+      };
     }
   }, []);
 
