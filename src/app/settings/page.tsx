@@ -687,7 +687,7 @@ export default function SettingsPage() {
                         </button>
                         <button
                           type="submit"
-                          className="rounded-lg bg-white text-black hover:bg-zinc-200 px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                          className="rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 text-black px-4 py-2 text-xs font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
                         >
                           Save
                         </button>
@@ -730,9 +730,9 @@ export default function SettingsPage() {
                         type="button"
                         onClick={handleStart2FASetup}
                         disabled={twoFactorBusy}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#ef3340] hover:bg-[#ff3f4c] text-white px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 text-black px-4 py-2 text-xs font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer disabled:opacity-50"
                       >
-                        <ShieldCheck className="h-4 w-4" />
+                        <ShieldCheck className="h-3.5 w-3.5" />
                         <span>
                           {twoFactorBusy ? "Starting..." : "Set up two-factor authentication"}
                         </span>
@@ -807,7 +807,7 @@ export default function SettingsPage() {
                           <button
                             type="submit"
                             disabled={twoFactorBusy || twoFactorCode.length !== 6}
-                            className="rounded-lg bg-white text-black hover:bg-zinc-200 px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                            className="rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 text-black px-4 py-2 text-xs font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer disabled:opacity-40"
                           >
                             {twoFactorBusy ? "Verifying..." : "Verify & Enable"}
                           </button>
@@ -865,7 +865,7 @@ export default function SettingsPage() {
                           <button
                             type="submit"
                             disabled={twoFactorBusy || twoFactorCode.length !== 6}
-                            className="rounded-lg bg-red-500/90 hover:bg-red-500 text-white px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                            className="rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 text-black px-4 py-2 text-xs font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer disabled:opacity-40"
                           >
                             {twoFactorBusy ? "Disabling..." : "Confirm Disable"}
                           </button>
