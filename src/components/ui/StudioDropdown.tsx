@@ -95,7 +95,7 @@ export default function StudioDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2.5 bg-[#181818] hover:bg-[#1e1e1e] border border-white/[0.08] hover:border-white/20 focus:border-white/30 rounded-xl py-2 px-3 text-xs text-zinc-200 font-medium transition-all cursor-pointer shadow-sm active:scale-[0.99] select-none ${buttonClassName}`}
+        className={`w-full flex items-center justify-between gap-2.5 bg-[#181818] hover:bg-[#1e1e1e] border border-white/[0.08] hover:border-white/20 focus:border-white/30 rounded-[4px] py-2 px-3 text-xs text-zinc-200 font-medium transition-all cursor-pointer shadow-sm active:scale-[0.99] select-none ${buttonClassName}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >

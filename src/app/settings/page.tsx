@@ -1107,7 +1107,7 @@ export default function SettingsPage() {
                       onChange={(val) => updateSetting("defaultQuality", val)}
                       options={QUALITY_OPTIONS}
                       align="right"
-                      buttonClassName="bg-[#111111] hover:bg-[#181818] border-white/[0.08] rounded-lg min-w-[164px] py-2 px-3 text-xs text-white shadow-none"
+                      buttonClassName="bg-[#111111] hover:bg-[#181818] border-white/[0.08] rounded-[4px] min-w-[164px] py-2 px-3 text-xs text-white shadow-none"
                       menuClassName="bg-[#111111] rounded-[4px]"
                     />
                   </div>

@@ -10,6 +10,7 @@ import {
   getRegisteredUsers,
 } from "@/lib/user-validation";
 import { syncUserChannelInfo } from "@/lib/video-storage";
+import { applyTheme, getSavedTheme } from "@/lib/theme";
 
 export interface User {
   id: string;
@@ -63,8 +64,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [pendingSignupHandle, setPendingSignupHandle] = useState("");
 
-  // Initialize from localStorage safely
+  // Initialize theme + user from localStorage safely
   useEffect(() => {
+    try {
+      applyTheme(getSavedTheme());
+    } catch {}
+
+    const onStorageTheme = (e: StorageEvent) => {
+      if (e.key === "entropy_theme") {
+        applyTheme(getSavedTheme());
+      }
+    };
+    const mq = window.matchMedia?.("(prefers-color-scheme: light)");
+    const onSchemeChange = () => {
+      if (getSavedTheme() === "system") applyTheme("system");
+    };
+    window.addEventListener("storage", onStorageTheme);
+    mq?.addEventListener?.("change", onSchemeChange);
+
     const syncUser = () => {
       try {
         const saved = localStorage.getItem("entropy_user");
@@ -191,6 +208,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return () => {
         window.removeEventListener("storage", syncUser);
         window.removeEventListener("entropy_user_updated", syncUser);
+        window.removeEventListener("storage", onStorageTheme);
+        mq?.removeEventListener?.("change", onSchemeChange);
       };
     }
   }, []);
