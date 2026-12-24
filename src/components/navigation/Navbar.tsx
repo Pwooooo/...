@@ -396,64 +396,66 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
             {isUserMenuOpen && (
               <div
-                className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] border border-white/[0.08] shadow-2xl z-50 select-none text-white overflow-hidden"
+                className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] border border-white/[0.1] shadow-2xl z-50 select-none text-white overflow-hidden"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Profile header */}
-                <Link
-                  href={`/profile/@${user.handle || "user"}`}
-                  onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-2.5 py-2 border-b border-white/[0.08] hover:bg-white/[0.08] transition-colors cursor-pointer group"
-                >
-                  <div className="h-8 w-8 rounded-full overflow-hidden bg-[#181818] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
-                    {user.avatarUrl && (user.avatarUrl.startsWith("data:video/") || /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
-                      <video
-                        src={user.avatarUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        style={
-                          user.avatarPosition
-                            ? {
-                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                transform: `scale(${user.avatarPosition.zoom})`,
-                              }
-                            : undefined
-                        }
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={user.avatarUrl || "/default-avatar.png"}
-                        alt={user.name || "User"}
-                        style={
-                          user.avatarPosition
-                            ? {
-                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                transform: `scale(${user.avatarPosition.zoom})`,
-                              }
-                            : undefined
-                        }
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                        }}
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0 leading-tight">
-                    <p className={`text-xs font-bold truncate ${getNameColorClass(user.nameColor, "text-white")}`}>{user.name || "User"}</p>
-                    <p className={`text-[11px] truncate ${getNameColorClass(user.nameColor, "text-zinc-400")}`}>@{user.handle || "user"}</p>
-                  </div>
-                </Link>
-
-                <div className="p-0.5 space-y-0">
+                <div className="p-1 border-b border-white/[0.08]">
                   <Link
                     href={`/profile/@${user.handle || "user"}`}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-none hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors cursor-pointer group"
+                  >
+                    <div className="h-8 w-8 rounded-full overflow-hidden bg-[#181818] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+                      {user.avatarUrl && (user.avatarUrl.startsWith("data:video/") || /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
+                        <video
+                          src={user.avatarUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          style={
+                            user.avatarPosition
+                              ? {
+                                  objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                  transform: `scale(${user.avatarPosition.zoom})`,
+                                }
+                              : undefined
+                          }
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={user.avatarUrl || "/default-avatar.png"}
+                          alt={user.name || "User"}
+                          style={
+                            user.avatarPosition
+                              ? {
+                                  objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
+                                  transform: `scale(${user.avatarPosition.zoom})`,
+                                }
+                              : undefined
+                          }
+                          className="h-full w-full object-cover"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                          }}
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 leading-tight">
+                      <p className={`text-xs font-bold truncate ${getNameColorClass(user.nameColor, "text-white")}`}>{user.name || "User"}</p>
+                      <p className={`text-[11px] truncate ${getNameColorClass(user.nameColor, "text-zinc-400")}`}>@{user.handle || "user"}</p>
+                    </div>
+                  </Link>
+                </div>
+
+                <div className="p-1">
+                  <Link
+                    href={`/profile/@${user.handle || "user"}`}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
                   >
                     <User className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Profile</span>
@@ -462,18 +464,18 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href="/settings"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
                   >
                     <Settings className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Settings</span>
                   </Link>
                 </div>
 
-                <div className="border-t border-white/[0.08] p-0.5 space-y-0">
+                <div className="border-t border-white/[0.08] p-1">
                   <Link
                     href="/studio"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
                   >
                     <Tv className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Entropy Studio</span>
@@ -482,7 +484,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href="/notifications"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-white hover:bg-white/[0.08] transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <Bell className="h-3.5 w-3.5 text-zinc-200" />
@@ -496,13 +498,13 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   </Link>
                 </div>
 
-                <div className="border-t border-white/[0.08] p-0.5">
+                <div className="border-t border-white/[0.08] p-1">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] text-[13px] font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Log Out</span>
