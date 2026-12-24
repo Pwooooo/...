@@ -1380,7 +1380,7 @@ function WatchContent() {
 
               {isMoreMenuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-52 rounded-lg bg-[#0c0c0c] border border-white/[0.08] p-1.5 space-y-1 shadow-2xl z-40 animate-in fade-in slide-in-from-top-1 duration-150 select-none"
+                  className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] p-1 shadow-2xl z-40 animate-in fade-in slide-in-from-top-1 duration-150 select-none overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -1388,9 +1388,9 @@ function WatchContent() {
                       setIsMoreMenuOpen(false);
                       showToast("Transcript opened");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors text-left cursor-pointer"
                   >
-                    <FileText className="h-4 w-4 text-zinc-400" />
+                    <FileText className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Show transcript</span>
                   </button>
 
@@ -1399,9 +1399,9 @@ function WatchContent() {
                       setIsMoreMenuOpen(false);
                       showToast("Clip editor opened");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors text-left cursor-pointer"
                   >
-                    <Scissors className="h-4 w-4 text-zinc-400" />
+                    <Scissors className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Clip</span>
                   </button>
 
@@ -1424,22 +1424,20 @@ function WatchContent() {
                         showToast("Could not update playlist");
                       }
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors text-left cursor-pointer"
                   >
-                    <ListPlus className="h-4 w-4 text-zinc-400" />
+                    <ListPlus className="h-3.5 w-3.5 text-zinc-200" />
                     <span>{isSaved ? "Remove from Watch Later" : "Save to Watch Later"}</span>
                   </button>
-
-                  <div className="my-1 border-t border-white/[0.08]" />
 
                   <button
                     onClick={() => {
                       setIsMoreMenuOpen(false);
                       showToast("Report submitted");
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
                   >
-                    <Flag className="h-4 w-4 text-zinc-400" />
+                    <Flag className="h-3.5 w-3.5" />
                     <span>Report</span>
                   </button>
                 </div>

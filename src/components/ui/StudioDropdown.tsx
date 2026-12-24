@@ -121,7 +121,7 @@ export default function StudioDropdown({
             align === "right" ? "right-0" : "left-0"
           } ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
-          } min-w-full w-max max-w-xs z-50 rounded-xl bg-[#141414] border border-white/[0.1] p-1.5 space-y-1 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700 ${menuClassName}`}
+          } min-w-full w-max max-w-xs z-50 rounded-[4px] bg-[#111111] p-1 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700 ${menuClassName}`}
         >
           {normalizedOptions.map((opt) => {
             const isSelected = opt.value === value;
@@ -135,10 +135,10 @@ export default function StudioDropdown({
                   onChange(opt.value);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer text-left ${
+                className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold transition-colors cursor-pointer text-left ${
                   isSelected
-                    ? "bg-white/[0.1] text-white font-semibold"
-                    : "text-zinc-300 hover:bg-[#272727] hover:text-white"
+                    ? "bg-[#1c1c1c] text-white"
+                    : "text-zinc-200 hover:bg-[#1c1c1c] hover:text-white"
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">

@@ -744,40 +744,40 @@ export default function ChannelProfileView({
                         </button>
 
                         {isMenuOpen && (
-                          <div className="absolute right-0 top-full mt-2 w-52 rounded-2xl bg-[#141414] border border-white/[0.08] shadow-2xl p-1.5 z-30 animate-in fade-in zoom-in-95 select-none">
+                          <div className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] shadow-2xl p-1 z-30 animate-in fade-in zoom-in-95 select-none overflow-hidden">
                             <button
                               type="button"
                               onClick={() => {
                                 handleShare();
                                 setIsMenuOpen(false);
                               }}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors cursor-pointer text-left"
+                              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors cursor-pointer text-left"
                             >
-                              <Share2 className="h-4 w-4 text-zinc-400" />
+                              <Share2 className="h-3.5 w-3.5 text-zinc-200" />
                               <span>Copy profile link</span>
                             </button>
                             <Link
                               href="/studio/upload"
                               onClick={() => setIsMenuOpen(false)}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
+                              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                             >
-                              <Plus className="h-4 w-4 text-zinc-400" />
+                              <Plus className="h-3.5 w-3.5 text-zinc-200" />
                               <span>Upload video</span>
                             </Link>
                             <Link
                               href="/studio/videos"
                               onClick={() => setIsMenuOpen(false)}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
+                              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                             >
-                              <Film className="h-4 w-4 text-zinc-400" />
+                              <Film className="h-3.5 w-3.5 text-zinc-200" />
                               <span>Manage videos</span>
                             </Link>
                             <Link
                               href="/settings"
                               onClick={() => setIsMenuOpen(false)}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
+                              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                             >
-                              <Settings className="h-4 w-4 text-zinc-400" />
+                              <Settings className="h-3.5 w-3.5 text-zinc-200" />
                               <span>Settings</span>
                             </Link>
                           </div>

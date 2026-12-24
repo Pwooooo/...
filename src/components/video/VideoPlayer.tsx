@@ -757,11 +757,11 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                     </button>
 
                     {showSettings && (
-                      <div className="absolute right-0 bottom-10 bg-[#111111]/95 backdrop-blur-md border border-white/[0.08] rounded-xl p-1.5 space-y-1 shadow-2xl flex flex-col w-32 z-50">
+                      <div className="absolute right-0 bottom-10 bg-[#111111] rounded-[4px] p-1 shadow-2xl flex flex-col w-32 z-50 overflow-hidden">
                         <button
                           onClick={() => handleQualityChange(-1)}
-                          className={`text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                            currentLevel === -1 ? "bg-white/[0.12] text-white font-semibold" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                          className={`text-left px-2.5 py-1.5 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer ${
+                            currentLevel === -1 ? "bg-[#1c1c1c] text-white" : "text-zinc-300 hover:bg-[#1c1c1c] hover:text-white"
                           }`}
                         >
                           Auto
@@ -770,8 +770,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                           <button
                             key={lvl.id}
                             onClick={() => handleQualityChange(lvl.id)}
-                            className={`text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                              currentLevel === lvl.id ? "bg-white/[0.12] text-white font-semibold" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            className={`text-left px-2.5 py-1.5 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer ${
+                              currentLevel === lvl.id ? "bg-[#1c1c1c] text-white" : "text-zinc-300 hover:bg-[#1c1c1c] hover:text-white"
                             }`}
                           >
                             {lvl.height}p
