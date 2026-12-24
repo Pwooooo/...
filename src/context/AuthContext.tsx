@@ -517,19 +517,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {/* Full-screen Dedicated Auth View */}
       {isAuthModalOpen && (
         <div className="fixed inset-0 z-[90] flex flex-col bg-[#0a0a0a] text-white animate-in fade-in duration-150 overflow-y-auto">
+          {/* Soft Pixel-Art Background */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-45 blur-[1px] scale-[1.02]"
+            style={{ backgroundImage: 'url("/auth-pixel-bg.jpg")' }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#0a0a0a]/60 via-[#0a0a0a]/55 to-[#0a0a0a]/85"
+          />
+
           {/* Single Centered Column */}
-          <div className="relative flex flex-1 flex-col justify-center items-center px-6 sm:px-12 py-12 min-h-screen">
+          <div className="relative z-10 flex flex-1 flex-col justify-center items-center px-6 sm:px-12 py-12 min-h-screen">
             <button
               type="button"
               onClick={closeAuthModal}
-              className="absolute top-5 left-5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="absolute top-5 left-5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium text-zinc-200 hover:text-white bg-black/35 hover:bg-black/55 backdrop-blur-sm transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
               <span>Back</span>
             </button>
 
             <div
-              className="w-full max-w-sm select-none"
+              className="w-full max-w-sm select-none rounded-lg bg-[#0d0d10]/80 backdrop-blur-md p-7 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Logo & Heading */}
