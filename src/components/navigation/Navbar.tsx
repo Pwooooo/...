@@ -405,7 +405,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href={`/profile/@${user.handle || "user"}`}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-none hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors cursor-pointer group"
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-none hover:bg-[#1c1c1c] transition-colors cursor-pointer group"
                   >
                     <div className="h-8 w-8 rounded-full overflow-hidden bg-[#181818] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
                       {user.avatarUrl && (user.avatarUrl.startsWith("data:video/") || /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
@@ -455,7 +455,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href={`/profile/@${user.handle || "user"}`}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                   >
                     <User className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Profile</span>
@@ -464,7 +464,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href="/settings"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                   >
                     <Settings className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Settings</span>
@@ -475,7 +475,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href="/studio"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                   >
                     <Tv className="h-3.5 w-3.5 text-zinc-200" />
                     <span>Entropy Studio</span>
@@ -484,7 +484,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <Link
                     href="/notifications"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-none text-[13px] font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <Bell className="h-3.5 w-3.5 text-zinc-200" />
