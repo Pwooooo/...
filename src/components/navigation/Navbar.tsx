@@ -518,7 +518,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           <button
             type="button"
             onClick={openAuthModal}
-            className="flex items-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition-all cursor-pointer hover:border-white/40"
+            className="flex items-center gap-2 rounded-[4px] bg-[#1b1b1b] hover:bg-[#272727] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer border-0"
           >
             <User className="h-4 w-4" />
             <span>Sign in</span>

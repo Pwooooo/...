@@ -523,7 +523,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           />
 
           <div
-            className="relative w-full max-w-sm rounded-3xl bg-[#141414] border border-white/[0.08] p-6 shadow-2xl text-white z-10 animate-in zoom-in-95 duration-200 select-none"
+            className="relative w-full max-w-sm rounded-lg bg-[#111111] p-6 shadow-2xl text-white z-10 animate-in zoom-in-95 duration-200 select-none border-0"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
