@@ -178,20 +178,22 @@ html[data-theme="light"] [data-no-invert] canvas {
   filter: none;
 }
 
-/* Christmas 2026 Custom Theme */
+/* Christmas 2026 Custom Theme (Blue / Red / Green) */
 html[data-theme="christmas2026"] {
-  --background: #0b120e;
-  --sidebar: #111310;
-  --card: #121c16;
+  --background: #070d14;
+  --sidebar: #091119;
+  --card: #0e1924;
   --border: #ffffff14;
 }
 
 html[data-theme="christmas2026"] body {
-  background-color: #0b120e !important;
-  background-image: url("/christmas-2026-banner.svg");
+  background-color: #070d14 !important;
+  background-image:
+    linear-gradient(180deg, rgba(7, 13, 20, 0.12) 0%, rgba(7, 13, 20, 0.35) 260px, rgba(7, 13, 20, 0.92) 410px, #070d14 480px),
+    url("/christmas-2026-banner.png");
   background-repeat: no-repeat;
   background-position: top center;
-  background-size: 100% 420px;
+  background-size: 100% auto, 100% 480px;
   background-attachment: fixed;
 }
 
@@ -202,14 +204,14 @@ html[data-theme="christmas2026"] .bg-black {
 
 html[data-theme="christmas2026"] .bg-\[\#111111\],
 html[data-theme="christmas2026"] aside {
-  background-color: rgba(14, 17, 14, 0.92) !important;
+  background-color: rgba(9, 17, 25, 0.9) !important;
   backdrop-filter: blur(8px);
 }
 
 html[data-theme="christmas2026"] .bg-\[\#141414\],
 html[data-theme="christmas2026"] .bg-\[\#161616\],
 html[data-theme="christmas2026"] .bg-\[\#181818\] {
-  background-color: rgba(18, 28, 22, 0.88) !important;
+  background-color: rgba(14, 25, 36, 0.88) !important;
 }
 
 

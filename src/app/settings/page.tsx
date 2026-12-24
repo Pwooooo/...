@@ -149,10 +149,10 @@ const THEME_OPTIONS: {
   {
     id: "christmas2026",
     label: "Christmas 2026",
-    sidebarBg: "#0a1b13",
-    mainBg: "#07120d",
-    cardBg: "#10271c",
-    barBg: "#1e3d2d",
+    sidebarBg: "#091119",
+    mainBg: "#070d14",
+    cardBg: "#112030",
+    barBg: "#1d354c",
     border: "rgba(255,255,255,0.09)",
   },
 ];
@@ -1020,12 +1020,21 @@ export default function SettingsPage() {
                           {/* Mini Content */}
                           <div className="flex-1 p-2.5 flex flex-col justify-center gap-2 relative overflow-hidden">
                             {t.id === "christmas2026" && (
-                              <img
-                                src="/christmas-2026-banner.svg"
-                                alt=""
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 top-0 h-[62%] w-full object-cover object-top"
-                              />
+                              <div className="pointer-events-none absolute inset-x-0 top-0 h-[62%] overflow-hidden">
+                                <img
+                                  src="/christmas-2026-banner.png"
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="h-full w-full object-cover object-top"
+                                />
+                                <div
+                                  className="absolute inset-0"
+                                  style={{
+                                    background:
+                                      "linear-gradient(180deg, rgba(7,13,20,0) 40%, rgba(7,13,20,0.92) 100%)",
+                                  }}
+                                />
+                              </div>
                             )}
                             {/* Radio Indicator */}
                             <div
