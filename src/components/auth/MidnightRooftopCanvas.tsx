@@ -21,13 +21,6 @@ interface Cloud {
   color: string;
 }
 
-interface Building {
-  x: number;
-  w: number;
-  h: number;
-  windows: { rx: number; ry: number; phase: number; color: string }[];
-}
-
 interface ShootingStar {
   x: number;
   y: number;
@@ -46,71 +39,42 @@ export default function MidnightRooftopCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Crisp pixel-art internal resolution (scaled smoothly with pixelated rendering)
     const W = 320;
     const H = 180;
     canvas.width = W;
     canvas.height = H;
     ctx.imageSmoothingEnabled = false;
 
-    const horizonY = Math.floor(H * 0.63);
+    const horizonY = Math.floor(H * 0.6);
 
     // Stars
-    const stars: Star[] = Array.from({ length: 68 }, () => ({
+    const stars: Star[] = Array.from({ length: 76 }, () => ({
       x: Math.floor(Math.random() * W),
-      y: Math.floor(Math.random() * (horizonY - 22)),
-      size: Math.random() > 0.85 ? 2 : 1,
+      y: Math.floor(Math.random() * (horizonY - 18)),
+      size: Math.random() > 0.86 ? 2 : 1,
       phase: Math.random() * Math.PI * 2,
-      speed: 1.2 + Math.random() * 2.4,
-      cross: Math.random() > 0.82,
+      speed: 1.1 + Math.random() * 2.2,
+      cross: Math.random() > 0.8,
       color:
-        Math.random() > 0.65
+        Math.random() > 0.6
           ? "#e0f2fe"
-          : Math.random() > 0.45
+          : Math.random() > 0.42
           ? "#f5d0fe"
           : "#fef9c3",
     }));
 
     // Soft drifting pixel clouds
     const clouds: Cloud[] = [
-      { x: 18, y: 42, w: 54, h: 10, speed: 2.2, color: "rgba(139, 92, 166, 0.28)" },
-      { x: 112, y: 58, w: 68, h: 12, speed: 1.6, color: "rgba(96, 125, 179, 0.26)" },
-      { x: 220, y: 34, w: 60, h: 10, speed: 2.0, color: "rgba(167, 139, 250, 0.22)" },
-      { x: 270, y: 68, w: 52, h: 9, speed: 1.4, color: "rgba(125, 211, 252, 0.2)" },
-      { x: 64, y: 80, w: 74, h: 11, speed: 1.1, color: "rgba(196, 181, 253, 0.16)" },
-      { x: 175, y: 84, w: 80, h: 10, speed: 0.9, color: "rgba(147, 197, 253, 0.18)" },
+      { x: 14, y: 38, w: 56, h: 10, speed: 2.0, color: "rgba(139, 92, 166, 0.28)" },
+      { x: 108, y: 54, w: 72, h: 12, speed: 1.5, color: "rgba(96, 125, 179, 0.26)" },
+      { x: 214, y: 30, w: 62, h: 10, speed: 1.8, color: "rgba(167, 139, 250, 0.22)" },
+      { x: 268, y: 66, w: 54, h: 9, speed: 1.3, color: "rgba(125, 211, 252, 0.2)" },
+      { x: 58, y: 78, w: 78, h: 11, speed: 1.0, color: "rgba(196, 181, 253, 0.16)" },
+      { x: 172, y: 80, w: 84, h: 10, speed: 0.85, color: "rgba(147, 197, 253, 0.18)" },
     ];
 
-    // Distant city skyline
-    const buildings: Building[] = [];
-    let bx = 0;
-    while (bx < W + 16) {
-      const bw = 9 + Math.floor(Math.random() * 14);
-      const bh = 12 + Math.floor(Math.random() * 34);
-      const windows: Building["windows"] = [];
-      for (let wy = 4; wy < bh - 4; wy += 5) {
-        for (let wx = 2; wx < bw - 3; wx += 4) {
-          if (Math.random() > 0.56) {
-            windows.push({
-              rx: wx,
-              ry: wy,
-              phase: Math.random() * Math.PI * 2,
-              color:
-                Math.random() > 0.55
-                  ? "#fde68a"
-                  : Math.random() > 0.45
-                  ? "#bae6fd"
-                  : "#f5d0fe",
-            });
-          }
-        }
-      }
-      buildings.push({ x: bx, w: bw, h: bh, windows });
-      bx += bw + (Math.random() > 0.72 ? 2 : 0);
-    }
-
     let shootingStar: ShootingStar | null = null;
-    let nextShootTimer = 3.5;
+    let nextShootTimer = 3.2;
 
     let mouseX = 0;
     let mouseY = 0;
@@ -135,13 +99,13 @@ export default function MidnightRooftopCanvas() {
     };
 
     const drawCat = (cx: number, cy: number, time: number) => {
-      // Gently swaying tail
-      const sway = Math.round(Math.sin(time * 2.1) * 2);
-      ctx.fillStyle = "#08070d";
+      // Gently swaying tail hanging slightly off the dock edge
+      const sway = Math.round(Math.sin(time * 2.0) * 1.8);
+      ctx.fillStyle = "#09080f";
       ctx.fillRect(cx + 8, cy - 3, 4, 2);
       ctx.fillRect(cx + 11, cy - 5 + Math.floor(sway * 0.4), 3, 2);
-      ctx.fillRect(cx + 13 + sway, cy - 8, 2, 4);
-      ctx.fillRect(cx + 13 + sway, cy - 10, 2, 2);
+      ctx.fillRect(cx + 12 + sway, cy - 8, 2, 4);
+      ctx.fillRect(cx + 12 + sway, cy - 10, 2, 2);
 
       // Seated body
       ctx.fillRect(cx + 1, cy - 10, 8, 10);
@@ -165,7 +129,6 @@ export default function MidnightRooftopCanvas() {
         ctx.fillStyle = "#f0f9ff";
         ctx.fillRect(cx + 2, cy - 16, 2, 3);
         ctx.fillRect(cx + 6, cy - 16, 2, 3);
-        // Tiny icy-blue eye highlight
         ctx.fillStyle = "#bae6fd";
         ctx.fillRect(cx + 2, cy - 16, 1, 1);
         ctx.fillRect(cx + 6, cy - 16, 1, 1);
@@ -183,25 +146,17 @@ export default function MidnightRooftopCanvas() {
 
       const pxSky = Math.round(mouseX * -2);
       const pySky = Math.round(mouseY * -1);
-      const pxCity = Math.round(mouseX * -4);
-      const pxRoof = Math.round(mouseX * -7);
+      const pxDock = Math.round(mouseX * -6);
 
-      // 1. Twilight sky bands (stepped pixel-art feel)
-      const bands = [
-        "#121329",
-        "#191938",
-        "#211e45",
-        "#2b2452",
-        "#372b5e",
-        "#483469",
-        "#5d3e73",
-        "#6f4e80",
-      ];
-      const bandH = Math.ceil(horizonY / bands.length);
-      bands.forEach((col, i) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(0, i * bandH, W, bandH + 1);
-      });
+      // 1. Smooth twilight sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, "#101228");
+      skyGrad.addColorStop(0.32, "#1c1a40");
+      skyGrad.addColorStop(0.66, "#372b5e");
+      skyGrad.addColorStop(0.88, "#5c3f73");
+      skyGrad.addColorStop(1, "#7b5387");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, horizonY + 1);
 
       // 2. Twinkling pixel stars
       for (const s of stars) {
@@ -225,7 +180,7 @@ export default function MidnightRooftopCanvas() {
       if (!shootingStar && nextShootTimer <= 0) {
         shootingStar = {
           x: 40 + Math.random() * 190,
-          y: 10 + Math.random() * 35,
+          y: 10 + Math.random() * 32,
           vx: 110 + Math.random() * 55,
           vy: 38 + Math.random() * 24,
           life: 0,
@@ -255,20 +210,19 @@ export default function MidnightRooftopCanvas() {
       }
 
       // 4. Crescent moon with soft pixel halo
-      const moonX = 236 + pxSky;
+      const moonX = 232 + pxSky;
       const moonY = 34 + pySky;
-      ctx.fillStyle = "rgba(224, 242, 254, 0.08)";
-      ctx.fillRect(moonX - 18, moonY - 14, 36, 28);
-      ctx.fillRect(moonX - 14, moonY - 18, 28, 36);
-      ctx.fillStyle = "rgba(224, 242, 254, 0.14)";
-      ctx.fillRect(moonX - 13, moonY - 11, 26, 22);
-      ctx.fillRect(moonX - 11, moonY - 13, 22, 26);
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 34);
+      moonGlow.addColorStop(0, "rgba(224, 242, 254, 0.32)");
+      moonGlow.addColorStop(0.5, "rgba(186, 230, 253, 0.12)");
+      moonGlow.addColorStop(1, "rgba(186, 230, 253, 0)");
+      ctx.fillStyle = moonGlow;
+      ctx.fillRect(moonX - 36, moonY - 36, 72, 72);
 
       ctx.fillStyle = "#f0f9ff";
       for (let dy = -9; dy <= 9; dy++) {
         for (let dx = -9; dx <= 9; dx++) {
           if (dx * dx + dy * dy <= 82) {
-            // Carve crescent shadow
             const cx = dx - 4;
             const cy = dy + 2;
             if (cx * cx + cy * cy > 62) {
@@ -278,83 +232,118 @@ export default function MidnightRooftopCanvas() {
         }
       }
 
-      // 5. Drifting pixel clouds
+      // 5. Drifting soft pixel clouds
       for (const c of clouds) {
         c.x += c.speed * dt;
         if (c.x > W + 10) c.x = -c.w - 10;
         drawCloud(c.x + pxSky * 1.3, c.y + pySky, c.w, c.h, c.color);
       }
 
-      // 6. Distant city skyline
-      for (const b of buildings) {
-        const x = b.x + pxCity;
-        const y = horizonY - b.h;
-        ctx.fillStyle = "#17142b";
-        ctx.fillRect(x, y, b.w, b.h);
-        for (const win of b.windows) {
-          const on = Math.sin(t * 0.45 + win.phase) > -0.6;
-          if (on) {
-            ctx.fillStyle = win.color;
-            ctx.globalAlpha = 0.55 + (Math.sin(t * 1.3 + win.phase) * 0.5 + 0.5) * 0.35;
-            ctx.fillRect(x + win.rx, y + win.ry, 2, 2);
-          }
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      // 7. Calm water reflection with gentle horizontal ripple
-      const waterBands = ["#2a2346", "#221d3b", "#1c1831", "#161327", "#110f20", "#0c0b16"];
+      // 6. Silky smooth calm water gradient (no chunky steps!)
       const wh = H - horizonY;
-      const wBandH = Math.ceil(wh / waterBands.length);
-      waterBands.forEach((col, i) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(0, horizonY + i * wBandH, W, wBandH + 1);
-      });
+      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      waterGrad.addColorStop(0, "#624878");
+      waterGrad.addColorStop(0.16, "#42325f");
+      waterGrad.addColorStop(0.42, "#242042");
+      waterGrad.addColorStop(0.74, "#151329");
+      waterGrad.addColorStop(1, "#0b0b18");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, horizonY, W, wh);
 
-      // Shimmering moon reflection column
-      for (let ry = 2; ry < wh - 10; ry += 3) {
-        const shift = Math.round(Math.sin(t * 1.8 + ry * 0.35) * 3);
-        const rw = Math.max(4, 18 - Math.floor(ry * 0.2));
-        ctx.fillStyle = "rgba(224, 242, 254, 0.16)";
-        ctx.fillRect(moonX - Math.floor(rw / 2) + shift, horizonY + ry, rw, 1);
+      // Soft ambient moon glow spilled on the water
+      const waterMoonGlow = ctx.createRadialGradient(
+        moonX,
+        horizonY + 8,
+        2,
+        moonX,
+        horizonY + 18,
+        70
+      );
+      waterMoonGlow.addColorStop(0, "rgba(224, 242, 254, 0.24)");
+      waterMoonGlow.addColorStop(0.45, "rgba(186, 230, 253, 0.08)");
+      waterMoonGlow.addColorStop(1, "rgba(186, 230, 253, 0)");
+      ctx.fillStyle = waterMoonGlow;
+      ctx.fillRect(moonX - 80, horizonY, 160, wh);
+
+      // Smooth gently rippling moon reflection lines
+      for (let ry = 1; ry < wh - 4; ry += 2) {
+        const wave = Math.sin(t * 1.45 + ry * 0.28) * (1.2 + ry * 0.025);
+        const rw = Math.max(5, 22 - Math.floor(ry * 0.24) + Math.round(Math.sin(t * 2.1 + ry * 0.5) * 2));
+        const alpha = Math.max(0.02, 0.22 - ry * 0.0028);
+        ctx.fillStyle = `rgba(232, 246, 255, ${alpha.toFixed(3)})`;
+        ctx.fillRect(Math.round(moonX - rw / 2 + wave), horizonY + ry, rw, 1);
       }
 
-      // Subtle reflected city window glints
-      for (const b of buildings) {
-        const x = b.x + pxCity;
-        for (const win of b.windows) {
-          if (win.ry % 10 !== 4) continue;
-          const ry = Math.floor(win.ry * 0.7) + 3;
-          if (horizonY + ry >= H - 2) continue;
-          const ripple = Math.round(Math.sin(t * 2.1 + win.phase + ry * 0.4) * 1.5);
-          ctx.fillStyle = win.color;
-          ctx.globalAlpha = 0.22;
-          ctx.fillRect(x + win.rx + ripple, horizonY + ry, 3, 1);
-        }
+      // Soft horizon mist seam
+      const mist = ctx.createLinearGradient(0, horizonY - 5, 0, horizonY + 6);
+      mist.addColorStop(0, "rgba(216, 180, 254, 0)");
+      mist.addColorStop(0.5, "rgba(216, 180, 254, 0.22)");
+      mist.addColorStop(1, "rgba(216, 180, 254, 0)");
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, horizonY - 5, W, 11);
+
+      // 7. Quiet wooden pixel dock extending into the lake
+      const dockY = H - 30;
+      const dockEndX = 114 + pxDock;
+
+      // Support pilings extending into water + soft reflections
+      const pilings = [22 + pxDock, 60 + pxDock, 98 + pxDock];
+      for (const p of pilings) {
+        ctx.fillStyle = "#120f1c";
+        ctx.fillRect(p, dockY + 4, 6, 26);
+        // Subtle water shimmer reflection under each piling
+        ctx.fillStyle = "rgba(10, 10, 22, 0.4)";
+        ctx.fillRect(p + 1, dockY + 26, 4, 8);
       }
-      ctx.globalAlpha = 1;
 
-      // Horizon highlight line
-      ctx.fillStyle = "rgba(216, 180, 254, 0.24)";
-      ctx.fillRect(0, horizonY, W, 1);
+      // Dock deck planks
+      ctx.fillStyle = "#261d2e";
+      ctx.fillRect(0, dockY, dockEndX, 6);
+      ctx.fillStyle = "#191321";
+      ctx.fillRect(0, dockY + 4, dockEndX, 3);
+      // Individual wooden plank highlights
+      for (let x = 2 + pxDock % 10; x < dockEndX - 2; x += 10) {
+        ctx.fillStyle = "#3b2c42";
+        ctx.fillRect(x, dockY, 8, 1);
+        ctx.fillStyle = "#140f1b";
+        ctx.fillRect(x + 8, dockY, 1, 5);
+      }
 
-      // 8. Foreground quiet rooftop silhouette + Entropy black cat mascot
-      const roofY = H - 22;
-      ctx.fillStyle = "#08070d";
-      ctx.fillRect(0, roofY, 128 + pxRoof, 24);
-      ctx.fillRect(108 + pxRoof, roofY + 6, 36, 18);
-      // Small rooftop railing / antenna
-      ctx.fillStyle = "#141122";
-      ctx.fillRect(0, roofY - 1, 128 + pxRoof, 1);
-      ctx.fillStyle = "#08070d";
-      ctx.fillRect(18 + pxRoof, roofY - 18, 2, 18);
-      ctx.fillRect(14 + pxRoof, roofY - 14, 10, 1);
-      // Blinking antenna light
-      ctx.fillStyle = Math.sin(t * 2.2) > 0 ? "#f87171" : "#7f1d1d";
-      ctx.fillRect(18 + pxRoof, roofY - 19, 2, 2);
+      // Little warm glowing lantern post on the dock
+      const lanX = 46 + pxDock;
+      const lanTopY = dockY - 22;
+      const lanternPulse = 0.85 + Math.sin(t * 2.6) * 0.15;
 
-      // Entropy Black Cat Mascot watching the city
-      drawCat(78 + pxRoof, roofY, t);
+      // Warm radial glow around lantern
+      const lanGlow = ctx.createRadialGradient(lanX + 1, lanTopY + 3, 1, lanX + 1, lanTopY + 3, 28);
+      lanGlow.addColorStop(0, `rgba(253, 230, 138, ${(0.34 * lanternPulse).toFixed(3)})`);
+      lanGlow.addColorStop(0.5, `rgba(251, 191, 36, ${(0.1 * lanternPulse).toFixed(3)})`);
+      lanGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = lanGlow;
+      ctx.fillRect(lanX - 28, lanTopY - 26, 58, 58);
+
+      // Soft golden reflection on water below lantern
+      for (let ry = 10; ry < 28; ry += 3) {
+        const shift = Math.round(Math.sin(t * 1.9 + ry * 0.4) * 1.5);
+        ctx.fillStyle = `rgba(253, 224, 71, ${(0.16 * lanternPulse * (1 - ry / 32)).toFixed(3)})`;
+        ctx.fillRect(lanX - 5 + shift, dockY + ry, 12, 1);
+      }
+
+      // Post & lantern box
+      ctx.fillStyle = "#120f1c";
+      ctx.fillRect(lanX, lanTopY, 2, 22);
+      ctx.fillRect(lanX - 1, lanTopY, 6, 1);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(lanX + 3, lanTopY + 2, 3, 4);
+      ctx.fillStyle = "#fffbeb";
+      ctx.fillRect(lanX + 4, lanTopY + 3, 1, 2);
+
+      // Warm edge light on dock planks beneath lantern
+      ctx.fillStyle = `rgba(253, 230, 138, ${(0.18 * lanternPulse).toFixed(3)})`;
+      ctx.fillRect(lanX - 14, dockY, 32, 1);
+
+      // 8. Entropy Black Cat Mascot sitting peacefully at the end of the dock
+      drawCat(90 + pxDock, dockY, t);
 
       rafId = requestAnimationFrame(tick);
     };
