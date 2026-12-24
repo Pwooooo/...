@@ -1057,7 +1057,7 @@ export default function GlobalNewsPage() {
                         options={FORUM_CATEGORIES.map((cat) => cat.name)}
                         className="w-full"
                         buttonClassName="!bg-[#0a0a0a] hover:!bg-[#121212] !border-white/[0.08] !rounded-lg py-2 px-3 text-xs text-white shadow-none"
-                        menuClassName="!w-full !max-w-none !bg-[#111111] !rounded-[4px]"
+                        menuClassName="w-full max-w-none bg-[#111111] rounded-[4px]"
                       />
                     </div>
 
@@ -1073,7 +1073,7 @@ export default function GlobalNewsPage() {
                         }
                         className="w-full"
                         buttonClassName="!bg-[#0a0a0a] hover:!bg-[#121212] !border-white/[0.08] !rounded-lg py-2 px-3 text-xs text-white shadow-none"
-                        menuClassName="!w-full !max-w-none !bg-[#111111] !rounded-[4px]"
+                        menuClassName="w-full max-w-none bg-[#111111] rounded-[4px]"
                       />
                     </div>
                   </div>

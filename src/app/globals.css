@@ -228,11 +228,13 @@ html[data-theme="christmas2026"] aside {
 /* Harmonize EVERY dark gray surface (audited across src/) to cohesive midnight blue-slate */
 html[data-theme="christmas2026"] .bg-\[\#111111\],
 html[data-theme="christmas2026"] .\!bg-\[\#111111\],
+html[data-theme="christmas2026"] [role="listbox"],
+html[data-theme="christmas2026"] [aria-haspopup="listbox"],
 html[data-theme="christmas2026"] .bg-\[\#0c0c0c\],
 html[data-theme="christmas2026"] .\!bg-\[\#0c0c0c\],
 html[data-theme="christmas2026"] .bg-\[\#0f0f0f\],
 html[data-theme="christmas2026"] .\!bg-\[\#0f0f0f\] {
-  background-color: rgba(11, 23, 38, 0.92) !important;
+  background-color: rgba(11, 23, 38, 0.94) !important;
   border-color: rgba(147, 197, 253, 0.14) !important;
 }
 
