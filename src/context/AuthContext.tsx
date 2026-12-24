@@ -12,6 +12,7 @@ import {
 import { syncUserChannelInfo } from "@/lib/video-storage";
 import { applyTheme, getSavedTheme } from "@/lib/theme";
 import ChristmasGiftModal from "@/components/modals/ChristmasGiftModal";
+import MidnightRooftopCanvas from "@/components/auth/MidnightRooftopCanvas";
 
 export interface User {
   id: string;
@@ -517,15 +518,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {/* Full-screen Dedicated Auth View */}
       {isAuthModalOpen && (
         <div className="fixed inset-0 z-[90] flex flex-col bg-[#0a0a0a] text-white animate-in fade-in duration-150 overflow-y-auto">
-          {/* Soft Pixel-Art Background */}
+          {/* Live Animated Midnight Rooftop Cat Pixel Background */}
+          <MidnightRooftopCanvas />
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-45 blur-[1px] scale-[1.02]"
-            style={{ backgroundImage: 'url("/auth-pixel-bg.jpg")' }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#0a0a0a]/60 via-[#0a0a0a]/55 to-[#0a0a0a]/85"
+            className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#0a0a0a]/20 via-[#0a0a0a]/30 to-[#0a0a0a]/55"
           />
 
           {/* Single Centered Column */}
