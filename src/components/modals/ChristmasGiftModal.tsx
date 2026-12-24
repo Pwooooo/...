@@ -70,10 +70,14 @@ export default function ChristmasGiftModal() {
           <X className="h-4 w-4" />
         </button>
 
-        {/* Gift Icon */}
-        <div className="relative mx-auto mb-4 h-16 w-16 rounded-2xl bg-sky-400/15 flex items-center justify-center shadow-[0_0_32px_rgba(125,211,252,0.3)]">
-          <Gift className="h-8 w-8 text-sky-200" />
-          <Snowflake className="absolute -top-1.5 -right-1.5 h-5 w-5 text-white animate-pulse" />
+        {/* Custom Gift Icon */}
+        <div className="relative mx-auto mb-3 h-24 w-24 flex items-center justify-center">
+          <img
+            src="/christmas-gift.png"
+            alt="Christmas Gift"
+            draggable={false}
+            className="h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(125,211,252,0.35)] select-none"
+          />
         </div>
 
         <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-sky-300 mb-1">
