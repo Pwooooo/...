@@ -57,6 +57,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [handleManuallyEdited, setHandleManuallyEdited] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [verificationStep, setVerificationStep] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [isSendingCode, setIsSendingCode] = useState(false);
+  const [pendingSignupHandle, setPendingSignupHandle] = useState("");
 
   // Initialize from localStorage safely
   useEffect(() => {
@@ -312,13 +316,75 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setNameInput("");
     setHandleInput("");
     setHandleManuallyEdited(false);
+    setVerificationStep(false);
+    setVerificationCode("");
+    setIsSendingCode(false);
+    setPendingSignupHandle("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const sendSignupCode = async (email: string) => {
+    setIsSendingCode(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/auth/send-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setAuthError(data?.error || "Could not send verification email.");
+        return false;
+      }
+      showToast(`Verification code sent to ${email}`);
+      return true;
+    } catch {
+      setAuthError("Network error while sending verification email.");
+      return false;
+    } finally {
+      setIsSendingCode(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
 
     if (authMode === "signup") {
+      if (verificationStep) {
+        const cleanCode = verificationCode.trim();
+        if (!/^\d{6}$/.test(cleanCode)) {
+          setAuthError("Please enter the 6-digit verification code.");
+          return;
+        }
+        setIsSendingCode(true);
+        try {
+          const res = await fetch("/api/auth/verify-code", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: emailInput.trim(), code: cleanCode }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data?.success) {
+            setAuthError(data?.error || "Invalid verification code.");
+            return;
+          }
+          login({
+            id: `u-${Date.now()}`,
+            name: nameInput.trim(),
+            email: emailInput.trim(),
+            handle: pendingSignupHandle || handleInput.replace(/^@/, "").trim().toLowerCase(),
+            avatarUrl: "",
+            avatar: "",
+          });
+        } catch {
+          setAuthError("Network error verifying code.");
+        } finally {
+          setIsSendingCode(false);
+        }
+        return;
+      }
+
       const nameVal = validateDisplayName(nameInput);
       if (!nameVal.valid) {
         setAuthError(nameVal.error || "Display name must be 3–20 characters.");
@@ -336,14 +402,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      login({
-        id: `u-${Date.now()}`,
-        name: nameInput.trim(),
-        email: emailInput.trim(),
-        handle: handleVal.cleanHandle!,
-        avatarUrl: "",
-        avatar: "",
-      });
+      setPendingSignupHandle(handleVal.cleanHandle!);
+      const sent = await sendSignupCode(emailInput.trim());
+      if (sent) {
+        setVerificationStep(true);
+      }
     } else {
       if (!emailInput.trim()) return;
       const cleanLogin = emailInput.trim().toLowerCase().replace(/^@/, "");
@@ -565,12 +628,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer mt-2"
-              >
-                {authMode === "signin" ? "Sign In" : "Create Account"}
-              </button>
+              {verificationStep && authMode === "signup" ? (
+                <div className="space-y-3">
+                  <p className="text-xs text-zinc-400 leading-relaxed text-center">
+                    We sent a 6-digit verification code to{" "}
+                    <span className="text-white font-semibold">{emailInput}</span>.
+                  </p>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    placeholder="000000"
+                    value={verificationCode}
+                    onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-4 py-3 text-center text-lg font-bold tracking-[0.5em] text-white placeholder-zinc-600 outline-none focus:border-white/20 transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSendingCode || verificationCode.length !== 6}
+                    className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-40"
+                  >
+                    {isSendingCode ? "Verifying..." : "Verify & Create Account"}
+                  </button>
+                  <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerificationStep(false);
+                        setVerificationCode("");
+                        setAuthError(null);
+                      }}
+                      className="hover:text-white cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSendingCode}
+                      onClick={() => sendSignupCode(emailInput.trim())}
+                      className="hover:text-white cursor-pointer disabled:opacity-40"
+                    >
+                      Resend code
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="submit"
+                    disabled={isSendingCode}
+                    className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer mt-2 disabled:opacity-40"
+                  >
+                    {authMode === "signin"
+                      ? "Sign In"
+                      : isSendingCode
+                      ? "Sending code..."
+                      : "Create Account"}
+                  </button>
+                </>
+              )}
             </form>
 
             {/* Toggle Mode Footer */}
