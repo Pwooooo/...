@@ -35,7 +35,7 @@ import { getAllCombinedVideos, fetchServerVideos, isUserVideoOwner } from "@/lib
 import VerifiedBadge from "@/components/common/VerifiedBadge";
 import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 import { AVATAR_DECORATIONS } from "@/lib/decorations";
-import { getNameColorClass } from "@/lib/name-colors";
+import { getNameColorClass, NAME_COLORS } from "@/lib/name-colors";
 import MediaPositionModal, { MediaPosition } from "@/components/channel/MediaPositionModal";
 import { formatSubscribers } from "@/lib/utils";
 import {
@@ -72,6 +72,7 @@ export default function ChannelProfileView({
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isNameColorOpen, setIsNameColorOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editName, setEditName] = useState("");
@@ -692,24 +693,46 @@ export default function ChannelProfileView({
                   )}
 
                   {/* Name and Handle */}
-                  <div className="pb-1 sm:pb-2">
+                  <div className="pb-1 sm:pb-2 relative">
                     <div className="flex items-center gap-2">
-                      <h1 className={`text-xl sm:text-2xl font-bold tracking-tight leading-tight ${getNameColorClass(channel.nameColor, "text-white")}`}>
-                        {channel.displayName}
-                      </h1>
+                      {isOwnProfile ? (
+                        <button
+                          type="button"
+                          onClick={() => setIsNameColorOpen((v) => !v)}
+                          title="Change name color"
+                          className={`text-xl sm:text-2xl font-bold tracking-tight leading-tight cursor-pointer hover:opacity-85 transition-opacity text-left ${getNameColorClass(channel.nameColor, "text-white")}`}
+                        >
+                          {channel.displayName}
+                        </button>
+                      ) : (
+                        <h1 className={`text-xl sm:text-2xl font-bold tracking-tight leading-tight ${getNameColorClass(channel.nameColor, "text-white")}`}>
+                          {channel.displayName}
+                        </h1>
+                      )}
                       <VerifiedBadge
                         subscribersCount={(channel.subscribersCount || 0) + (isSubscribed ? 1 : 0)}
                         className="h-5 w-5"
                       />
                     </div>
                     <p className="text-xs sm:text-sm text-zinc-400 font-normal mt-0.5 flex flex-wrap items-center gap-1.5">
-                      <Link
-                        href={`/profile/@${channel.handle}`}
-                        className={`font-semibold hover:underline cursor-pointer ${getNameColorClass(channel.nameColor, "text-white")}`}
-                        title="Channel handle"
-                      >
-                        @{channel.handle}
-                      </Link>
+                      {isOwnProfile ? (
+                        <button
+                          type="button"
+                          onClick={() => setIsNameColorOpen((v) => !v)}
+                          title="Change name color"
+                          className={`font-semibold hover:underline cursor-pointer ${getNameColorClass(channel.nameColor, "text-white")}`}
+                        >
+                          @{channel.handle}
+                        </button>
+                      ) : (
+                        <Link
+                          href={`/profile/@${channel.handle}`}
+                          className={`font-semibold hover:underline cursor-pointer ${getNameColorClass(channel.nameColor, "text-white")}`}
+                          title="Channel handle"
+                        >
+                          @{channel.handle}
+                        </Link>
+                      )}
                       <span className="text-zinc-600">•</span>
                       <span>
                         {formatSubscribers((channel.subscribersCount || 0) + (isSubscribed ? 1 : 0))}
@@ -717,6 +740,60 @@ export default function ChannelProfileView({
                       <span className="text-zinc-600">•</span>
                       <span>{channelVideos.length} {channelVideos.length === 1 ? "video" : "videos"}</span>
                     </p>
+
+                    {isOwnProfile && isNameColorOpen && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setIsNameColorOpen(false)}
+                          aria-hidden="true"
+                        />
+                        <div className="absolute left-0 top-full mt-2 z-50 w-56 rounded-[4px] bg-[#111111] shadow-2xl p-1.5 space-y-0.5 max-h-72 overflow-y-auto select-none">
+                          <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                            Name Color
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateUser({ nameColor: "" });
+                              setIsNameColorOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer transition-colors ${
+                              !channel.nameColor
+                                ? "bg-[#1c1c1c] text-white"
+                                : "text-zinc-300 hover:bg-[#1c1c1c] hover:text-white"
+                            }`}
+                          >
+                            <span>Default White</span>
+                            <span className="h-3.5 w-3.5 rounded-full bg-white flex-shrink-0" />
+                          </button>
+                          {NAME_COLORS.map((nc) => {
+                            const active = channel.nameColor === nc.id;
+                            return (
+                              <button
+                                key={nc.id}
+                                type="button"
+                                onClick={() => {
+                                  updateUser({ nameColor: nc.id });
+                                  setIsNameColorOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer transition-colors ${
+                                  active
+                                    ? "bg-[#1c1c1c] text-white"
+                                    : "text-zinc-300 hover:bg-[#1c1c1c] hover:text-white"
+                                }`}
+                              >
+                                <span className={`truncate ${nc.textClass}`}>{nc.title}</span>
+                                <span
+                                  className="h-3.5 w-3.5 rounded-full flex-shrink-0"
+                                  style={{ background: nc.swatchStyle }}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
