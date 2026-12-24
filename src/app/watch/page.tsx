@@ -1060,7 +1060,7 @@ function WatchContent() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="text-sky-400 hover:text-sky-300 hover:underline font-medium tabular-nums cursor-pointer"
+          className="text-white hover:text-zinc-300 hover:underline font-semibold tabular-nums cursor-pointer"
         >
           {seg.label}
         </button>
@@ -2127,7 +2127,7 @@ function WatchContent() {
                       <p className="text-xs font-semibold text-white line-clamp-2 leading-snug">
                         {ch.title}
                       </p>
-                      <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[11px] font-medium tabular-nums">
+                      <span className="inline-block mt-0.5 text-[11px] font-medium text-white/80 tabular-nums">
                         {formatDuration(ch.seconds)}
                       </span>
                     </div>
