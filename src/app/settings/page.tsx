@@ -1020,7 +1020,7 @@ export default function SettingsPage() {
                           {/* Mini Content */}
                           <div className="flex-1 p-2.5 flex flex-col justify-center gap-2 relative overflow-hidden">
                             {t.id === "christmas2026" && (
-                              <div className="pointer-events-none absolute inset-x-0 top-0 h-[62%] overflow-hidden">
+                              <div className="pointer-events-none absolute inset-x-0 top-0 h-[66%] overflow-hidden">
                                 <img
                                   src="/christmas-2026-banner.png"
                                   alt=""
@@ -1031,7 +1031,7 @@ export default function SettingsPage() {
                                   className="absolute inset-0"
                                   style={{
                                     background:
-                                      "linear-gradient(180deg, rgba(7,13,20,0) 40%, rgba(7,13,20,0.92) 100%)",
+                                      "linear-gradient(180deg, rgba(7,13,20,0) 28%, rgba(7,13,20,0.45) 62%, #070d14 100%)",
                                   }}
                                 />
                               </div>

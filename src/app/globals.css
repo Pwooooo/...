@@ -189,29 +189,43 @@ html[data-theme="christmas2026"] {
 html[data-theme="christmas2026"] body {
   background-color: #070d14 !important;
   background-image:
-    linear-gradient(180deg, rgba(7, 13, 20, 0.12) 0%, rgba(7, 13, 20, 0.35) 260px, rgba(7, 13, 20, 0.92) 410px, #070d14 480px),
+    linear-gradient(180deg, rgba(7, 13, 20, 0.06) 0%, rgba(7, 13, 20, 0.18) 260px, rgba(7, 13, 20, 0.72) 410px, #070d14 520px),
     url("/christmas-2026-banner.png");
   background-repeat: no-repeat;
   background-position: top center;
-  background-size: 100% auto, 100% 480px;
+  background-size: 100% 520px, 100% 520px;
   background-attachment: fixed;
 }
 
 html[data-theme="christmas2026"] .bg-\[\#0a0a0a\],
-html[data-theme="christmas2026"] .bg-black {
+html[data-theme="christmas2026"] .bg-black,
+html[data-theme="christmas2026"] header,
+html[data-theme="christmas2026"] main,
+html[data-theme="christmas2026"] nav {
   background-color: transparent !important;
 }
 
-html[data-theme="christmas2026"] .bg-\[\#111111\],
+html[data-theme="christmas2026"] header,
+html[data-theme="christmas2026"] .bg-\[\#0a0a0a\]\/95,
+html[data-theme="christmas2026"] .bg-\[\#0a0a0a\]\/90,
+html[data-theme="christmas2026"] .bg-\[\#0a0a0a\]\/80,
+html[data-theme="christmas2026"] .bg-\[\#111111\]\/95,
+html[data-theme="christmas2026"] .bg-\[\#111111\]\/90,
+html[data-theme="christmas2026"] .bg-\[\#111111\]\/80 {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  border-color: transparent !important;
+}
+
 html[data-theme="christmas2026"] aside {
-  background-color: rgba(9, 17, 25, 0.9) !important;
+  background-color: rgba(9, 17, 25, 0.92) !important;
   backdrop-filter: blur(8px);
 }
 
 html[data-theme="christmas2026"] .bg-\[\#141414\],
 html[data-theme="christmas2026"] .bg-\[\#161616\],
 html[data-theme="christmas2026"] .bg-\[\#181818\] {
-  background-color: rgba(14, 25, 36, 0.88) !important;
+  background-color: rgba(14, 25, 36, 0.84) !important;
 }
 
 
