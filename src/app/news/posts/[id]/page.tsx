@@ -21,6 +21,15 @@ import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay
 import { getNameColorClass } from "@/lib/name-colors";
 import { formatDistanceToNow } from "date-fns";
 
+interface LiveUserInfo {
+  handle: string;
+  name?: string;
+  avatarUrl?: string;
+  avatar?: string;
+  avatarDecoration?: string;
+  nameColor?: string;
+}
+
 function renderInlineMarkdown(text: string, keyPrefix: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, i) => {
@@ -119,6 +128,7 @@ export default function ForumPostDetailPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const [disliked, setDisliked] = useState(false);
+  const [usersByHandle, setUsersByHandle] = useState<Record<string, LiveUserInfo>>({});
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -148,6 +158,20 @@ export default function ForumPostDetailPage() {
       const foundLocal = Array.isArray(localList) ? resolveFromList(localList) : null;
       if (foundLocal) setPost(foundLocal);
     } catch {}
+
+    fetch("/api/users", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.users)) {
+          const map: Record<string, LiveUserInfo> = {};
+          data.users.forEach((u: LiveUserInfo) => {
+            const h = (u.handle || "").replace(/^@/, "").trim().toLowerCase();
+            if (h) map[h] = u;
+          });
+          setUsersByHandle(map);
+        }
+      })
+      .catch(() => {});
 
     fetch("/api/forum", { cache: "no-store" })
       .then((r) => r.json())
@@ -293,32 +317,47 @@ export default function ForumPostDetailPage() {
             ) : (
               <>
                 <article className="rounded-xl bg-[#111111] p-6 space-y-4">
+                  {(() => {
+                    const h = (post.channelHandle || "creator").replace(/^@/, "").toLowerCase();
+                    const liveAuthor = usersByHandle[h];
+                    const authorAvatar =
+                      liveAuthor?.avatarUrl ||
+                      liveAuthor?.avatar ||
+                      post.channelAvatar ||
+                      "/default-avatar.png";
+                    const authorName = liveAuthor?.name || post.channelName || post.channelHandle;
+                    const authorDecoration = liveAuthor?.avatarDecoration;
+                    const authorNameColor = liveAuthor?.nameColor;
+
+                    return (
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <Link
-                        href={`/@${(post.channelHandle || "creator").replace(/^@/, "")}`}
-                        className="relative h-10 w-10 rounded-full overflow-hidden bg-[#181818] shrink-0"
+                        href={`/@${h}`}
+                        className="relative h-10 w-10 rounded-full shrink-0"
                       >
-                        <img
-                          src={post.channelAvatar || "/default-avatar.png"}
-                          alt={post.channelName || "Creator"}
-                          className="h-full w-full object-cover"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                          }}
-                        />
-                        <AvatarDecorationOverlay />
+                        <div className="h-full w-full rounded-full overflow-hidden bg-[#181818]">
+                          <img
+                            src={authorAvatar}
+                            alt={authorName || "Creator"}
+                            className="h-full w-full object-cover"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                            }}
+                          />
+                        </div>
+                        <AvatarDecorationOverlay decorationId={authorDecoration} />
                       </Link>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <Link
-                            href={`/@${(post.channelHandle || "creator").replace(/^@/, "")}`}
-                            className={`text-sm font-bold truncate ${getNameColorClass(undefined, "text-white")}`}
+                            href={`/@${h}`}
+                            className={`text-sm font-bold truncate ${getNameColorClass(authorNameColor, "text-white")}`}
                           >
-                            {post.channelName || post.channelHandle}
+                            {authorName}
                           </Link>
-                          <span className="text-xs text-zinc-500">
-                            @{(post.channelHandle || "creator").replace(/^@/, "")}
+                          <span className={`text-xs ${getNameColorClass(authorNameColor, "text-zinc-500")}`}>
+                            @{h}
                           </span>
                           <span className="text-zinc-600">•</span>
                           <span className="text-xs text-zinc-400">{relativeTime}</span>
@@ -339,6 +378,8 @@ export default function ForumPostDetailPage() {
                       </div>
                     </div>
                   </div>
+                    );
+                  })()}
 
                   <h1 className="text-xl font-bold text-white leading-snug">{title}</h1>
 
