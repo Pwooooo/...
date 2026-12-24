@@ -37,7 +37,7 @@ export function getRegisteredUsers(): UserRecord[] {
   return DEFAULT_PLATFORM_USERS;
 }
 
-export function saveRegisteredUser(user: UserRecord): void {
+export function saveRegisteredUser(user: UserRecord, syncToServer = true): void {
   if (typeof window === "undefined") return;
   try {
     const existing = getRegisteredUsers();
@@ -56,12 +56,14 @@ export function saveRegisteredUser(user: UserRecord): void {
     }
     localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(updated));
 
-    // Asynchronously save to server Key-Value store
-    fetch("/api/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(normalizedUser),
-    }).catch(() => {});
+    // Asynchronously save to server Key-Value store only when explicitly requested
+    if (syncToServer) {
+      fetch("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(normalizedUser),
+      }).catch(() => {});
+    }
   } catch {}
 }
 
@@ -70,11 +72,11 @@ export async function fetchRemoteUserByHandle(rawHandle: string): Promise<UserRe
   if (!clean) return null;
 
   try {
-    const res = await fetch(`/api/users?handle=${encodeURIComponent(clean)}`);
+    const res = await fetch(`/api/users?handle=${encodeURIComponent(clean)}`, { cache: "no-store" });
     const data = await res.json();
     if (data.success && data.user) {
-      // Save locally for fast subsequent loads
-      saveRegisteredUser(data.user);
+      // Cache locally without posting back to server
+      saveRegisteredUser(data.user, false);
       return data.user;
     }
   } catch {}

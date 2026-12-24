@@ -52,6 +52,20 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const saveLocalChannelPosts = (channelPosts: CommunityPost[]) => {
+    try {
+      const targetHandle = cleanHandle.toLowerCase();
+      const stored = localStorage.getItem("entropy_community_posts");
+      const allPosts: CommunityPost[] = stored ? JSON.parse(stored) : [];
+      const others = Array.isArray(allPosts)
+        ? allPosts.filter((p) => (p.channelHandle || "").replace(/^@/, "").toLowerCase() !== targetHandle)
+        : [];
+      localStorage.setItem("entropy_community_posts", JSON.stringify([...channelPosts, ...others]));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
   const loadPosts = () => {
     try {
       const stored = localStorage.getItem("entropy_community_posts");
@@ -82,8 +96,55 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
     }
   };
 
+  const fetchServerPosts = async () => {
+    if (!cleanHandle) return;
+    try {
+      const res = await fetch(`/api/community?handle=${encodeURIComponent(cleanHandle.toLowerCase())}`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (!data?.success || !Array.isArray(data.posts)) return;
+
+      const serverPosts: CommunityPost[] = data.posts;
+      // Preserve per-browser vote/like flags from localStorage
+      const localMap = new Map<string, CommunityPost>();
+      try {
+        const stored = localStorage.getItem("entropy_community_posts");
+        const localAll: CommunityPost[] = stored ? JSON.parse(stored) : [];
+        if (Array.isArray(localAll)) {
+          localAll.forEach((p) => localMap.set(p.id, p));
+        }
+      } catch {}
+
+      const merged = serverPosts.map((sp) => {
+        const lp = localMap.get(sp.id);
+        return lp
+          ? {
+              ...sp,
+              hasLiked: lp.hasLiked ?? sp.hasLiked,
+              hasDisliked: lp.hasDisliked ?? sp.hasDisliked,
+              pollVotedId: lp.pollVotedId ?? sp.pollVotedId,
+            }
+          : sp;
+      });
+
+      merged.sort((a, b) => {
+        const timeA = new Date(a.publishedAt).getTime();
+        const timeB = new Date(b.publishedAt).getTime();
+        if (isNaN(timeA) || isNaN(timeB)) return 0;
+        return timeB - timeA;
+      });
+
+      setPosts(merged);
+      saveLocalChannelPosts(merged);
+    } catch {
+      // Keep cached local posts on network error
+    }
+  };
+
   useEffect(() => {
     loadPosts();
+    fetchServerPosts();
 
     if (typeof window !== "undefined") {
       window.addEventListener("entropy_community_updated", loadPosts);
@@ -187,10 +248,19 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
     };
 
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      const allPosts: CommunityPost[] = stored ? JSON.parse(stored) : [];
-      const updated = [newPost, ...allPosts];
-      localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
+      const updated = [newPost, ...posts];
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          channelHandle: cleanHandle.toLowerCase(),
+          post: newPost,
+        }),
+      }).catch(() => {});
 
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_community_updated"));
@@ -208,24 +278,32 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
 
   const handleVotePoll = (postId: string, optionId: string) => {
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      const allPosts: CommunityPost[] = stored ? JSON.parse(stored) : [];
+      const target = posts.find((p) => p.id === postId);
+      if (!target || !target.pollOptions || target.pollVotedId) return;
 
-      const updated = allPosts.map((post) => {
+      const updated = posts.map((post) => {
         if (post.id === postId && post.pollOptions) {
-          if (post.pollVotedId) return post;
-          const options = post.pollOptions.map((opt) => {
-            if (opt.id === optionId) {
-              return { ...opt, votes: opt.votes + 1 };
-            }
-            return opt;
-          });
+          const options = post.pollOptions.map((opt) =>
+            opt.id === optionId ? { ...opt, votes: opt.votes + 1 } : opt
+          );
           return { ...post, pollOptions: options, pollVotedId: optionId };
         }
         return post;
       });
 
-      localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "vote",
+          channelHandle: cleanHandle.toLowerCase(),
+          postId,
+          optionId,
+        }),
+      }).catch(() => {});
+
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_community_updated"));
       }
@@ -235,13 +313,13 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
 
   const handleLikePost = (postId: string) => {
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      const allPosts: CommunityPost[] = stored ? JSON.parse(stored) : [];
+      const target = posts.find((p) => p.id === postId);
+      if (!target) return;
+      const currentlyLiked = Boolean(target.hasLiked);
+      const currentlyDisliked = Boolean(target.hasDisliked);
 
-      const updated = allPosts.map((post) => {
+      const updated = posts.map((post) => {
         if (post.id === postId) {
-          const currentlyLiked = Boolean(post.hasLiked);
-          const currentlyDisliked = Boolean(post.hasDisliked);
           return {
             ...post,
             hasLiked: !currentlyLiked,
@@ -253,7 +331,20 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
         return post;
       });
 
-      localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "like",
+          channelHandle: cleanHandle.toLowerCase(),
+          postId,
+          delta: currentlyLiked ? -1 : 1,
+          dislikeDelta: currentlyDisliked ? -1 : 0,
+        }),
+      }).catch(() => {});
+
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_community_updated"));
       }
@@ -263,13 +354,13 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
 
   const handleDislikePost = (postId: string) => {
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      const allPosts: CommunityPost[] = stored ? JSON.parse(stored) : [];
+      const target = posts.find((p) => p.id === postId);
+      if (!target) return;
+      const currentlyDisliked = Boolean(target.hasDisliked);
+      const currentlyLiked = Boolean(target.hasLiked);
 
-      const updated = allPosts.map((post) => {
+      const updated = posts.map((post) => {
         if (post.id === postId) {
-          const currentlyDisliked = Boolean(post.hasDisliked);
-          const currentlyLiked = Boolean(post.hasLiked);
           return {
             ...post,
             hasDisliked: !currentlyDisliked,
@@ -281,7 +372,20 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
         return post;
       });
 
-      localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "dislike",
+          channelHandle: cleanHandle.toLowerCase(),
+          postId,
+          delta: currentlyDisliked ? -1 : 1,
+          likeDelta: currentlyLiked ? -1 : 0,
+        }),
+      }).catch(() => {});
+
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_community_updated"));
       }
@@ -291,17 +395,23 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
 
   const handleDeletePost = (postId: string) => {
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      if (stored) {
-        const allPosts: CommunityPost[] = JSON.parse(stored);
-        const updated = allPosts.filter((p) => p.id !== postId);
-        localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
+      const updated = posts.filter((p) => p.id !== postId);
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "delete",
+          channelHandle: cleanHandle.toLowerCase(),
+          postId,
+        }),
+      }).catch(() => {});
 
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("entropy_community_updated"));
-        }
-        showToast("Post deleted");
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("entropy_community_updated"));
       }
+      showToast("Post deleted");
     } catch {
     }
   };
@@ -334,10 +444,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
     };
 
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      const allPosts: CommunityPost[] = stored ? JSON.parse(stored) : [];
-
-      const updated = allPosts.map((p) => {
+      const updated = posts.map((p) => {
         if (p.id === postId) {
           return {
             ...p,
@@ -347,7 +454,19 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
         return p;
       });
 
-      localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "comment",
+          channelHandle: cleanHandle.toLowerCase(),
+          postId,
+          comment: newComment,
+        }),
+      }).catch(() => {});
+
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_community_updated"));
       }
@@ -360,23 +479,31 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
 
   const handleDeleteComment = (postId: string, commentId: string) => {
     try {
-      const stored = localStorage.getItem("entropy_community_posts");
-      if (stored) {
-        const allPosts: CommunityPost[] = JSON.parse(stored);
-        const updated = allPosts.map((p) => {
-          if (p.id === postId) {
-            return {
-              ...p,
-              comments: (p.comments || []).filter((c) => c.id !== commentId),
-            };
-          }
-          return p;
-        });
-
-        localStorage.setItem("entropy_community_posts", JSON.stringify(updated));
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("entropy_community_updated"));
+      const updated = posts.map((p) => {
+        if (p.id === postId) {
+          return {
+            ...p,
+            comments: (p.comments || []).filter((c) => c.id !== commentId),
+          };
         }
+        return p;
+      });
+
+      setPosts(updated);
+      saveLocalChannelPosts(updated);
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "deleteComment",
+          channelHandle: cleanHandle.toLowerCase(),
+          postId,
+          commentId,
+        }),
+      }).catch(() => {});
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("entropy_community_updated"));
       }
     } catch {
     }

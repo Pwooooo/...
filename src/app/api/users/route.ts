@@ -40,20 +40,23 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanHandle = handle.replace(/^%40|^@/, "").trim().toLowerCase();
+    const existing = await getKvUserByHandle(cleanHandle);
+
     const userToSave: UserRecord = {
-      id: id || `u-${Date.now()}`,
-      name: name || cleanHandle,
-      email,
+      id: id ?? existing?.id ?? `u-${Date.now()}`,
+      name: name !== undefined ? (name || cleanHandle) : (existing?.name || cleanHandle),
+      email: email !== undefined ? email : existing?.email,
       handle: cleanHandle,
-      bio,
-      country,
-      avatarUrl,
-      avatarPosition,
-      avatarDecoration,
-      nameColor,
-      bannerUrl,
-      bannerPosition,
-      joinedAt: body.joinedAt || "Joined recently",
+      bio: bio !== undefined ? bio : existing?.bio,
+      country: country !== undefined ? country : existing?.country,
+      avatarUrl: avatarUrl !== undefined ? avatarUrl : existing?.avatarUrl,
+      avatar: body.avatar !== undefined ? body.avatar : existing?.avatar,
+      avatarPosition: avatarPosition !== undefined ? avatarPosition : existing?.avatarPosition,
+      avatarDecoration: avatarDecoration !== undefined ? avatarDecoration : existing?.avatarDecoration,
+      nameColor: nameColor !== undefined ? nameColor : existing?.nameColor,
+      bannerUrl: bannerUrl !== undefined ? bannerUrl : existing?.bannerUrl,
+      bannerPosition: bannerPosition !== undefined ? bannerPosition : existing?.bannerPosition,
+      joinedAt: body.joinedAt || existing?.joinedAt || "Joined recently",
     };
 
     await saveKvUser(userToSave);

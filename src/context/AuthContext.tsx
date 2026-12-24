@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               parsed.avatar = "/default-avatar.png";
             }
             setUser(parsed as User);
-            saveRegisteredUser(parsed as User);
+            saveRegisteredUser(parsed as User, false);
             syncUserChannelInfo(parsed as User);
           }
         }
@@ -97,12 +97,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     syncUser();
 
     if (typeof window !== "undefined") {
-      // Hydrate latest platform users (including avatarDecoration & nameColor) for all visitors
+      // Hydrate latest platform users (including bio, avatarDecoration & nameColor) for all visitors
       fetch("/api/users", { cache: "no-store" })
         .then((r) => r.json())
         .then((data) => {
           if (data?.success && Array.isArray(data.users)) {
-            data.users.forEach((u: User) => saveRegisteredUser(u));
+            data.users.forEach((u: User) => saveRegisteredUser(u, false));
+
+            // Also sync the logged-in user's own profile from server without overwriting server state
+            try {
+              const rawLocal = localStorage.getItem("entropy_user");
+              if (rawLocal) {
+                const localUser = JSON.parse(rawLocal) as User;
+                const localHandle = (localUser?.handle || "").replace(/^@/, "").toLowerCase();
+                const remoteMatch = data.users.find(
+                  (u: User) => (u.handle || "").replace(/^@/, "").toLowerCase() === localHandle
+                );
+                if (remoteMatch) {
+                  const merged: User = {
+                    ...localUser,
+                    name: remoteMatch.name || localUser.name,
+                    bio: remoteMatch.bio !== undefined ? remoteMatch.bio : localUser.bio,
+                    country: remoteMatch.country !== undefined ? remoteMatch.country : localUser.country,
+                    avatarUrl:
+                      remoteMatch.avatarUrl && remoteMatch.avatarUrl !== "/default-avatar.png"
+                        ? remoteMatch.avatarUrl
+                        : localUser.avatarUrl,
+                    avatarPosition: remoteMatch.avatarPosition ?? localUser.avatarPosition,
+                    avatarDecoration: remoteMatch.avatarDecoration ?? localUser.avatarDecoration,
+                    nameColor: remoteMatch.nameColor ?? localUser.nameColor,
+                    bannerUrl: remoteMatch.bannerUrl !== undefined ? remoteMatch.bannerUrl : localUser.bannerUrl,
+                    bannerPosition: remoteMatch.bannerPosition ?? localUser.bannerPosition,
+                    joinedAt: remoteMatch.joinedAt || localUser.joinedAt,
+                  };
+                  localStorage.setItem("entropy_user", JSON.stringify(merged));
+                  setUser(merged);
+                }
+              }
+            } catch {
+              // ignore
+            }
+
             window.dispatchEvent(new Event("entropy_user_updated"));
           }
         })
@@ -186,7 +221,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!prev) return null;
       const cleanHandle = userData.handle ? userData.handle.replace(/^@/, "").toLowerCase() : prev.handle;
       const updated = { ...prev, ...userData, handle: cleanHandle };
-      saveRegisteredUser(updated);
+      saveRegisteredUser(updated, false);
       try {
         localStorage.setItem("entropy_user", JSON.stringify(updated));
         if (typeof window !== "undefined") {
