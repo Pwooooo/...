@@ -797,8 +797,8 @@ export default function ChannelProfileView({
                                 <p className="text-[10px] text-zinc-400">Default White</p>
                               </div>
                               <span
-                                className={`h-2.5 w-2.5 rounded-full flex-shrink-0 ${
-                                  !channel.nameColor ? "bg-white ring-4 ring-white/20" : "bg-white/30"
+                                className={`h-3 w-3 rounded-[3px] flex-shrink-0 ${
+                                  !channel.nameColor ? "bg-white" : "bg-white/30"
                                 }`}
                               />
                             </button>
@@ -839,10 +839,9 @@ export default function ChannelProfileView({
                                     </div>
                                   </div>
                                   <span
-                                    className="h-3 w-3 rounded-full flex-shrink-0"
+                                    className="h-3 w-3 rounded-[3px] flex-shrink-0"
                                     style={{
                                       background: nc.swatchStyle,
-                                      boxShadow: active ? "0 0 0 3px rgba(255,255,255,0.22)" : undefined,
                                     }}
                                   />
                                 </button>
