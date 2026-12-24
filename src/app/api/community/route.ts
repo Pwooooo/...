@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getKvCommunityPosts, saveKvCommunityPosts } from "@/lib/kv-community";
+import { getKvCommunityPostsWithMeta, getKvCommunityPosts, saveKvCommunityPosts } from "@/lib/kv-community";
 import { CommunityComment, CommunityPost } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Handle is required" }, { status: 400 });
     }
 
-    const posts = await getKvCommunityPosts(handle);
+    const { posts, storage } = await getKvCommunityPostsWithMeta(handle);
     posts.sort((a, b) => {
       const timeA = new Date(a.publishedAt).getTime();
       const timeB = new Date(b.publishedAt).getTime();
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json(
-      { success: true, posts },
+      { success: true, posts, storage },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err: unknown) {
@@ -133,9 +133,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: `Unknown action: ${action}` }, { status: 400 });
     }
 
-    await saveKvCommunityPosts(handle, updated);
+    const { saved, storage } = await saveKvCommunityPosts(handle, updated);
 
-    return NextResponse.json({ success: true, posts: updated });
+    return NextResponse.json({ success: true, saved, storage, posts: updated });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Error saving community post";
     return NextResponse.json({ success: false, error: message }, { status: 500 });

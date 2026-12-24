@@ -113,6 +113,11 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
       if (!data?.success || !Array.isArray(data.posts)) return;
 
       const serverPosts: CommunityPost[] = data.posts;
+      // Never wipe local posts if the server fell back to ephemeral in-memory storage
+      if (data.storage === "memory" && serverPosts.length === 0) {
+        return;
+      }
+
       // Preserve per-browser vote/like flags from localStorage
       const localMap = new Map<string, CommunityPost>();
       try {
