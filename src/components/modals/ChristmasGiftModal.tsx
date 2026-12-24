@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Gift, Snowflake, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getNameColorClass } from "@/lib/name-colors";
+import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
 
 const GIFT_CLAIMED_KEY = "entropy_christmas_gift_2026_claimed";
 
@@ -88,27 +89,46 @@ export default function ChristmasGiftModal() {
           <span className="font-semibold text-white">Christmas Frost</span> name color.
         </p>
 
-        {/* Live Animated Preview */}
-        <div className="mt-5 rounded-xl bg-[#07101c] border border-sky-200/10 py-4 px-4">
-          <p className="text-[10px] uppercase tracking-wider text-sky-200/50 mb-1.5">
-            Preview
-          </p>
-          <p
-            className={`text-lg font-bold tracking-tight ${getNameColorClass(
-              "frost",
-              "text-white"
-            )}`}
-          >
-            {user.name || "Creator"}
-          </p>
-          <p
-            className={`text-xs font-mono ${getNameColorClass(
-              "frost",
-              "text-sky-200"
-            )}`}
-          >
-            @{user.handle || "0"}
-          </p>
+        {/* Live Profile Header Preview */}
+        <div className="mt-5 rounded-xl bg-[#07101c] border border-sky-200/10 py-4 px-4 flex items-center gap-3.5 text-left">
+          <div className="relative h-14 w-14 flex-shrink-0">
+            <div className="h-full w-full rounded-full overflow-hidden bg-[#102034]">
+              <img
+                src={user.avatarUrl || user.avatar || "/default-avatar.png"}
+                alt={user.name || "User"}
+                className="h-full w-full object-cover"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+                }}
+              />
+            </div>
+            <AvatarDecorationOverlay decorationId={user.avatarDecoration} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p
+              className={`text-lg font-bold tracking-tight leading-tight ${getNameColorClass(
+                "frost",
+                "text-white"
+              )}`}
+            >
+              {user.name || "Creator"}
+            </p>
+            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] flex-wrap">
+              <span
+                className={`font-semibold font-mono ${getNameColorClass(
+                  "frost",
+                  "text-sky-200"
+                )}`}
+              >
+                @{user.handle || "0"}
+              </span>
+              <span className="text-sky-200/40">•</span>
+              <span className="text-sky-200/60">
+                {user.subscribersCount ?? 0} subscribers
+              </span>
+            </div>
+          </div>
         </div>
 
         <button
