@@ -225,19 +225,24 @@ html[data-theme="christmas2026"] aside {
   border-color: rgba(147, 197, 253, 0.08) !important;
 }
 
-/* Harmonize all dark gray surfaces to cohesive midnight blue-slate */
+/* Harmonize all dark gray surfaces (including !important utility overrides) to cohesive midnight blue-slate */
 html[data-theme="christmas2026"] .bg-\[\#111111\],
+html[data-theme="christmas2026"] .\!bg-\[\#111111\],
 html[data-theme="christmas2026"] .bg-\[\#0c0c0c\],
-html[data-theme="christmas2026"] .bg-\[\#0f0f0f\] {
-  background-color: rgba(11, 23, 38, 0.88) !important;
-  border-color: rgba(147, 197, 253, 0.12) !important;
+html[data-theme="christmas2026"] .\!bg-\[\#0c0c0c\],
+html[data-theme="christmas2026"] .bg-\[\#0f0f0f\],
+html[data-theme="christmas2026"] .\!bg-\[\#0f0f0f\] {
+  background-color: rgba(11, 23, 38, 0.92) !important;
+  border-color: rgba(147, 197, 253, 0.14) !important;
 }
 
 html[data-theme="christmas2026"] .bg-\[\#141414\],
+html[data-theme="christmas2026"] .\!bg-\[\#141414\],
 html[data-theme="christmas2026"] .bg-\[\#121212\],
 html[data-theme="christmas2026"] .bg-\[\#151515\],
 html[data-theme="christmas2026"] .bg-\[\#161616\],
 html[data-theme="christmas2026"] .bg-\[\#181818\],
+html[data-theme="christmas2026"] .\!bg-\[\#181818\],
 html[data-theme="christmas2026"] .bg-\[\#1b1b1b\],
 html[data-theme="christmas2026"] .bg-\[\#1c1c1c\],
 html[data-theme="christmas2026"] .bg-zinc-900,
@@ -245,14 +250,29 @@ html[data-theme="christmas2026"] .bg-zinc-900\/80,
 html[data-theme="christmas2026"] .bg-zinc-900\/60,
 html[data-theme="christmas2026"] .bg-zinc-900\/40,
 html[data-theme="christmas2026"] .bg-zinc-800 {
-  background-color: rgba(16, 32, 52, 0.88) !important;
-  border-color: rgba(147, 197, 253, 0.12) !important;
+  background-color: rgba(16, 32, 52, 0.9) !important;
+  border-color: rgba(147, 197, 253, 0.14) !important;
 }
 
 html[data-theme="christmas2026"] .bg-\[\#222222\],
+html[data-theme="christmas2026"] .hover\:bg-\[\#181818\]:hover,
+html[data-theme="christmas2026"] .hover\:\!bg-\[\#181818\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#1c1c1c\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#222222\]:hover {
-  background-color: rgba(24, 47, 74, 0.92) !important;
+  background-color: rgba(24, 47, 74, 0.94) !important;
+}
+
+/* Frosty blue-white tint on primary white buttons */
+html[data-theme="christmas2026"] .btn-white,
+html[data-theme="christmas2026"] button.from-white {
+  background-image: linear-gradient(to bottom, #f0f7ff, #dbeafe) !important;
+  border-color: rgba(191, 219, 254, 0.9) !important;
+  color: #09121e !important;
+}
+
+html[data-theme="christmas2026"] .btn-white:hover:not(:disabled),
+html[data-theme="christmas2026"] button.from-white:hover:not(:disabled) {
+  background-image: linear-gradient(to bottom, #ffffff, #e0eeff) !important;
 }
 
 /* Crisp readable subtle blue-tinted secondary text over the banner */
