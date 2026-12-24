@@ -16,6 +16,11 @@ export default function ChristmasGiftModal() {
     y: 30,
     active: false,
   });
+  const [btnGlow, setBtnGlow] = useState<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
 
   const isOwner =
     Boolean(user) &&
@@ -175,10 +180,27 @@ export default function ChristmasGiftModal() {
         <button
           type="button"
           onClick={handleClaim}
-          className="btn-white w-full mt-5 py-2.5 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2"
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setBtnGlow({
+              x: e.clientX - rect.left,
+              y: e.clientY - rect.top,
+              active: true,
+            });
+          }}
+          onMouseLeave={() => setBtnGlow((prev) => ({ ...prev, active: false }))}
+          className="btn-white relative overflow-hidden w-full mt-5 py-2.5 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2"
         >
-          <Gift className="h-3.5 w-3.5" />
-          <span>Claim Gift</span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+            style={{
+              opacity: btnGlow.active ? 1 : 0,
+              background: `radial-gradient(120px circle at ${btnGlow.x}px ${btnGlow.y}px, rgba(56, 189, 248, 0.55), rgba(14, 165, 233, 0.22) 48%, transparent 78%)`,
+            }}
+          />
+          <Gift className="relative z-10 h-3.5 w-3.5" />
+          <span className="relative z-10">Claim Gift</span>
         </button>
       </div>
     </div>
