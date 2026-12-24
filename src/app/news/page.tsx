@@ -311,6 +311,47 @@ export default function GlobalNewsPage() {
   useEffect(() => {
     loadPosts();
 
+    // Hydrate latest forum posts from server (Redis + Tigris S3)
+    fetch("/api/forum", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data?.success || !Array.isArray(data.posts)) return;
+        const serverPosts = (data.posts as NewsPost[]).filter((p) => p?.id && !p.id.startsWith("news-"));
+
+        let localPosts: NewsPost[] = [];
+        try {
+          const raw = localStorage.getItem("entropy_news_posts");
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) {
+            localPosts = parsed.filter((p) => p?.id && !p.id.startsWith("news-"));
+          }
+        } catch {}
+
+        // Merge server + any local-only posts (and push local-only up once)
+        const serverIds = new Set(serverPosts.map((p) => p.id));
+        const localOnly = localPosts.filter((p) => !serverIds.has(p.id));
+        const merged = [...localOnly, ...serverPosts];
+        merged.sort((a, b) => {
+          if (a.isPinned && !b.isPinned) return -1;
+          if (!a.isPinned && b.isPinned) return 1;
+          return (new Date(b.publishedAt).getTime() || 0) - (new Date(a.publishedAt).getTime() || 0);
+        });
+
+        try {
+          localStorage.setItem("entropy_news_posts", JSON.stringify(merged));
+        } catch {}
+        setPosts(merged);
+
+        if (localOnly.length > 0) {
+          fetch("/api/forum", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "sync", posts: localOnly }),
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
     if (typeof window !== "undefined") {
       window.addEventListener("entropy_news_updated", loadPosts);
       window.addEventListener("storage", loadPosts);
@@ -486,6 +527,11 @@ export default function GlobalNewsPage() {
       }
 
       setPosts(updated);
+      fetch("/api/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create", post: newPost }),
+      }).catch(() => {});
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
@@ -528,6 +574,11 @@ export default function GlobalNewsPage() {
       });
 
       localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+      fetch("/api/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "vote", postId, optionId }),
+      }).catch(() => {});
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
@@ -539,11 +590,15 @@ export default function GlobalNewsPage() {
     try {
       const stored = localStorage.getItem("entropy_news_posts");
       const allPosts: NewsPost[] = stored ? JSON.parse(stored) : [];
+      let likeDelta = 0;
+      let dislikeDelta = 0;
 
       const updated = allPosts.map((post) => {
         if (post.id === postId) {
           const currentlyLiked = Boolean(post.hasLiked);
           const currentlyDisliked = Boolean(post.hasDisliked);
+          likeDelta = currentlyLiked ? -1 : 1;
+          dislikeDelta = currentlyDisliked ? -1 : 0;
           return {
             ...post,
             hasLiked: !currentlyLiked,
@@ -556,6 +611,11 @@ export default function GlobalNewsPage() {
       });
 
       localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+      fetch("/api/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "like", postId, delta: likeDelta, dislikeDelta }),
+      }).catch(() => {});
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
@@ -567,11 +627,15 @@ export default function GlobalNewsPage() {
     try {
       const stored = localStorage.getItem("entropy_news_posts");
       const allPosts: NewsPost[] = stored ? JSON.parse(stored) : [];
+      let dislikeDelta = 0;
+      let likeDelta = 0;
 
       const updated = allPosts.map((post) => {
         if (post.id === postId) {
           const currentlyDisliked = Boolean(post.hasDisliked);
           const currentlyLiked = Boolean(post.hasLiked);
+          dislikeDelta = currentlyDisliked ? -1 : 1;
+          likeDelta = currentlyLiked ? -1 : 0;
           return {
             ...post,
             hasDisliked: !currentlyDisliked,
@@ -584,6 +648,11 @@ export default function GlobalNewsPage() {
       });
 
       localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
+      fetch("/api/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "dislike", postId, delta: dislikeDelta, likeDelta }),
+      }).catch(() => {});
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
@@ -599,6 +668,11 @@ export default function GlobalNewsPage() {
         const updated = allPosts.filter((p) => p.id !== postId);
         localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
         setPosts(updated);
+        fetch("/api/forum", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", postId }),
+        }).catch(() => {});
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event("entropy_news_updated"));
         }
@@ -620,6 +694,11 @@ export default function GlobalNewsPage() {
       );
       localStorage.setItem("entropy_news_posts", JSON.stringify(updated));
       setPosts(updated);
+      fetch("/api/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "deleteComment", postId, commentId }),
+      }).catch(() => {});
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_news_updated"));
       }
@@ -675,6 +754,11 @@ export default function GlobalNewsPage() {
         }
         return post;
       });
+      fetch("/api/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "comment", postId, comment: newComment }),
+      }).catch(() => {});
 
       const trySave = (list: NewsPost[]) => {
         localStorage.setItem("entropy_news_posts", JSON.stringify(list));
