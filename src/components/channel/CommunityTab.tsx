@@ -869,24 +869,24 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                   <button
                     type="button"
                     onClick={() => handleLikePost(post.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       post.hasLiked
-                        ? "text-white bg-white/[0.12]"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                        ? "text-white bg-[#1e1e1e]"
+                        : "text-zinc-400 hover:text-white hover:bg-[#1a1a1a]"
                     }`}
                     title="Like"
                   >
                     <ThumbsUp className={`h-3.5 w-3.5 ${post.hasLiked ? "fill-white" : ""}`} />
-                    <span>{post.likes > 0 ? post.likes : ""}</span>
+                    {post.likes > 0 && <span className="tabular-nums">{post.likes}</span>}
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleDislikePost(post.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       post.hasDisliked
-                        ? "text-white bg-white/[0.12]"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                        ? "text-white bg-[#1e1e1e]"
+                        : "text-zinc-400 hover:text-white hover:bg-[#1a1a1a]"
                     }`}
                     title="Dislike"
                   >
@@ -896,7 +896,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                   <button
                     type="button"
                     onClick={() => handleSharePost(post)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#1a1a1a] transition-colors cursor-pointer"
                     title="Share"
                   >
                     <Share2 className="h-3.5 w-3.5" />
@@ -905,15 +905,15 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                   <button
                     type="button"
                     onClick={() => setOpenCommentsPostId(isCommentsOpen ? null : post.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ml-auto transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium ml-auto transition-colors cursor-pointer ${
                       isCommentsOpen
-                        ? "text-white bg-white/[0.12]"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                        ? "text-white bg-[#1e1e1e]"
+                        : "text-zinc-400 hover:text-white hover:bg-[#1a1a1a]"
                     }`}
                     title="Comments"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
-                    <span>{(post.comments || []).length}</span>
+                    <span className="tabular-nums">{(post.comments || []).length}</span>
                   </button>
                 </div>
 
