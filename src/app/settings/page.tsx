@@ -1028,7 +1028,7 @@ export default function SettingsPage() {
                             {t.id === "christmas2026" && (
                               <div className="pointer-events-none absolute inset-x-0 top-0 h-[66%] overflow-hidden">
                                 <img
-                                  src="/christmas-2026-banner.png"
+                                  src="/christmas-2026-banner.png?v=2"
                                   alt=""
                                   aria-hidden="true"
                                   className="h-full w-full object-cover object-top"
