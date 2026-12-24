@@ -234,10 +234,17 @@ html[data-theme="christmas2026"] .bg-\[\#0f0f0f\] {
 }
 
 html[data-theme="christmas2026"] .bg-\[\#141414\],
+html[data-theme="christmas2026"] .bg-\[\#121212\],
+html[data-theme="christmas2026"] .bg-\[\#151515\],
 html[data-theme="christmas2026"] .bg-\[\#161616\],
 html[data-theme="christmas2026"] .bg-\[\#181818\],
 html[data-theme="christmas2026"] .bg-\[\#1b1b1b\],
-html[data-theme="christmas2026"] .bg-\[\#1c1c1c\] {
+html[data-theme="christmas2026"] .bg-\[\#1c1c1c\],
+html[data-theme="christmas2026"] .bg-zinc-900,
+html[data-theme="christmas2026"] .bg-zinc-900\/80,
+html[data-theme="christmas2026"] .bg-zinc-900\/60,
+html[data-theme="christmas2026"] .bg-zinc-900\/40,
+html[data-theme="christmas2026"] .bg-zinc-800 {
   background-color: rgba(16, 32, 52, 0.88) !important;
   border-color: rgba(147, 197, 253, 0.12) !important;
 }
