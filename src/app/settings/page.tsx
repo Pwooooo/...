@@ -825,7 +825,7 @@ export default function SettingsPage() {
                           setTwoFactorCode("");
                           setTwoFactorError(null);
                         }}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#1b1b1b] hover:bg-red-500/20 text-zinc-200 hover:text-red-300 px-4 py-2.5 text-xs font-medium transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#1b1b1b] hover:bg-[#ef4e4e] text-red-400 hover:text-white px-4 py-2 text-xs font-semibold transition-all duration-150 cursor-pointer border-0"
                       >
                         <ShieldOff className="h-4 w-4" />
                         <span>Disable two-factor authentication</span>
@@ -900,7 +900,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={logout}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#141414] hover:bg-red-500/15 border border-white/[0.08] text-red-400 hover:text-red-300 px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#1b1b1b] hover:bg-[#ef4e4e] text-red-400 hover:text-white px-3.5 py-2 text-xs font-semibold transition-all duration-150 cursor-pointer border-0"
                     >
                       <LogOut className="h-3.5 w-3.5" />
                       <span>Sign out</span>
