@@ -121,7 +121,7 @@ export default function StudioDropdown({
             align === "right" ? "right-0" : "left-0"
           } ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
-          } min-w-full w-max max-w-xs z-50 rounded-[4px] bg-[#111111] p-1 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700 ${menuClassName}`}
+          } min-w-full w-max max-w-xs z-50 rounded-[4px] bg-[#111111] p-1.5 space-y-0.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 select-none max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700 ${menuClassName}`}
         >
           {normalizedOptions.map((opt) => {
             const isSelected = opt.value === value;

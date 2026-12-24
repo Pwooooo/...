@@ -1380,7 +1380,7 @@ function WatchContent() {
 
               {isMoreMenuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] p-1 shadow-2xl z-40 animate-in fade-in slide-in-from-top-1 duration-150 select-none overflow-hidden"
+                  className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] p-1.5 space-y-0.5 shadow-2xl z-40 animate-in fade-in slide-in-from-top-1 duration-150 select-none overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button

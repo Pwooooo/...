@@ -744,7 +744,7 @@ export default function ChannelProfileView({
                         </button>
 
                         {isMenuOpen && (
-                          <div className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] shadow-2xl p-1 z-30 animate-in fade-in zoom-in-95 select-none overflow-hidden">
+                          <div className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] shadow-2xl p-1.5 space-y-0.5 z-30 animate-in fade-in zoom-in-95 select-none overflow-hidden">
                             <button
                               type="button"
                               onClick={() => {

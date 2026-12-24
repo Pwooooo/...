@@ -757,7 +757,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                     </button>
 
                     {showSettings && (
-                      <div className="absolute right-0 bottom-10 bg-[#111111] rounded-[4px] p-1 shadow-2xl flex flex-col w-32 z-50 overflow-hidden">
+                      <div className="absolute right-0 bottom-10 bg-[#111111] rounded-[4px] p-1.5 space-y-0.5 shadow-2xl flex flex-col w-32 z-50 overflow-hidden">
                         <button
                           onClick={() => handleQualityChange(-1)}
                           className={`text-left px-2.5 py-1.5 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer ${
