@@ -82,7 +82,7 @@ export default function HistoryPage() {
                         <div className="flex items-start justify-between">
                           <Link
                             href={`/watch?v=${video.id}`}
-                            className="font-semibold text-sm text-zinc-100 group-hover:text-blue-400 line-clamp-2"
+                            className="font-semibold text-sm text-zinc-100 group-hover:text-white line-clamp-2"
                           >
                             {video.title}
                           </Link>
