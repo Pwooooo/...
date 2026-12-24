@@ -11,6 +11,11 @@ const GIFT_CLAIMED_KEY = "entropy_christmas_gift_2026_claimed";
 export default function ChristmasGiftModal() {
   const { user, updateUser } = useAuth();
   const [open, setOpen] = useState(false);
+  const [cursorGlow, setCursorGlow] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 30,
+    active: false,
+  });
 
   const isOwner =
     Boolean(user) &&
@@ -58,7 +63,25 @@ export default function ChristmasGiftModal() {
             "radial-gradient(ellipse 95% 65% at 50% 0%, rgba(224,242,254,0.34) 0%, rgba(125,211,252,0.16) 42%, transparent 72%), linear-gradient(165deg, #1b3656 0%, #0f2238 48%, #091524 100%)",
         }}
         onClick={(e) => e.stopPropagation()}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setCursorGlow({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            active: true,
+          });
+        }}
+        onMouseLeave={() => setCursorGlow((prev) => ({ ...prev, active: false }))}
       >
+        {/* Interactive cursor spotlight glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: cursorGlow.active ? 1 : 0,
+            background: `radial-gradient(240px circle at ${cursorGlow.x}px ${cursorGlow.y}px, rgba(224, 242, 254, 0.24), rgba(125, 211, 252, 0.08) 45%, transparent 75%)`,
+          }}
+        />
         {/* Subtle dreamy white-blue shimmer */}
         <div
           aria-hidden="true"
