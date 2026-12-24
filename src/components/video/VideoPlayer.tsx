@@ -695,7 +695,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setShowChaptersDrawer((prev) => !prev);
+                      setShowChaptersDrawer(false);
                       if (onToggleChapters) onToggleChapters();
                     }}
                     className="hidden sm:inline-flex h-9 items-center gap-1 px-3.5 rounded-lg bg-black/55 hover:bg-black/75 backdrop-blur-md text-xs text-white font-medium transition-colors cursor-pointer group/chap min-w-0"
@@ -806,119 +806,6 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
         </div>
         )}
 
-        {/* In-Player YouTube Chapters & Most Watched Drawer */}
-        {showChaptersDrawer && chapters.length > 0 && (
-          <div
-            className="absolute inset-y-0 right-0 w-80 max-w-[85%] bg-black/95 backdrop-blur-xl border-l border-white/10 z-40 flex flex-col p-4 shadow-2xl animate-in slide-in-from-right duration-250 select-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80 mb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-zinc-300" />
-                <h3 className="font-bold text-white text-sm">Chapters</h3>
-                <span className="text-zinc-500 text-xs">({chapters.length})</span>
-              </div>
-              <button
-                onClick={() => setShowChaptersDrawer(false)}
-                className="p-1 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                title="Close chapters"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Most Watched Part Highlight Card */}
-            {highlights.length > 0 && (
-              <div
-                onClick={() => {
-                  const seekTime = highlights[1]?.startTime || 525;
-                  const video = videoRef.current;
-                  if (video) {
-                    video.currentTime = seekTime;
-                    setCurrentTime(seekTime);
-                    if (video.paused) video.play().catch(() => {});
-                  }
-                }}
-                className="mb-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition-all flex items-center justify-between group"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-7 w-7 rounded-lg bg-white text-black flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                    <Play className="h-3 w-3 fill-black ml-0.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] font-extrabold uppercase tracking-wider bg-white text-black px-1.5 py-0.2 rounded">
-                        Most watched
-                      </span>
-                      <span className="font-mono text-xs font-bold text-white">
-                        {formatDuration(highlights[1]?.startTime || 525)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-300 truncate mt-0.5 group-hover:text-white font-medium">
-                      {highlights[1]?.title || chapters[2]?.title}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight className="h-3.5 w-3.5 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-all flex-shrink-0" />
-              </div>
-            )}
-
-            {/* Vertical Chapters List */}
-            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
-              {chapters.map((ch, idx) => {
-                const isActive =
-                  currentTime >= ch.seconds &&
-                  (idx === chapters.length - 1 || currentTime < chapters[idx + 1].seconds);
-
-                return (
-                  <button
-                    key={ch.id}
-                    onClick={() => {
-                      const video = videoRef.current;
-                      if (video) {
-                        video.currentTime = ch.seconds;
-                        setCurrentTime(ch.seconds);
-                        if (video.paused) video.play().catch(() => {});
-                      }
-                    }}
-                    className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition-all cursor-pointer border ${
-                      isActive
-                        ? "bg-white/15 border-white text-white shadow-md scale-[1.01]"
-                        : "bg-zinc-900/60 border-zinc-800/60 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
-                    }`}
-                  >
-                    <div className="relative aspect-video w-20 flex-shrink-0 rounded-lg overflow-hidden bg-zinc-800">
-                      <img src={ch.thumbnailUrl} alt={ch.title} className="h-full w-full object-cover" />
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                        <Play className="h-3.5 w-3.5 fill-white" />
-                      </div>
-                      <span className="absolute bottom-1 right-1 rounded bg-black/90 px-1 text-[9px] font-mono font-bold text-white">
-                        {formatDuration(ch.seconds)}
-                      </span>
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[11px] font-bold text-zinc-400">
-                          {formatDuration(ch.seconds)}
-                        </span>
-                        {idx === 2 && (
-                          <span className="text-[9px] font-extrabold uppercase bg-white text-black px-1.5 py-0.2 rounded">
-                            Most watched
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs font-semibold line-clamp-2 leading-snug mt-0.5">
-                        {ch.title}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     );
   }
