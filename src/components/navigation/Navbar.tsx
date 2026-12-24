@@ -324,7 +324,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           >
             <Bell className="h-5 w-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black shadow-sm animate-in zoom-in-75 duration-200">
+              <span className="absolute top-1 right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[4px] bg-white text-[10px] font-bold text-black shadow-sm tabular-nums animate-in zoom-in-75 duration-200">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
@@ -491,7 +491,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                       <span>Notifications</span>
                     </div>
                     {unreadCount > 0 && (
-                      <span className="rounded-full bg-white text-black px-1.5 py-0.2 text-[10px] font-bold">
+                      <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-[4px] bg-white text-black px-1 text-[10px] font-bold tabular-nums">
                         {unreadCount}
                       </span>
                     )}
