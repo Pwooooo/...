@@ -851,7 +851,7 @@ export default function ChannelProfileView({
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ease-out cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-[4px] text-sm font-semibold transition-all duration-200 ease-out cursor-pointer ${
                       activeTab === tab
                         ? "bg-white/[0.08] text-white shadow-sm"
                         : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
