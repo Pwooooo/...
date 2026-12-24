@@ -423,7 +423,7 @@ function SidebarContent({
         )}
         {/* Top Header: Brand Logo + Collapse Button */}
         <div className={cn("flex items-center justify-between pt-0.5 pb-4 mb-1", christmasMode ? "pl-0 pr-3" : "px-3")}>
-          <Link href="/" className={cn("flex items-center group", christmasMode ? "-ml-1 gap-0" : "gap-2.5")}>
+          <Link href="/" className={cn("entropy-logo-link flex items-center group", christmasMode ? "-ml-1 gap-0" : "gap-2.5")}>
             <img
               src={christmasMode ? "/christmas-entropy.png" : "/entropy-icon.png"}
               alt="Entropy"

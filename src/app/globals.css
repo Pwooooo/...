@@ -297,9 +297,13 @@ html[data-theme="christmas2026"] .hover\:bg-\[\#272727\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#282828\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#333333\]:hover,
 html[data-theme="christmas2026"] .hover\:bg-\[\#3f3f3f\]:hover,
-html[data-theme="christmas2026"] aside a:hover,
+html[data-theme="christmas2026"] aside a:not(.entropy-logo-link):hover,
 html[data-theme="christmas2026"] aside button:hover {
   background-color: rgba(29, 58, 92, 0.92) !important;
+}
+
+html[data-theme="christmas2026"] aside a.entropy-logo-link:hover {
+  background-color: transparent !important;
 }
 
 /* Frosty blue-white tint on primary white buttons */
