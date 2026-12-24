@@ -516,9 +516,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       {/* Full-screen Dedicated Auth View */}
       {isAuthModalOpen && (
-        <div className="fixed inset-0 z-[90] grid grid-cols-1 lg:grid-cols-2 bg-[#0a0a0a] text-white animate-in fade-in duration-150 overflow-y-auto">
-          {/* Left Column: Auth Form */}
-          <div className="relative flex flex-col justify-center items-center px-6 sm:px-12 py-12 min-h-screen">
+        <div className="fixed inset-0 z-[90] flex flex-col bg-[#0a0a0a] text-white animate-in fade-in duration-150 overflow-y-auto">
+          {/* Single Centered Column */}
+          <div className="relative flex flex-1 flex-col justify-center items-center px-6 sm:px-12 py-12 min-h-screen">
             <button
               type="button"
               onClick={closeAuthModal}
@@ -768,25 +768,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 </span>
               )}
             </div>
-            </div>
-          </div>
-
-          {/* Right Column: Full-height Artwork Panel */}
-          <div className="hidden lg:block relative overflow-hidden bg-[#070d16]">
-            <img
-              src="/christmas-2026-banner.png?v=2"
-              alt="Entropy"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/85 via-[#070d16]/35 to-[#070d16]/25" />
-            <div className="relative z-10 h-full flex flex-col justify-end p-12">
-              <div className="flex items-center gap-2.5 mb-2">
-                <img src="/entropy-icon.png" alt="Entropy" className="h-8 w-8 object-contain" />
-                <span className="text-xl font-bold tracking-tight text-white">Entropy</span>
-              </div>
-              <p className="text-sm text-zinc-200/90 max-w-sm leading-relaxed">
-                Share videos, shorts, and community discussions on a faster, cleaner platform.
-              </p>
             </div>
           </div>
         </div>
