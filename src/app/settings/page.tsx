@@ -615,7 +615,7 @@ export default function SettingsPage() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label className="text-sm font-bold text-white">Email</label>
-                    <span className="inline-flex items-center rounded bg-[#10b981]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#34d399]">
+                    <span className="text-[11px] font-semibold text-[#34d399]">
                       Verified
                     </span>
                   </div>
