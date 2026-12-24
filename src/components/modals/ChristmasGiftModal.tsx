@@ -52,13 +52,21 @@ export default function ChristmasGiftModal() {
       />
 
       <div
-        className="relative z-10 w-full max-w-sm rounded-2xl overflow-hidden bg-[#0b1726] border border-sky-200/20 shadow-[0_24px_80px_rgba(0,0,0,0.65)] text-center p-6 animate-in zoom-in-95 duration-200"
+        className="relative z-10 w-full max-w-sm rounded-lg overflow-hidden shadow-[0_28px_90px_rgba(0,0,0,0.65)] text-center p-6 animate-in zoom-in-95 duration-200 border-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 95% 65% at 50% 0%, rgba(224,242,254,0.34) 0%, rgba(125,211,252,0.16) 42%, transparent 72%), linear-gradient(165deg, #1b3656 0%, #0f2238 48%, #091524 100%)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Subtle frosty glow */}
+        {/* Subtle dreamy white-blue shimmer */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_top,rgba(125,211,252,0.28),transparent_70%)]"
+          className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-sky-200/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -left-12 h-44 w-44 rounded-full bg-white/15 blur-3xl"
         />
 
         <button
@@ -76,7 +84,7 @@ export default function ChristmasGiftModal() {
             src="/christmas-gift.png"
             alt="Christmas Gift"
             draggable={false}
-            className="h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(125,211,252,0.35)] select-none"
+            className="h-full w-full object-contain drop-shadow-[0_10px_28px_rgba(186,230,253,0.45)] select-none"
           />
         </div>
 
