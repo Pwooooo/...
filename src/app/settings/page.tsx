@@ -1044,7 +1044,7 @@ export default function SettingsPage() {
                             )}
                             {/* Radio Indicator */}
                             <div
-                              className={`absolute top-2 right-2 h-4 w-4 rounded-full flex items-center justify-center transition-colors ${
+                              className={`absolute top-2 right-2 z-10 h-4 w-4 rounded-full flex items-center justify-center transition-colors ${
                                 isSelected
                                   ? "bg-white"
                                   : t.id === "light"
@@ -1058,13 +1058,13 @@ export default function SettingsPage() {
                             </div>
 
                             {/* Mini Cards Row */}
-                            <div className="grid grid-cols-2 gap-1.5 mt-2">
+                            <div className="relative z-10 grid grid-cols-2 gap-1.5 mt-2">
                               <div className="h-8 rounded-md" style={{ backgroundColor: t.cardBg }} />
                               <div className="h-8 rounded-md" style={{ backgroundColor: t.cardBg }} />
                             </div>
 
                             {/* Mini Text Lines */}
-                            <div className="space-y-1.5">
+                            <div className="relative z-10 space-y-1.5">
                               <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: t.barBg }} />
                               <div className="h-1.5 w-1/2 rounded-full" style={{ backgroundColor: t.barBg }} />
                             </div>
