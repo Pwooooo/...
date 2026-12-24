@@ -1,15 +1,107 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { USER_PLAYLISTS } from "@/lib/mock-data";
+import { getAllCombinedVideos, fetchServerVideos } from "@/lib/video-storage";
+import { VideoItem } from "@/types";
 import Link from "next/link";
 import { PlaySquare, ListVideo, Lock } from "lucide-react";
 
+interface LivePlaylistCard {
+  id: string;
+  title: string;
+  videoCount: number;
+  thumbnailUrl: string;
+  updatedAt: string;
+  visibility: "PUBLIC" | "UNLISTED" | "PRIVATE";
+}
+
 export default function PlaylistsPage() {
+  const [playlists, setPlaylists] = useState<LivePlaylistCard[]>(
+    USER_PLAYLISTS.map((p) => ({
+      ...p,
+      videoCount: 0,
+      thumbnailUrl: p.thumbnailUrl || "",
+    }))
+  );
+
+  useEffect(() => {
+    const compute = (extraVideos?: VideoItem[]) => {
+      try {
+        const allVids = extraVideos && extraVideos.length > 0 ? extraVideos : getAllCombinedVideos();
+        const byId = new Map<string, VideoItem>();
+        allVids.forEach((v) => {
+          if (v?.id) byId.set(v.id, v);
+        });
+
+        const rawWl = localStorage.getItem("entropy_watch_later_ids");
+        const wlIds: string[] = rawWl ? JSON.parse(rawWl) : [];
+        const wlVideos = (Array.isArray(wlIds) ? wlIds : [])
+          .map((id) => byId.get(id))
+          .filter((v): v is VideoItem => Boolean(v));
+
+        const likedVideos: VideoItem[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("entropy_video_vote_") && localStorage.getItem(k) === "like") {
+            const vidId = k.slice("entropy_video_vote_".length);
+            const v = byId.get(vidId);
+            if (v) likedVideos.push(v);
+          }
+        }
+
+        const next: LivePlaylistCard[] = USER_PLAYLISTS.map((p) => {
+          if (p.id === "WL") {
+            return {
+              ...p,
+              videoCount: wlVideos.length,
+              thumbnailUrl: wlVideos[0]?.thumbnailUrl || "",
+              updatedAt: wlVideos.length > 0 ? "Updated recently" : "Empty",
+            };
+          }
+          if (p.id === "LL") {
+            return {
+              ...p,
+              videoCount: likedVideos.length,
+              thumbnailUrl: likedVideos[0]?.thumbnailUrl || "",
+              updatedAt: likedVideos.length > 0 ? "Updated recently" : "Empty",
+            };
+          }
+          const customRaw = localStorage.getItem(`entropy_playlist_${p.id}`);
+          const custom: VideoItem[] = customRaw ? JSON.parse(customRaw) : [];
+          return {
+            ...p,
+            videoCount: Array.isArray(custom) ? custom.length : 0,
+            thumbnailUrl: custom?.[0]?.thumbnailUrl || "",
+          };
+        });
+
+        setPlaylists(next);
+      } catch {}
+    };
+
+    compute();
+    fetchServerVideos()
+      .then((serverVids) => {
+        if (Array.isArray(serverVids) && serverVids.length > 0) {
+          compute(serverVids);
+        }
+      })
+      .catch(() => {});
+
+    const onUpdate = () => compute();
+    window.addEventListener("storage", onUpdate);
+    window.addEventListener("entropy_watch_later_updated", onUpdate);
+    return () => {
+      window.removeEventListener("storage", onUpdate);
+      window.removeEventListener("entropy_watch_later_updated", onUpdate);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex flex-col">
       <Navbar />
 
       <div className="flex flex-1">
@@ -21,13 +113,13 @@ export default function PlaylistsPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {USER_PLAYLISTS.map((playlist) => (
+            {playlists.map((playlist) => (
               <Link
                 key={playlist.id}
                 href={`/playlist?list=${playlist.id}`}
                 className="group flex flex-col gap-2"
               >
-                <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-[#141414] flex items-center justify-center">
                   {playlist.thumbnailUrl ? (
                     <img
                       src={playlist.thumbnailUrl}
@@ -45,7 +137,7 @@ export default function PlaylistsPage() {
                 </div>
 
                 <div className="px-1">
-                  <h3 className="font-semibold text-sm text-zinc-100 group-hover:text-blue-400 line-clamp-1">
+                  <h3 className="font-semibold text-sm text-zinc-100 group-hover:text-white line-clamp-1">
                     {playlist.title}
                   </h3>
                   <div className="flex items-center gap-1 text-xs text-zinc-400 mt-0.5">

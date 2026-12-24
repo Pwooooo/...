@@ -281,6 +281,7 @@ export default function SettingsPage() {
 
   const handleClearHistory = () => {
     try {
+      localStorage.removeItem("entropy_watch_history");
       localStorage.removeItem("entropy_history");
       showToast("Watch history cleared");
     } catch {

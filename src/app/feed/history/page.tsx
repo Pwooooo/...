@@ -1,24 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { VideoItem } from "@/types";
-import { Trash2, PauseCircle, Search, X, Play } from "lucide-react";
+import { Trash2, PauseCircle, Search, X } from "lucide-react";
 import Link from "next/link";
 import { formatDuration } from "@/lib/utils";
 
 export default function HistoryPage() {
-  const [historyList, setHistoryList] = useState<VideoItem[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("entropy_watch_history");
-        if (stored) return JSON.parse(stored);
-      } catch {}
-    }
-    return [];
-  });
+  const [historyList, setHistoryList] = useState<VideoItem[]>([]);
   const [searchHistory, setSearchHistory] = useState("");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("entropy_watch_history");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) setHistoryList(parsed);
+      }
+    } catch {}
+  }, []);
 
   const filteredHistory = historyList.filter((video) =>
     (video.title || "").toLowerCase().includes(searchHistory.toLowerCase()) ||
@@ -26,11 +28,20 @@ export default function HistoryPage() {
   );
 
   const removeItem = (id: string) => {
-    setHistoryList((prev) => prev.filter((item) => item.id !== id));
+    setHistoryList((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      try {
+        localStorage.setItem("entropy_watch_history", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
   };
 
   const clearAllHistory = () => {
     setHistoryList([]);
+    try {
+      localStorage.removeItem("entropy_watch_history");
+    } catch {}
   };
 
   return (

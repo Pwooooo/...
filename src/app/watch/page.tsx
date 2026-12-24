@@ -468,6 +468,29 @@ function WatchContent() {
       }
     });
 
+    // Save to Watch History (deduped, most recent first)
+    try {
+      const rawHistory = localStorage.getItem("entropy_watch_history");
+      const existing: VideoItem[] = rawHistory ? JSON.parse(rawHistory) : [];
+      const historyEntry: VideoItem = {
+        ...currentVideo,
+        thumbnailUrl: currentVideo.thumbnailUrl?.startsWith("data:") ? "" : currentVideo.thumbnailUrl,
+        comments: undefined,
+      };
+      const nextHistory = [
+        historyEntry,
+        ...(Array.isArray(existing) ? existing : []).filter((v) => v?.id && v.id !== currentVideo.id),
+      ].slice(0, 100);
+      localStorage.setItem("entropy_watch_history", JSON.stringify(nextHistory));
+    } catch {}
+
+    // Hydrate Watch Later saved state
+    try {
+      const rawWl = localStorage.getItem("entropy_watch_later_ids");
+      const wlIds: string[] = rawWl ? JSON.parse(rawWl) : [];
+      setIsSaved(Array.isArray(wlIds) && wlIds.includes(currentVideo.id));
+    } catch {}
+
     try {
       const storedLikesRaw = localStorage.getItem(`entropy_video_likes_${currentVideo.id}`);
       const storedDislikesRaw = localStorage.getItem(`entropy_video_dislikes_${currentVideo.id}`);
@@ -1316,8 +1339,22 @@ function WatchContent() {
             {/* Save */}
             <button
               onClick={() => {
-                setIsSaved(!isSaved);
-                showToast(!isSaved ? "Saved to Watch Later" : "Removed from Watch Later");
+                if (!currentVideo) return;
+                try {
+                  const rawWl = localStorage.getItem("entropy_watch_later_ids");
+                  const wlIds: string[] = rawWl ? JSON.parse(rawWl) : [];
+                  const exists = wlIds.includes(currentVideo.id);
+                  const next = exists
+                    ? wlIds.filter((id) => id !== currentVideo.id)
+                    : [currentVideo.id, ...wlIds];
+                  localStorage.setItem("entropy_watch_later_ids", JSON.stringify(next));
+                  window.dispatchEvent(new Event("entropy_watch_later_updated"));
+                  setIsSaved(!exists);
+                  showToast(!exists ? "Saved to Watch Later" : "Removed from Watch Later");
+                } catch {
+                  setIsSaved(!isSaved);
+                  showToast(!isSaved ? "Saved to Watch Later" : "Removed from Watch Later");
+                }
               }}
               className={`hidden sm:flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 isSaved ? "bg-white text-black" : "bg-[#181818] text-zinc-200 hover:bg-[#222222]"
@@ -1371,12 +1408,26 @@ function WatchContent() {
                   <button
                     onClick={() => {
                       setIsMoreMenuOpen(false);
-                      showToast("Saved to playlist");
+                      if (!currentVideo) return;
+                      try {
+                        const rawWl = localStorage.getItem("entropy_watch_later_ids");
+                        const wlIds: string[] = rawWl ? JSON.parse(rawWl) : [];
+                        const exists = wlIds.includes(currentVideo.id);
+                        const next = exists
+                          ? wlIds.filter((id) => id !== currentVideo.id)
+                          : [currentVideo.id, ...wlIds];
+                        localStorage.setItem("entropy_watch_later_ids", JSON.stringify(next));
+                        window.dispatchEvent(new Event("entropy_watch_later_updated"));
+                        setIsSaved(!exists);
+                        showToast(!exists ? "Saved to Watch Later" : "Removed from Watch Later");
+                      } catch {
+                        showToast("Could not update playlist");
+                      }
                     }}
                     className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
                   >
                     <ListPlus className="h-4 w-4 text-zinc-400" />
-                    <span>Save to playlist</span>
+                    <span>{isSaved ? "Remove from Watch Later" : "Save to Watch Later"}</span>
                   </button>
 
                   <div className="my-1 border-t border-white/[0.08]" />
