@@ -90,7 +90,7 @@ export default function ChristmasGiftModal() {
         </p>
 
         {/* Live Profile Header Preview */}
-        <div className="mt-5 rounded-xl bg-[#07101c] border border-sky-200/10 py-4 px-4 flex items-center gap-3.5 text-left">
+        <div className="mt-5 py-2 px-1 flex items-center justify-center gap-3.5 text-left">
           <div className="relative h-14 w-14 flex-shrink-0">
             <div className="h-full w-full rounded-full overflow-hidden bg-[#102034]">
               <img
