@@ -1272,7 +1272,7 @@ export default function GlobalNewsPage() {
                         onClick={() => setIsPinned(!isPinned)}
                         className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           isPinned
-                            ? "bg-amber-400/20 text-amber-300"
+                            ? "bg-white/[0.12] text-white"
                             : "bg-[#1a1a1a] text-zinc-400 hover:text-white hover:bg-[#242424]"
                         }`}
                       >
@@ -1578,8 +1578,8 @@ export default function GlobalNewsPage() {
                       </div>
                       <div className="flex items-center gap-2 mt-2">
                         {post.isPinned && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
-                            <Pin className="h-2.5 w-2.5 fill-amber-400" />
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white">
+                            <Pin className="h-2.5 w-2.5 fill-white" />
                             <span>Pinned</span>
                           </span>
                         )}
@@ -1873,7 +1873,7 @@ export default function GlobalNewsPage() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           {post.isPinned && (
-                            <Pin className="h-3.5 w-3.5 text-amber-400 fill-amber-400 shrink-0" />
+                            <Pin className="h-3.5 w-3.5 text-white fill-white shrink-0" />
                           )}
                           <h3 className="text-sm font-semibold text-white group-hover:text-zinc-100 truncate">
                             {getPostTitle(post)}
