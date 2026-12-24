@@ -189,11 +189,11 @@ export default function ChristmasGiftModal() {
             });
           }}
           onMouseLeave={() => setBtnGlow((prev) => ({ ...prev, active: false }))}
-          className="btn-white relative overflow-hidden w-full mt-5 py-2.5 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2"
+          className="btn-white !border-0 relative overflow-hidden w-full mt-5 py-2.5 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+            className="pointer-events-none absolute -inset-px transition-opacity duration-200"
             style={{
               opacity: btnGlow.active ? 1 : 0,
               background: `radial-gradient(120px circle at ${btnGlow.x}px ${btnGlow.y}px, rgba(56, 189, 248, 0.55), rgba(14, 165, 233, 0.22) 48%, transparent 78%)`,
