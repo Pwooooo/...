@@ -396,88 +396,47 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
             {isUserMenuOpen && (
               <div
-                className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-[#141414] p-2 shadow-2xl z-50 select-none text-white border border-white/[0.08]"
+                className="absolute right-0 top-full mt-2 w-52 rounded-lg bg-[#111111] border border-white/[0.08] shadow-2xl z-50 select-none text-white overflow-hidden py-1"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Profile header link (matches user screenshot) */}
-                <Link
-                  href={`/profile/@${user.handle || "user"}`}
-                  onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-3 p-2.5 pb-3 border-b border-white/[0.08] hover:bg-[#222222] rounded-xl transition-colors cursor-pointer group"
-                >
-                  <div className="h-10 w-10 rounded-full overflow-hidden bg-[#181818] text-white flex items-center justify-center text-sm font-bold flex-shrink-0 group-hover:scale-105 transition-transform">
-                    {user.avatarUrl && (user.avatarUrl.startsWith("data:video/") || /\.(mp4|webm|mov)(\?|$)/i.test(user.avatarUrl)) ? (
-                      <video
-                        src={user.avatarUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        style={
-                          user.avatarPosition
-                            ? {
-                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                transform: `scale(${user.avatarPosition.zoom})`,
-                              }
-                            : undefined
-                        }
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={user.avatarUrl || "/default-avatar.png"}
-                        alt={user.name || "User"}
-                        style={
-                          user.avatarPosition
-                            ? {
-                                objectPosition: `${user.avatarPosition.x}% ${user.avatarPosition.y}%`,
-                                transform: `scale(${user.avatarPosition.zoom})`,
-                              }
-                            : undefined
-                        }
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
-                        }}
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className={`text-xs font-bold truncate ${getNameColorClass(user.nameColor, "text-white")}`}>{user.name || "User"}</p>
-                    <p className={`text-[11px] truncate ${getNameColorClass(user.nameColor, "text-zinc-400")}`}>@{user.handle || "user"}</p>
-                    <p className="text-[11px] text-white font-medium hover:underline mt-0.5">
-                      View your channel
-                    </p>
-                  </div>
-                </Link>
-
-                <div className="py-1.5 space-y-0.5">
+                <div className="py-1">
                   <Link
-                    href="/profile"
+                    href={`/profile/@${user.handle || "user"}`}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
+                    className="flex items-center gap-3 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
                   >
-                    <User className="h-4 w-4 text-zinc-400" />
-                    <span>Your channel</span>
+                    <User className="h-4 w-4 text-zinc-200" />
+                    <span>Profile</span>
                   </Link>
 
                   <Link
+                    href="/settings"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-3 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
+                  >
+                    <Settings className="h-4 w-4 text-zinc-200" />
+                    <span>Settings</span>
+                  </Link>
+                </div>
+
+                <div className="border-t border-white/[0.08] py-1">
+                  <Link
                     href="/studio"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
+                    className="flex items-center gap-3 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
                   >
-                    <Tv className="h-4 w-4 text-zinc-400" />
+                    <Tv className="h-4 w-4 text-zinc-200" />
                     <span>Entropy Studio</span>
                   </Link>
 
                   <Link
                     href="/notifications"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
+                    className="flex items-center justify-between px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/[0.07] transition-colors"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Bell className="h-4 w-4 text-zinc-400" />
+                    <div className="flex items-center gap-3">
+                      <Bell className="h-4 w-4 text-zinc-200" />
                       <span>Notifications</span>
                     </div>
                     {unreadCount > 0 && (
@@ -486,27 +445,18 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                       </span>
                     )}
                   </Link>
-
-                  <Link
-                    href="/settings"
-                    onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 hover:text-white hover:bg-[#222222] transition-colors"
-                  >
-                    <Settings className="h-4 w-4 text-zinc-400" />
-                    <span>Settings</span>
-                  </Link>
                 </div>
 
-                <div className="pt-1 border-t border-zinc-800/80">
+                <div className="border-t border-white/[0.08] p-1">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
+                    className="w-full flex items-center gap-3 px-2.5 py-2 rounded-md text-[13px] font-semibold text-red-400 hover:text-white hover:bg-[#ef4e4e] transition-all duration-150 text-left cursor-pointer border-0"
                   >
                     <LogOut className="h-4 w-4" />
-                    <span>Sign out</span>
+                    <span>Log Out</span>
                   </button>
                 </div>
               </div>
