@@ -8,6 +8,7 @@ import VideoPlayer, { VideoPlayerHandle } from "@/components/video/VideoPlayer";
 import AdBanner from "@/components/ads/AdBanner";
 import { ADSENSE_SLOT_WATCH } from "@/lib/ads";
 import { parseChaptersFromDescription, splitTextWithTimestamps } from "@/lib/timestamps";
+import { formatDistanceToNow } from "date-fns";
 import { useMiniPlayer } from "@/context/MiniPlayerContext";
 import {
   ThumbsUp,
@@ -2230,7 +2231,10 @@ function WatchContent() {
               </h4>
               <p className="mt-1 text-[11px] text-zinc-400">{rec.channel.displayName}</p>
               <p className="text-[11px] text-zinc-500">
-                {formatViews(rec.viewCount)} • Recently
+                {formatViews(rec.viewCount)} •{" "}
+                {rec.publishedAt && !isNaN(new Date(rec.publishedAt).getTime())
+                  ? formatDistanceToNow(new Date(rec.publishedAt), { addSuffix: true })
+                  : "Recently"}
               </p>
             </div>
           </Link>
