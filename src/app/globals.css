@@ -280,6 +280,9 @@ html[data-theme="christmas2026"] aside {
 
 /* Harmonize EVERY dark gray surface (audited across src/) to cohesive midnight blue-slate */
 html[data-theme="christmas2026"] .bg-\[\#111111\],
+html[data-theme="christmas2026"] .bg-\[\#111111\]\/85,
+html[data-theme="christmas2026"] .bg-\[\#111111\]\/90,
+html[data-theme="christmas2026"] .bg-\[\#111111\]\/95,
 html[data-theme="christmas2026"] .\!bg-\[\#111111\],
 html[data-theme="christmas2026"] [role="listbox"],
 html[data-theme="christmas2026"] [aria-haspopup="listbox"],

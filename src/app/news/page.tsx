@@ -1881,7 +1881,7 @@ export default function GlobalNewsPage() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 mt-1.5">
-                          <span className="text-zinc-400 font-medium">
+                          <span className={`font-medium ${getNameColorClass(getRegisteredUsers().find((u) => (u.handle || "").replace(/^@/, "").toLowerCase() === (post.channelHandle || "").replace(/^@/, "").toLowerCase())?.nameColor, "text-zinc-400")}`}>
                             {post.channelName || post.channelHandle}
                           </span>
                           {post.tag && (
