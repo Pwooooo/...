@@ -514,48 +514,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Global Auth Modal */}
+      {/* Full-screen Dedicated Auth View */}
       {isAuthModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div
-            className="fixed inset-0"
-            onClick={closeAuthModal}
-          />
-
-          <div
-            className="relative w-full max-w-sm rounded-lg bg-[#111111] p-6 shadow-2xl text-white z-10 animate-in zoom-in-95 duration-200 select-none border-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
+        <div className="fixed inset-0 z-[90] grid grid-cols-1 lg:grid-cols-2 bg-[#0a0a0a] text-white animate-in fade-in duration-150 overflow-y-auto">
+          {/* Left Column: Auth Form */}
+          <div className="relative flex flex-col justify-center items-center px-6 sm:px-12 py-12 min-h-screen">
             <button
               type="button"
               onClick={closeAuthModal}
-              className="absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+              className="absolute top-5 left-5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
+              <span>Back</span>
             </button>
 
-            {/* Logo & Heading */}
-            <div className="text-center mb-6">
-              <img
-                src="/entropy-icon.png"
-                alt="Entropy"
-                className="h-12 w-12 mx-auto mb-3 object-contain"
-              />
-              <h2 className="text-xl font-bold tracking-tight text-white">
-                {authMode === "signin" ? "Sign in to Entropy" : "Create your account"}
-              </h2>
-              <p className="text-xs text-zinc-400 mt-1">
-                to continue watching, liking, and creating
-              </p>
-            </div>
+            <div
+              className="w-full max-w-sm select-none"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Logo & Heading */}
+              <div className="mb-7">
+                <img
+                  src="/entropy-icon.png"
+                  alt="Entropy"
+                  className="h-10 w-10 mb-4 object-contain"
+                />
+                <h2 className="text-2xl font-bold tracking-tight text-white">
+                  {authMode === "signin" ? "Sign in to Entropy" : "Create an Entropy account"}
+                </h2>
+                <p className="text-xs text-zinc-400 mt-1">
+                  {authMode === "signin"
+                    ? "Welcome back — continue watching, liking, and creating."
+                    : "Join Entropy to upload, comment, and customize your channel."}
+                </p>
+              </div>
 
             {/* Mode Switcher Tabs */}
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#0a0a0a] border border-white/[0.08] mb-5">
+            <div className="grid grid-cols-2 p-1 rounded-[4px] bg-[#141414] mb-5">
               <button
                 type="button"
                 onClick={() => setAuthMode("signin")}
-                className={`py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`py-1.5 text-xs font-semibold rounded-[3px] transition-all cursor-pointer ${
                   authMode === "signin"
                     ? "bg-white text-black shadow font-bold"
                     : "text-zinc-400 hover:text-white"
@@ -566,7 +565,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setAuthMode("signup")}
-                className={`py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`py-1.5 text-xs font-semibold rounded-[3px] transition-all cursor-pointer ${
                   authMode === "signup"
                     ? "bg-white text-black shadow font-bold"
                     : "text-zinc-400 hover:text-white"
@@ -744,7 +743,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             </form>
 
             {/* Toggle Mode Footer */}
-            <div className="mt-4 text-center text-xs text-zinc-400">
+            <div className="mt-5 text-center text-xs text-zinc-400">
               {authMode === "signin" ? (
                 <span>
                   Don&apos;t have an account?{" "}
@@ -768,6 +767,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   </button>
                 </span>
               )}
+            </div>
+            </div>
+          </div>
+
+          {/* Right Column: Full-height Artwork Panel */}
+          <div className="hidden lg:block relative overflow-hidden bg-[#070d16]">
+            <img
+              src="/christmas-2026-banner.png?v=2"
+              alt="Entropy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/85 via-[#070d16]/35 to-[#070d16]/25" />
+            <div className="relative z-10 h-full flex flex-col justify-end p-12">
+              <div className="flex items-center gap-2.5 mb-2">
+                <img src="/entropy-icon.png" alt="Entropy" className="h-8 w-8 object-contain" />
+                <span className="text-xl font-bold tracking-tight text-white">Entropy</span>
+              </div>
+              <p className="text-sm text-zinc-200/90 max-w-sm leading-relaxed">
+                Share videos, shorts, and community discussions on a faster, cleaner platform.
+              </p>
             </div>
           </div>
         </div>
