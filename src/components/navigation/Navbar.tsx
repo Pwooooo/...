@@ -396,12 +396,12 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
             {isUserMenuOpen && (
               <div
-                className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] border border-white/[0.1] shadow-2xl z-50 select-none text-white overflow-hidden"
+                className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] shadow-2xl z-50 select-none text-white overflow-hidden"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Profile header */}
-                <div className="p-1 border-b border-white/[0.08]">
+                <div className="p-1">
                   <Link
                     href={`/profile/@${user.handle || "user"}`}
                     onClick={() => setIsUserMenuOpen(false)}
@@ -471,7 +471,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   </Link>
                 </div>
 
-                <div className="border-t border-white/[0.08] p-1">
+                <div className="p-1 pt-0">
                   <Link
                     href="/studio"
                     onClick={() => setIsUserMenuOpen(false)}
@@ -498,7 +498,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   </Link>
                 </div>
 
-                <div className="border-t border-white/[0.08] p-1">
+                <div className="p-1 pt-0">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
