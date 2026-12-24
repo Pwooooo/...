@@ -5,11 +5,13 @@ import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/navigation/Navbar";
 import Sidebar from "@/components/navigation/Sidebar";
 import { USER_PLAYLISTS } from "@/lib/mock-data";
-import { getAllCombinedVideos } from "@/lib/video-storage";
+import { getAllCombinedVideos, fetchServerVideos } from "@/lib/video-storage";
 import { VideoItem } from "@/types";
 import Link from "next/link";
-import { Play, Shuffle, Lock, MoreVertical, ListVideo } from "lucide-react";
+import { Play, Shuffle, Lock, Trash2, ListVideo } from "lucide-react";
 import { formatDuration } from "@/lib/utils";
+
+const WATCH_LATER_KEY = "entropy_watch_later_ids";
 
 function PlaylistContent() {
   const searchParams = useSearchParams();
@@ -17,8 +19,46 @@ function PlaylistContent() {
 
   const [playlistVideos, setPlaylistVideos] = useState<VideoItem[]>([]);
 
-  useEffect(() => {
+  const loadPlaylist = (extraVideos?: VideoItem[]) => {
     try {
+      const allVids = extraVideos && extraVideos.length > 0 ? extraVideos : getAllCombinedVideos();
+      const byId = new Map<string, VideoItem>();
+      allVids.forEach((v) => {
+        if (v?.id) byId.set(v.id, v);
+      });
+
+      if (listId === "WL") {
+        const rawIds = localStorage.getItem(WATCH_LATER_KEY);
+        const ids: string[] = rawIds ? JSON.parse(rawIds) : [];
+        if (Array.isArray(ids) && ids.length > 0) {
+          const resolved = ids
+            .map((id) => byId.get(id))
+            .filter((v): v is VideoItem => Boolean(v));
+          setPlaylistVideos(resolved);
+          return;
+        }
+        // Fallback to legacy key if present
+        const legacy = localStorage.getItem("entropy_playlist_WL");
+        setPlaylistVideos(legacy ? JSON.parse(legacy) : []);
+        return;
+      }
+
+      if (listId === "LL") {
+        const liked: VideoItem[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("entropy_video_vote_") && localStorage.getItem(k) === "like") {
+            const vidId = k.slice("entropy_video_vote_".length);
+            const v = byId.get(vidId);
+            if (v) liked.push(v);
+          }
+        }
+        if (liked.length > 0) {
+          setPlaylistVideos(liked);
+          return;
+        }
+      }
+
       const stored = localStorage.getItem(`entropy_playlist_${listId}`);
       if (stored) {
         setPlaylistVideos(JSON.parse(stored));
@@ -26,7 +66,48 @@ function PlaylistContent() {
       }
     } catch {}
     setPlaylistVideos([]);
+  };
+
+  useEffect(() => {
+    loadPlaylist();
+    fetchServerVideos()
+      .then((serverVids) => {
+        if (Array.isArray(serverVids) && serverVids.length > 0) {
+          loadPlaylist(serverVids);
+        }
+      })
+      .catch(() => {});
+
+    if (typeof window !== "undefined") {
+      const onUpdate = () => loadPlaylist();
+      window.addEventListener("storage", onUpdate);
+      window.addEventListener("entropy_watch_later_updated", onUpdate);
+      return () => {
+        window.removeEventListener("storage", onUpdate);
+        window.removeEventListener("entropy_watch_later_updated", onUpdate);
+      };
+    }
   }, [listId]);
+
+  const handleRemoveFromPlaylist = (videoId: string) => {
+    try {
+      if (listId === "WL") {
+        const rawIds = localStorage.getItem(WATCH_LATER_KEY);
+        const ids: string[] = rawIds ? JSON.parse(rawIds) : [];
+        const next = ids.filter((id) => id !== videoId);
+        localStorage.setItem(WATCH_LATER_KEY, JSON.stringify(next));
+        window.dispatchEvent(new Event("entropy_watch_later_updated"));
+      } else {
+        const stored = localStorage.getItem(`entropy_playlist_${listId}`);
+        const list: VideoItem[] = stored ? JSON.parse(stored) : [];
+        localStorage.setItem(
+          `entropy_playlist_${listId}`,
+          JSON.stringify(list.filter((v) => v.id !== videoId))
+        );
+      }
+      setPlaylistVideos((prev) => prev.filter((v) => v.id !== videoId));
+    } catch {}
+  };
 
   const playlist =
     USER_PLAYLISTS.find((p) => p.id === listId) || {
@@ -136,8 +217,13 @@ function PlaylistContent() {
                 </Link>
               </div>
 
-              <button className="opacity-0 group-hover:opacity-100 p-2 text-zinc-400 hover:text-white rounded-full">
-                <MoreVertical className="h-4 w-4" />
+              <button
+                type="button"
+                onClick={() => handleRemoveFromPlaylist(video.id)}
+                className="opacity-0 group-hover:opacity-100 p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.08] transition-all cursor-pointer"
+                title="Remove from playlist"
+              >
+                <Trash2 className="h-4 w-4" />
               </button>
             </div>
           ))

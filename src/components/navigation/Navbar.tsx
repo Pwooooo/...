@@ -162,7 +162,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   }, [searchQuery, searchFocused]);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,0px)+1rem)] text-foreground font-taskbar transition-[padding] duration-200">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,17.5rem)+1rem)] text-foreground font-taskbar">
       {/* Smoothly fading top backdrop so there is no hard horizontal seam */}
       <div
         aria-hidden="true"
@@ -191,10 +191,11 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </span>
         </Link>
       </div>
-      {sidebarExpanded && <div className="hidden md:block w-24 flex-shrink-0" aria-hidden="true" />}
-
-      {/* Center: Search Bar */}
-      <form onSubmit={handleSearch} className="flex max-w-[540px] flex-1 items-center justify-center px-4">
+      {/* Center: Search Bar (anchored stably so it never jumps across tabs) */}
+      <form
+        onSubmit={handleSearch}
+        className="flex flex-1 md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-[440px] items-center justify-center px-4 md:px-0"
+      >
         <div ref={searchContainerRef} className="relative w-full max-w-[440px]">
           <div className="relative flex w-full items-center rounded-lg bg-[#141414] hover:bg-[#181818] focus-within:bg-[#1a1a1a] transition-colors overflow-hidden">
             <input

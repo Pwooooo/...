@@ -97,6 +97,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     syncUser();
 
     if (typeof window !== "undefined") {
+      // Cookie recovery fallback if localStorage was empty/cleared on refresh
+      try {
+        const hasLocal = Boolean(localStorage.getItem("entropy_user"));
+        if (!hasLocal) {
+          const match = document.cookie.match(/(?:^|;\s*)entropy_user_handle=([^;]+)/);
+          const cookieHandle = match ? decodeURIComponent(match[1]).replace(/^@/, "").toLowerCase() : "";
+          if (cookieHandle) {
+            fetch(`/api/users?handle=${encodeURIComponent(cookieHandle)}`, { cache: "no-store" })
+              .then((r) => r.json())
+              .then((data) => {
+                if (data?.success && data.user) {
+                  const recovered = {
+                    ...data.user,
+                    email: data.user.email || "user@entropy.stream",
+                  } as User;
+                  try {
+                    localStorage.setItem("entropy_user", JSON.stringify(recovered));
+                  } catch {
+                    const slim = {
+                      ...recovered,
+                      avatarUrl: recovered.avatarUrl?.startsWith("data:") ? "" : recovered.avatarUrl,
+                      avatar: recovered.avatar?.startsWith("data:") ? "" : recovered.avatar,
+                      bannerUrl: recovered.bannerUrl?.startsWith("data:") ? "" : recovered.bannerUrl,
+                    };
+                    try {
+                      localStorage.setItem("entropy_user", JSON.stringify(slim));
+                    } catch {}
+                  }
+                  setUser(recovered);
+                  window.dispatchEvent(new Event("entropy_user_updated"));
+                }
+              })
+              .catch(() => {});
+          }
+        }
+      } catch {}
+
       // Hydrate latest platform users (including bio, avatarDecoration & nameColor) for all visitors
       fetch("/api/users", { cache: "no-store" })
         .then((r) => r.json())
@@ -191,12 +228,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     saveRegisteredUser(newUser);
 
     try {
+      document.cookie = `entropy_user_handle=${encodeURIComponent(cleanHandle)}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
       localStorage.setItem("entropy_user", JSON.stringify(newUser));
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_user_updated"));
       }
     } catch {
-      // ignore
+      try {
+        const slim = {
+          ...newUser,
+          avatarUrl: newUser.avatarUrl?.startsWith("data:") ? "" : newUser.avatarUrl,
+          avatar: newUser.avatar?.startsWith("data:") ? "" : newUser.avatar,
+          bannerUrl: newUser.bannerUrl?.startsWith("data:") ? "" : newUser.bannerUrl,
+        };
+        localStorage.setItem("entropy_user", JSON.stringify(slim));
+      } catch {}
     }
     syncUserChannelInfo(newUser);
     setIsAuthModalOpen(false);
@@ -206,6 +252,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     try {
+      document.cookie = "entropy_user_handle=; path=/; max-age=0; SameSite=Lax";
       localStorage.removeItem("entropy_user");
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("entropy_user_updated"));
@@ -223,12 +270,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const updated = { ...prev, ...userData, handle: cleanHandle };
       saveRegisteredUser(updated, false);
       try {
+        document.cookie = `entropy_user_handle=${encodeURIComponent(cleanHandle)}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
         localStorage.setItem("entropy_user", JSON.stringify(updated));
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event("entropy_user_updated"));
         }
       } catch {
-        // ignore
+        try {
+          const slim = {
+            ...updated,
+            avatarUrl: updated.avatarUrl?.startsWith("data:") ? "" : updated.avatarUrl,
+            avatar: updated.avatar?.startsWith("data:") ? "" : updated.avatar,
+            bannerUrl: updated.bannerUrl?.startsWith("data:") ? "" : updated.bannerUrl,
+          };
+          localStorage.setItem("entropy_user", JSON.stringify(slim));
+        } catch {}
       }
       syncUserChannelInfo(updated);
       if (typeof window !== "undefined") {

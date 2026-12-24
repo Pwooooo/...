@@ -385,6 +385,57 @@ export default function ShortsPage() {
     }
   };
 
+  // Wheel & touch-swipe navigation with cooldown so trackpads/mice scroll smoothly
+  const lastWheelAtRef = useRef(0);
+  const touchStartYRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      if (isSettingsOpen) return;
+      // Allow normal scrolling inside the comments panel
+      const target = e.target as HTMLElement | null;
+      if (isCommentsOpen && target?.closest?.("[data-shorts-comments]")) return;
+
+      const now = Date.now();
+      if (now - lastWheelAtRef.current < 420) return;
+      if (Math.abs(e.deltaY) < 24) return;
+
+      lastWheelAtRef.current = now;
+      if (e.deltaY > 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (isCommentsOpen || isSettingsOpen) return;
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (touchStartYRef.current === null || isCommentsOpen || isSettingsOpen) return;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+      const deltaY = touchStartYRef.current - endY;
+      touchStartYRef.current = null;
+      if (Math.abs(deltaY) < 48) return;
+      if (deltaY > 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: true });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [currentIndex, shortsList.length, isCommentsOpen, isSettingsOpen]);
+
   // Keyboard navigation & playback control
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -632,6 +683,7 @@ export default function ShortsPage() {
                     loop={isLooping}
                     muted={isMuted}
                     playsInline
+                    preload="metadata"
                     className="h-full w-full object-cover"
                   />
 
@@ -871,6 +923,7 @@ export default function ShortsPage() {
               {/* Desktop Comments Section (Placed on the right side of the Short, matching YouTube) */}
               {isCommentsOpen && (
                 <div
+                  data-shorts-comments
                   className="hidden md:flex flex-col w-[380px] lg:w-[420px] h-[calc(100vh-100px)] max-h-[760px] rounded-xl bg-[#111111] border border-white/[0.08] shadow-2xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200 flex-shrink-0"
                 >
                   {/* Header */}
