@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { X, User as UserIcon, Lock, Mail, CheckCircle2, AtSign } from "lucide-react";
+import { X, Check, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import {
   saveRegisteredUser,
   validateDisplayName,
@@ -65,6 +65,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [verificationCode, setVerificationCode] = useState("");
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [pendingSignupHandle, setPendingSignupHandle] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [keepLoggedIn, setKeepLoggedIn] = useState(true);
+
+  const getPasswordStrength = (pw: string) => {
+    if (!pw) return 0;
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.min(3, Math.max(pw.length > 0 ? 1 : 0, score));
+  };
+  const pwStrength = getPasswordStrength(passwordInput);
 
   // Initialize theme + user from localStorage safely
   useEffect(() => {
@@ -518,95 +530,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {/* Full-screen Dedicated Auth View */}
       {isAuthModalOpen && (
         <div className="fixed inset-0 z-[90] flex flex-col bg-[#0a0a0a] text-white animate-in fade-in duration-150 overflow-y-auto">
-          {/* Live Animated Midnight Rooftop Cat Pixel Background */}
+          {/* Live Animated Hexagon Pixel Background */}
           <MidnightRooftopCanvas />
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#0a0a0a]/20 via-[#0a0a0a]/30 to-[#0a0a0a]/55"
+            className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#060606]/35 via-[#060606]/50 to-[#060606]/70"
           />
 
           {/* Single Centered Column */}
-          <div className="relative z-10 flex flex-1 flex-col justify-center items-center px-6 sm:px-12 py-12 min-h-screen">
+          <div className="relative z-10 flex flex-1 flex-col justify-center items-center px-6 sm:px-10 py-14 min-h-screen">
             <button
               type="button"
               onClick={closeAuthModal}
-              className="absolute top-5 left-5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium text-zinc-200 hover:text-white bg-black/35 hover:bg-black/55 backdrop-blur-sm transition-colors cursor-pointer"
+              className="absolute top-5 left-5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium text-zinc-200 hover:text-white bg-black/40 hover:bg-black/65 backdrop-blur-sm transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
               <span>Back</span>
             </button>
 
             <div
-              className="w-full max-w-sm select-none rounded-lg bg-[#0d0d10]/80 backdrop-blur-md p-7 shadow-2xl"
+              className="w-full max-w-[420px] select-none"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Logo & Heading */}
+              {/* Heading */}
               <div className="mb-7">
-                <img
-                  src="/entropy-icon.png"
-                  alt="Entropy"
-                  className="h-10 w-10 mb-4 object-contain"
-                />
-                <h2 className="text-2xl font-bold tracking-tight text-white">
+                <h2 className="text-[28px] font-bold tracking-tight text-white leading-tight">
                   {authMode === "signin" ? "Sign in to Entropy" : "Create an Entropy account"}
                 </h2>
-                <p className="text-xs text-zinc-400 mt-1">
-                  {authMode === "signin"
-                    ? "Welcome back — continue watching, liking, and creating."
-                    : "Join Entropy to upload, comment, and customize your channel."}
-                </p>
               </div>
 
-            {/* Mode Switcher Tabs */}
-            <div className="grid grid-cols-2 p-1 rounded-[4px] bg-[#141414] mb-5">
-              <button
-                type="button"
-                onClick={() => setAuthMode("signin")}
-                className={`py-1.5 text-xs font-semibold rounded-[3px] transition-all cursor-pointer ${
-                  authMode === "signin"
-                    ? "bg-white text-black shadow font-bold"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuthMode("signup")}
-                className={`py-1.5 text-xs font-semibold rounded-[3px] transition-all cursor-pointer ${
-                  authMode === "signup"
-                    ? "bg-white text-black shadow font-bold"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                Sign Up
-              </button>
-            </div>
+              {/* Error Banner */}
+              {authError && (
+                <div className="mb-5 px-3.5 py-2.5 rounded-[4px] bg-red-950/70 border border-red-500/30 text-xs text-red-200">
+                  {authError}
+                </div>
+              )}
 
-            {/* Error Banner */}
-            {authError && (
-              <div className="mb-4 p-3 rounded-xl bg-red-950/60 border border-red-500/30 text-xs text-red-200">
-                {authError}
-              </div>
-            )}
-
-            {/* Auth Form */}
-            <form onSubmit={handleSubmit} className="space-y-3">
-              {authMode === "signup" && (
-                <>
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-semibold text-zinc-400">Name</span>
-                      <span className="text-[10px] font-mono text-zinc-500">{nameInput.length}/20</span>
-                    </div>
-                    <div className="relative">
-                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+              {/* Auth Form */}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {authMode === "signup" && (
+                  <>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[13px] font-semibold text-white">Name</label>
+                        <span className="text-[11px] font-mono text-zinc-500">{nameInput.length}/20</span>
+                      </div>
                       <input
                         type="text"
                         required
                         minLength={3}
                         maxLength={20}
-                        placeholder="Your Name (3–20 characters)"
+                        placeholder="Enter your display name"
                         value={nameInput}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -615,167 +589,211 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                             setHandleInput(suggestHandleFromName(val));
                           }
                         }}
-                        className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] pl-9 pr-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
+                        className="w-full rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-white/40 transition-colors"
                       />
                     </div>
-                  </div>
 
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-semibold text-zinc-400">Username / Handle</span>
-                      <span className="text-[10px] font-mono text-zinc-500">
-                        {handleInput.replace(/^@/, "").length}/30
-                      </span>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[13px] font-semibold text-white">Username</label>
+                        <span className="text-[11px] font-mono text-zinc-500">
+                          {handleInput.replace(/^@/, "").length}/30
+                        </span>
+                      </div>
+                      <div className="relative flex items-center rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-3.5 py-2.5 focus-within:border-white/40 transition-colors">
+                        <span className="text-zinc-500 text-sm font-mono select-none">@</span>
+                        <input
+                          type="text"
+                          required
+                          minLength={3}
+                          maxLength={30}
+                          placeholder="Enter your preferred username"
+                          value={handleInput.replace(/^@/, "")}
+                          onChange={(e) => {
+                            setHandleManuallyEdited(true);
+                            setHandleInput(e.target.value);
+                          }}
+                          className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none ml-1.5"
+                        />
+                      </div>
                     </div>
-                    <div className="relative flex items-center rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-2 focus-within:border-white/20 transition-colors">
-                      <span className="text-zinc-500 text-xs font-mono select-none">@</span>
-                      <input
-                        type="text"
-                        required
-                        minLength={3}
-                        maxLength={30}
-                        placeholder="handle (e.g. user_123)"
-                        value={handleInput.replace(/^@/, "")}
-                        onChange={(e) => {
-                          setHandleManuallyEdited(true);
-                          setHandleInput(e.target.value);
-                        }}
-                        className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none ml-1 font-mono"
-                      />
-                    </div>
-                    <p className="text-[10px] text-zinc-500 mt-1 leading-tight">
-                      3–30 chars. Letters, numbers, and _ - . · (cannot start/end with separators). Unique.
-                    </p>
-                  </div>
-                </>
-              )}
-
-              <div>
-                {authMode === "signup" && (
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                    Email address
-                  </label>
+                  </>
                 )}
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+
+                <div>
+                  <label className="block text-[13px] font-semibold text-white mb-1.5">
+                    {authMode === "signup" ? "Email" : "Email or username"}
+                  </label>
                   <input
                     type={authMode === "signup" ? "email" : "text"}
                     required
-                    placeholder={authMode === "signup" ? "Email address" : "Email or @username"}
+                    placeholder={authMode === "signup" ? "Enter your email" : "Enter your email or @username"}
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
-                    className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] pl-9 pr-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
+                    className="w-full rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-white/40 transition-colors"
                   />
                 </div>
-              </div>
 
-              <div>
-                {authMode === "signup" && (
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                <div>
+                  <label className="block text-[13px] font-semibold text-white mb-1.5">
                     Password
                   </label>
-                )}
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
-                  <input
-                    type="password"
-                    required
-                    placeholder="Password"
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] pl-9 pr-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors"
-                  />
-                </div>
-              </div>
-
-              {verificationStep && authMode === "signup" ? (
-                <div className="space-y-3">
-                  <p className="text-xs text-zinc-400 leading-relaxed text-center">
-                    We sent a 6-digit verification code to{" "}
-                    <span className="text-white font-semibold">{emailInput}</span>.
-                  </p>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    required
-                    placeholder="000000"
-                    value={verificationCode}
-                    onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-4 py-3 text-center text-lg font-bold tracking-[0.5em] text-white placeholder-zinc-600 outline-none focus:border-white/20 transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSendingCode || verificationCode.length !== 6}
-                    className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-40"
-                  >
-                    {isSendingCode ? "Verifying..." : "Verify & Create Account"}
-                  </button>
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      placeholder="Enter your password"
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      className="w-full rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] pl-3.5 pr-10 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-white/40 transition-colors"
+                    />
                     <button
                       type="button"
-                      onClick={() => {
-                        setVerificationStep(false);
-                        setVerificationCode("");
-                        setAuthError(null);
-                      }}
-                      className="hover:text-white cursor-pointer"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors cursor-pointer"
                     >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isSendingCode}
-                      onClick={() => sendSignupCode(emailInput.trim())}
-                      className="hover:text-white cursor-pointer disabled:opacity-40"
-                    >
-                      Resend code
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+
+                  {authMode === "signup" && (
+                    <div className="mt-2">
+                      <div className="grid grid-cols-3 gap-1.5 mb-1.5">
+                        {[1, 2, 3].map((seg) => (
+                          <div
+                            key={seg}
+                            className={`h-[3px] rounded-full transition-colors duration-200 ${
+                              pwStrength >= seg
+                                ? pwStrength === 1
+                                  ? "bg-red-400"
+                                  : pwStrength === 2
+                                  ? "bg-amber-300"
+                                  : "bg-emerald-400"
+                                : "bg-white/12"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-[12px] text-zinc-400">Must be at least 8 characters long</p>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <>
+
+                {/* Keep me logged in */}
+                {!verificationStep && (
+                  <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none w-fit">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={keepLoggedIn}
+                      onClick={() => setKeepLoggedIn((prev) => !prev)}
+                      className={`h-4 w-4 rounded-[3px] flex items-center justify-center transition-colors cursor-pointer ${
+                        keepLoggedIn
+                          ? "bg-white text-black"
+                          : "bg-transparent border border-white/25 hover:border-white/50"
+                      }`}
+                    >
+                      {keepLoggedIn && <Check className="h-3 w-3 stroke-[3]" />}
+                    </button>
+                    <span className="text-[13px] text-zinc-300">Keep me logged in</span>
+                  </label>
+                )}
+
+                {verificationStep && authMode === "signup" ? (
+                  <div className="space-y-3 pt-1">
+                    <p className="text-xs text-zinc-400 leading-relaxed text-center">
+                      We sent a 6-digit verification code to{" "}
+                      <span className="text-white font-semibold">{emailInput}</span>.
+                    </p>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      required
+                      placeholder="000000"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      className="w-full rounded-[4px] bg-[#0e0e10]/90 border border-white/[0.14] px-4 py-3 text-center text-lg font-bold tracking-[0.5em] text-white placeholder-zinc-600 outline-none focus:border-white/40 transition-colors"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSendingCode || verificationCode.length !== 6}
+                      className="btn-white w-full py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-40"
+                    >
+                      {isSendingCode ? "Verifying..." : "Verify & Create Account"}
+                    </button>
+                    <div className="flex items-center justify-between text-xs text-zinc-400 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVerificationStep(false);
+                          setVerificationCode("");
+                          setAuthError(null);
+                        }}
+                        className="hover:text-white cursor-pointer"
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSendingCode}
+                        onClick={() => sendSignupCode(emailInput.trim())}
+                        className="hover:text-white cursor-pointer disabled:opacity-40"
+                      >
+                        Resend code
+                      </button>
+                    </div>
+                  </div>
+                ) : (
                   <button
                     type="submit"
                     disabled={isSendingCode}
-                    className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer mt-2 disabled:opacity-40"
+                    className="btn-white w-full py-2.5 text-sm font-semibold cursor-pointer !mt-5 disabled:opacity-40"
                   >
                     {authMode === "signin"
-                      ? "Sign In"
+                      ? "Sign in"
                       : isSendingCode
                       ? "Sending code..."
-                      : "Create Account"}
+                      : "Create an account"}
                   </button>
-                </>
-              )}
-            </form>
+                )}
+              </form>
 
-            {/* Toggle Mode Footer */}
-            <div className="mt-5 text-center text-xs text-zinc-400">
-              {authMode === "signin" ? (
-                <span>
-                  Don&apos;t have an account?{" "}
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode("signup")}
-                    className="text-white font-bold hover:underline cursor-pointer"
-                  >
-                    Sign up
-                  </button>
-                </span>
-              ) : (
-                <span>
-                  Already have an account?{" "}
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode("signin")}
-                    className="text-white font-bold hover:underline cursor-pointer"
-                  >
-                    Sign in
-                  </button>
-                </span>
-              )}
-            </div>
+              {/* Toggle Mode Footer */}
+              <div className="mt-5 text-center text-[13px] text-zinc-400">
+                {authMode === "signin" ? (
+                  <span>
+                    Don&apos;t have an account?{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("signup");
+                        setAuthError(null);
+                        setVerificationStep(false);
+                      }}
+                      className="text-white font-semibold hover:underline cursor-pointer"
+                    >
+                      Sign up
+                    </button>
+                  </span>
+                ) : (
+                  <span>
+                    Already have an account?{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("signin");
+                        setAuthError(null);
+                        setVerificationStep(false);
+                      }}
+                      className="text-white font-semibold hover:underline cursor-pointer"
+                    >
+                      Sign in
+                    </button>
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
