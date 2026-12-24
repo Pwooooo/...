@@ -314,10 +314,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       syncUserChannelInfo(updated);
       if (typeof window !== "undefined") {
+        // Only send avatar/banner in POST payload if explicitly changed (avoid 413 on huge base64 data URIs)
+        const payload: Partial<User> = { ...updated };
+        if (!("avatarUrl" in userData) && payload.avatarUrl?.startsWith("data:") && payload.avatarUrl.length > 50000) {
+          delete payload.avatarUrl;
+        }
+        if (!("avatar" in userData) && payload.avatar?.startsWith("data:") && payload.avatar.length > 50000) {
+          delete payload.avatar;
+        }
+        if (!("bannerUrl" in userData) && payload.bannerUrl?.startsWith("data:") && payload.bannerUrl.length > 50000) {
+          delete payload.bannerUrl;
+        }
         fetch("/api/users", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updated),
+          body: JSON.stringify(payload),
         }).catch(() => {});
       }
       return updated;
