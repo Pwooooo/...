@@ -665,10 +665,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                             className={`h-[3px] rounded-full transition-colors duration-200 ${
                               pwStrength >= seg
                                 ? pwStrength === 1
-                                  ? "bg-red-400"
+                                  ? "bg-zinc-500"
                                   : pwStrength === 2
-                                  ? "bg-amber-300"
-                                  : "bg-emerald-400"
+                                  ? "bg-zinc-300"
+                                  : "bg-white"
                                 : "bg-white/12"
                             }`}
                           />
