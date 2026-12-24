@@ -196,13 +196,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 } else if (localHandle) {
                   // Server doesn't have this user yet — backfill profile (bio, nameColor, decoration, etc.)
                   const payload: Partial<User> = { ...localUser };
-                  if (payload.avatarUrl?.startsWith("data:") && payload.avatarUrl.length > 50000) {
+                  if (payload.avatarUrl?.startsWith("data:") && payload.avatarUrl.length > 1500000) {
                     delete payload.avatarUrl;
                   }
-                  if (payload.avatar?.startsWith("data:") && payload.avatar.length > 50000) {
+                  if (payload.avatar?.startsWith("data:") && payload.avatar.length > 1500000) {
                     delete payload.avatar;
                   }
-                  if (payload.bannerUrl?.startsWith("data:") && payload.bannerUrl.length > 50000) {
+                  if (payload.bannerUrl?.startsWith("data:") && payload.bannerUrl.length > 2500000) {
                     delete payload.bannerUrl;
                   }
                   fetch("/api/users", {
