@@ -17,8 +17,20 @@ export default function MidnightRooftopCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const CELL = 22;
-    const GAP = 2;
+    const R = 14;
+    const GAP = 2.2;
+    const HEX_W = Math.sqrt(3) * R;
+    const ROW_H = 1.5 * R;
+    const DRAW_R = R - GAP * 0.6;
+
+    // Precompute pointy-top hexagon vertex offsets
+    const hexOffsets = Array.from({ length: 6 }, (_, i) => {
+      const angle = Math.PI / 6 + (i * Math.PI) / 3;
+      return {
+        x: Math.cos(angle) * DRAW_R,
+        y: Math.sin(angle) * DRAW_R,
+      };
+    });
 
     let cols = 0;
     let rows = 0;
@@ -33,8 +45,8 @@ export default function MidnightRooftopCanvas() {
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      cols = Math.ceil(w / CELL) + 1;
-      rows = Math.ceil(h / CELL) + 1;
+      cols = Math.ceil(w / HEX_W) + 2;
+      rows = Math.ceil(h / ROW_H) + 2;
       cells = Array.from({ length: cols * rows }, () => ({
         phase: Math.random() * Math.PI * 2,
         speed: 0.35 + Math.random() * 0.75,
@@ -73,12 +85,11 @@ export default function MidnightRooftopCanvas() {
       ctx.fillStyle = "#060606";
       ctx.fillRect(0, 0, w, h);
 
-      const drawSize = CELL - GAP;
-
       for (let r = 0; r < rows; r++) {
-        const y = r * CELL;
+        const cy = r * ROW_H;
+        const rowOffset = (r % 2) * (HEX_W / 2);
         for (let c = 0; c < cols; c++) {
-          const x = c * CELL;
+          const cx = c * HEX_W + rowOffset - HEX_W / 2;
           const cell = cells[r * cols + c];
 
           // Gentle breathing pulse from deep black toward soft dark white
@@ -86,17 +97,23 @@ export default function MidnightRooftopCanvas() {
           let lum = 10 + wave * wave * (cell.maxBoost * 255);
 
           // Subtle luminous wake around the cursor
-          const dx = x + drawSize / 2 - mouseX;
-          const dy = y + drawSize / 2 - mouseY;
+          const dx = cx - mouseX;
+          const dy = cy - mouseY;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < 170) {
-            const boost = (1 - dist / 170);
+            const boost = 1 - dist / 170;
             lum += boost * boost * 36;
           }
 
           const v = Math.min(255, Math.round(lum));
           ctx.fillStyle = `rgb(${v},${v},${v})`;
-          ctx.fillRect(x, y, drawSize, drawSize);
+          ctx.beginPath();
+          ctx.moveTo(cx + hexOffsets[0].x, cy + hexOffsets[0].y);
+          for (let i = 1; i < 6; i++) {
+            ctx.lineTo(cx + hexOffsets[i].x, cy + hexOffsets[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
         }
       }
 
