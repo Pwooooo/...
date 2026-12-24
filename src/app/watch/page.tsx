@@ -2075,6 +2075,88 @@ function WatchContent() {
               : "col-span-1 lg:col-start-2 lg:row-start-1 lg:row-span-2"
           }`}
         >
+        {/* Chapters Panel (single clean list matching YouTube style) */}
+        {isChaptersPanelOpen && chapters.length > 0 && (
+          <div
+            ref={chaptersPanelRef}
+            className="rounded-xl bg-[#111111] overflow-hidden mb-2 animate-in fade-in slide-in-from-top-2 duration-200"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-4 py-3">
+              <h3 className="text-sm font-bold text-white">Chapters</h3>
+              <button
+                type="button"
+                onClick={() => setIsChaptersPanelOpen(false)}
+                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1d1d1d] transition-colors cursor-pointer"
+                title="Close chapters"
+                aria-label="Close chapters"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Chapter Rows */}
+            <div className="max-h-[440px] overflow-y-auto px-1.5 pb-2 space-y-0.5">
+              {chapters.map((ch, idx) => {
+                const isActive =
+                  currentPlaybackTime >= ch.seconds &&
+                  (idx === chapters.length - 1 || currentPlaybackTime < chapters[idx + 1].seconds);
+                const thumbSrc = ch.thumbnailUrl || currentVideo?.thumbnailUrl || "";
+
+                return (
+                  <div
+                    key={ch.id}
+                    onClick={() => handleSeekToChapter(ch.seconds)}
+                    className={`group flex items-center gap-3 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${
+                      isActive ? "bg-[#1f1f1f]" : "hover:bg-[#171717]"
+                    }`}
+                  >
+                    <div className="relative aspect-video w-[72px] flex-shrink-0 rounded-md overflow-hidden bg-[#1a1a1a] flex items-center justify-center">
+                      {thumbSrc ? (
+                        <img
+                          src={thumbSrc}
+                          alt={ch.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Play className="h-3.5 w-3.5 text-zinc-500" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-white line-clamp-2 leading-snug">
+                        {ch.title}
+                      </p>
+                      <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[11px] font-medium tabular-nums">
+                        {formatDuration(ch.seconds)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (typeof window !== "undefined") {
+                          const url = `${window.location.origin}/watch?v=${currentVideo?.id}&t=${ch.seconds}`;
+                          navigator.clipboard?.writeText(url);
+                          showToast(`Copied link to ${formatDuration(ch.seconds)}`);
+                        }
+                      }}
+                      className={`p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-opacity cursor-pointer flex-shrink-0 ${
+                        isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                      }`}
+                      title="Copy chapter link"
+                      aria-label="Copy chapter link"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <AdBanner slot={ADSENSE_SLOT_WATCH} className="mb-1" />
         <h3 className="text-sm font-bold text-zinc-300 mb-1">Up next</h3>
         {allRecommendedVideos.map((rec) => (
