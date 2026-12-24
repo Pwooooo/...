@@ -570,10 +570,10 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
       {isOwnProfile && (
         <form
           onSubmit={handleCreatePost}
-          className="rounded-2xl bg-[#141414] border border-white/[0.08] p-4 sm:p-5 shadow-xl transition-all"
+          className="rounded-xl bg-[#111111] p-4 sm:p-5 transition-all"
         >
           <div className="flex gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#181818] border border-white/[0.08] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-sm text-white">
+            <div className="h-10 w-10 rounded-full bg-[#181818] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-sm text-white">
               <img
                 src={avatarUrl || "/default-avatar.png"}
                 alt={displayName}
@@ -591,11 +591,11 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                 value={postText}
                 onChange={(e) => setPostText(e.target.value)}
                 placeholder="Post an update to your fans..."
-                className="w-full rounded-xl bg-[#0a0a0a] border border-white/[0.08] p-3 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-white/20 transition-colors resize-none leading-relaxed"
+                className="w-full rounded-lg bg-[#0a0a0a] p-3 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition-colors resize-none leading-relaxed"
               />
 
               {attachedImage && (
-                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] max-h-72 group">
+                <div className="relative rounded-lg overflow-hidden max-h-72 group">
                   <img src={attachedImage} alt="Post attachment" className="w-full h-full object-cover" />
                   <button
                     type="button"
@@ -609,7 +609,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
               )}
 
               {showPollCreator && (
-                <div className="rounded-xl bg-[#0a0a0a] border border-white/[0.08] p-3 space-y-2">
+                <div className="rounded-lg bg-[#0a0a0a] p-3 space-y-2">
                   <div className="flex items-center justify-between text-xs font-semibold text-zinc-300 mb-1">
                     <span className="flex items-center gap-1.5">
                       <BarChart2 className="h-3.5 w-3.5 text-zinc-400" />
@@ -630,7 +630,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                         value={opt}
                         onChange={(e) => handlePollOptionChange(idx, e.target.value)}
                         placeholder={`Option ${idx + 1}`}
-                        className="flex-1 rounded-lg bg-[#141414] border border-white/[0.08] px-3 py-1.5 text-xs text-white placeholder-zinc-600 outline-none focus:border-white/20"
+                        className="flex-1 rounded-lg bg-[#161616] px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none"
                       />
                       {pollOptions.length > 2 && (
                         <button
@@ -668,7 +668,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] text-zinc-300 hover:text-white border border-white/[0.08] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] text-zinc-300 hover:text-white px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                     title="Add image"
                   >
                     <ImageIcon className="h-3.5 w-3.5 text-zinc-400" />
@@ -678,10 +678,10 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                   <button
                     type="button"
                     onClick={() => setShowPollCreator(!showPollCreator)}
-                    className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ${
+                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       showPollCreator
-                        ? "bg-white text-black font-semibold border-white"
-                        : "bg-[#181818] text-zinc-300 hover:text-white hover:bg-[#222222] border-white/[0.08]"
+                        ? "bg-white text-black font-semibold"
+                        : "bg-[#181818] text-zinc-300 hover:text-white hover:bg-[#222222]"
                     }`}
                     title="Add poll"
                   >
@@ -705,8 +705,8 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
 
       <div className="space-y-4">
         {posts.length === 0 ? (
-          <div className="py-16 text-center rounded-2xl bg-[#141414] border border-white/[0.08] p-8 flex flex-col items-center">
-            <div className="h-12 w-12 rounded-2xl bg-[#181818] border border-white/[0.08] flex items-center justify-center text-zinc-400 mb-3">
+          <div className="py-14 text-center rounded-xl bg-[#111111] p-8 flex flex-col items-center">
+            <div className="h-11 w-11 rounded-xl bg-[#181818] flex items-center justify-center text-zinc-400 mb-3">
               <Sparkles className="h-6 w-6 text-zinc-300" />
             </div>
             <h3 className="text-sm font-bold text-white mb-1">No community posts yet</h3>
@@ -744,7 +744,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
               <article
                 key={post.id}
                 id={post.id}
-                className="rounded-2xl bg-[#141414] border border-white/[0.08] p-5 shadow-xl transition-all"
+                className="rounded-xl bg-[#111111] p-5 transition-all"
               >
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className={`flex items-center ${postDecoration ? "gap-4" : "gap-3"}`}>
@@ -753,7 +753,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                       className="relative h-10 w-10 flex-shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
                       title={`View @${postHandleClean}'s channel`}
                     >
-                      <div className={`h-10 w-10 rounded-full bg-[#181818] ${postDecoration ? "" : "border border-white/[0.08]"} overflow-hidden flex items-center justify-center font-bold text-sm text-white`}>
+                      <div className="h-10 w-10 rounded-full bg-[#181818] overflow-hidden flex items-center justify-center font-bold text-sm text-white">
                         {postAvatar ? (
                           <img
                             src={postAvatar}
@@ -808,7 +808,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                 </div>
 
                 {post.imageUrl && (
-                  <div className="rounded-xl overflow-hidden border border-white/[0.08] mb-4 max-h-[500px] bg-[#0a0a0a]">
+                  <div className="rounded-lg overflow-hidden mb-4 max-h-[500px] bg-[#0a0a0a]">
                     <img
                       src={post.imageUrl}
                       alt="Post media"
@@ -818,7 +818,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                 )}
 
                 {post.pollOptions && post.pollOptions.length > 0 && (
-                  <div className="space-y-2 mb-4 bg-[#0a0a0a] border border-white/[0.06] rounded-xl p-3">
+                  <div className="space-y-2 mb-4 bg-[#0a0a0a] rounded-lg p-3">
                     {post.pollOptions.map((opt) => {
                       const percent = totalPollVotes > 0 ? Math.round((opt.votes / totalPollVotes) * 100) : 0;
                       const hasVotedThis = post.pollVotedId === opt.id;
@@ -830,10 +830,10 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                           type="button"
                           disabled={hasVotedAny}
                           onClick={() => handleVotePoll(post.id, opt.id)}
-                          className={`relative w-full overflow-hidden rounded-lg p-2.5 text-xs font-semibold text-left transition-all flex items-center justify-between border ${
+                          className={`relative w-full overflow-hidden rounded-lg p-2.5 text-xs font-semibold text-left transition-colors flex items-center justify-between ${
                             hasVotedThis
-                              ? "border-white/30 text-white"
-                              : "border-white/[0.08] text-zinc-300 hover:border-white/20"
+                              ? "bg-[#222222] text-white"
+                              : "bg-[#161616] text-zinc-300 hover:bg-[#1e1e1e]"
                           } ${!hasVotedAny ? "cursor-pointer" : "cursor-default"}`}
                         >
                           {hasVotedAny && (
@@ -865,7 +865,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                   </div>
                 )}
 
-                <div className="flex items-center gap-1 pt-2 border-t border-white/[0.06]">
+                <div className="flex items-center gap-1 pt-2">
                   <button
                     type="button"
                     onClick={() => handleLikePost(post.id)}
@@ -918,9 +918,9 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                 </div>
 
                 {isCommentsOpen && (
-                  <div className="mt-4 pt-4 border-t border-white/[0.08] space-y-4 animate-in fade-in duration-200">
+                  <div className="mt-4 pt-2 space-y-4 animate-in fade-in duration-200">
                     <div className="flex gap-2.5">
-                      <div className="h-8 w-8 rounded-full bg-[#181818] border border-white/[0.08] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-xs text-white">
+                      <div className="h-8 w-8 rounded-full bg-[#181818] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-xs text-white">
                         <img
                           src={user?.avatarUrl || "/default-avatar.png"}
                           alt={user?.name || "User"}
@@ -945,7 +945,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                             }
                           }}
                           placeholder="Add a comment..."
-                          className="flex-1 rounded-xl bg-[#0a0a0a] border border-white/[0.08] px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20"
+                          className="flex-1 rounded-lg bg-[#0a0a0a] px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none"
                         />
                         <button
                           type="button"
@@ -980,7 +980,7 @@ export default function CommunityTab({ channel, isOwnProfile }: CommunityTabProp
                             <div className="flex gap-2.5">
                               <Link
                                 href={`/@${commHandleClean}`}
-                                className="h-7 w-7 rounded-full bg-[#181818] border border-white/[0.08] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-[11px] text-white hover:opacity-80 transition-opacity cursor-pointer"
+                                className="h-7 w-7 rounded-full bg-[#181818] flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-[11px] text-white hover:opacity-80 transition-opacity cursor-pointer"
                                 title={`View @${commHandleClean}'s channel`}
                               >
                                 {commAvatar ? (
