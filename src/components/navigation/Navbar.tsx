@@ -270,7 +270,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       </form>
 
       {/* Right: Actions & User Login / Account */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 ml-auto">
         {/* Create Button with Menu */}
         <div className="relative" ref={createMenuRef}>
           <button
