@@ -710,7 +710,7 @@ export default function GlobalNewsPage() {
 
   const handleSharePost = (post: NewsPost) => {
     if (typeof window !== "undefined") {
-      const url = `${window.location.origin}/news#${post.id}`;
+      const url = `${window.location.origin}/news/posts/${encodeURIComponent(post.id)}`;
       navigator.clipboard.writeText(url);
       showToast("Link copied to clipboard!");
     }
