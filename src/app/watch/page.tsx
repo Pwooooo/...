@@ -7,6 +7,7 @@ import Sidebar from "@/components/navigation/Sidebar";
 import VideoPlayer, { VideoPlayerHandle } from "@/components/video/VideoPlayer";
 import AdBanner from "@/components/ads/AdBanner";
 import { ADSENSE_SLOT_WATCH } from "@/lib/ads";
+import { parseChaptersFromDescription, splitTextWithTimestamps } from "@/lib/timestamps";
 import { useMiniPlayer } from "@/context/MiniPlayerContext";
 import {
   ThumbsUp,
@@ -225,7 +226,10 @@ function WatchContent() {
     };
   }, [videoId]);
 
-  const chapters = currentVideo?.chapters || [];
+  const chapters =
+    currentVideo?.chapters && currentVideo.chapters.length > 0
+      ? currentVideo.chapters
+      : parseChaptersFromDescription(currentVideo?.description);
   const highlights = currentVideo?.highlights || [];
 
   const { user, openAuthModal } = useAuth();
@@ -1041,6 +1045,31 @@ function WatchContent() {
     showToast(`Jumped to ${formatDuration(seconds)}`);
   };
 
+  const renderTextWithTimestamps = (text?: string | null) => {
+    if (!text) return null;
+    const segments = splitTextWithTimestamps(text);
+    return segments.map((seg, idx) =>
+      seg.type === "timestamp" ? (
+        <button
+          key={`${seg.label}-${idx}`}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleSeekToChapter(seg.seconds);
+            if (typeof window !== "undefined") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
+          className="text-sky-400 hover:text-sky-300 hover:underline font-medium tabular-nums cursor-pointer"
+        >
+          {seg.label}
+        </button>
+      ) : (
+        <React.Fragment key={idx}>{seg.value}</React.Fragment>
+      )
+    );
+  };
+
   const handleToggleChapters = () => {
     setIsChaptersPanelOpen((prev) => {
       const next = !prev;
@@ -1388,7 +1417,7 @@ function WatchContent() {
 
           {/* Description Text */}
           <div className={`leading-relaxed text-zinc-300 text-sm ${isDescriptionExpanded ? "" : "line-clamp-2"}`}>
-            <p className="whitespace-pre-line mb-1 font-normal">{currentVideo.description}</p>
+            <p className="whitespace-pre-line mb-1 font-normal">{renderTextWithTimestamps(currentVideo.description)}</p>
           </div>
 
           {/* Expand / Collapse Button */}
@@ -1651,7 +1680,7 @@ function WatchContent() {
                           </div>
                         ) : (
                           <p className="text-zinc-300 text-sm leading-relaxed">
-                            {comment.content}
+                            {renderTextWithTimestamps(comment.content)}
                             {comment.isEdited && (
                               <span className="text-[11px] text-zinc-500 ml-1.5">(edited)</span>
                             )}
@@ -1956,7 +1985,7 @@ function WatchContent() {
                                         </div>
                                       ) : (
                                         <p className="text-zinc-300 text-xs leading-relaxed">
-                                          {reply.content}
+                                          {renderTextWithTimestamps(reply.content)}
                                           {reply.isEdited && (
                                             <span className="text-[10px] text-zinc-500 ml-1.5">(edited)</span>
                                           )}
