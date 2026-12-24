@@ -557,21 +557,24 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               {/* Hover Tooltip with Inline Time + Chapter Title */}
               {hoverTime !== null && (
                 <div
-                  className="absolute bottom-6 -translate-x-1/2 bg-[#111111]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs text-white pointer-events-none shadow-2xl z-30 flex items-center gap-2 whitespace-nowrap"
-                  style={{ left: `${hoverPos}%` }}
+                  className="absolute bottom-6 -translate-x-1/2 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] text-white pointer-events-none shadow-[0_4px_16px_rgba(0,0,0,0.45)] z-30 flex items-center gap-1.5 whitespace-nowrap transition-[left] duration-75 ease-out"
+                  style={{ left: `${Math.min(96, Math.max(4, hoverPos))}%` }}
                 >
-                  <span className="font-bold tabular-nums">{formatDuration(Math.floor(hoverTime))}</span>
+                  <span className="font-semibold tabular-nums">{formatDuration(Math.floor(hoverTime))}</span>
                   {chapters.length > 0 && (
-                    <span className="text-zinc-300 font-medium max-w-[200px] truncate">
-                      {(chapters.slice().reverse().find((c) => hoverTime >= c.seconds) || chapters[0]).title}
-                    </span>
+                    <>
+                      <span className="text-white/30">·</span>
+                      <span className="text-zinc-200 font-medium max-w-[180px] truncate">
+                        {(chapters.slice().reverse().find((c) => hoverTime >= c.seconds) || chapters[0]).title}
+                      </span>
+                    </>
                   )}
                 </div>
               )}
 
               {/* Segmented Timeline Track (YouTube Style with 3px gaps and hovered segment pop) */}
               {duration > 0 && chapters.length > 0 ? (
-                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[5px] flex items-center gap-[3px] transition-all duration-150 pointer-events-none z-10">
+                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[6px] flex items-center gap-[3px] transition-[height] duration-150 ease-out pointer-events-none z-10">
                   {chapters.map((ch, idx) => {
                     const nextChapter = chapters[idx + 1];
                     const chStart = ch.seconds;
@@ -587,6 +590,14 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       fillPercent = Math.min(100, Math.max(0, ((currentTime - chStart) / chDuration) * 100));
                     }
 
+                    let previewPercent = 0;
+                    if (hoverTime !== null) {
+                      if (hoverTime >= chEnd) previewPercent = 100;
+                      else if (hoverTime > chStart) {
+                        previewPercent = Math.min(100, Math.max(0, ((hoverTime - chStart) / chDuration) * 100));
+                      }
+                    }
+
                     const isHoveredSeg =
                       hoverTime !== null &&
                       hoverTime >= chStart &&
@@ -595,13 +606,19 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                     return (
                       <div
                         key={ch.id}
-                        className={`relative h-full bg-white/30 overflow-hidden rounded-full transition-transform duration-150 ${
-                          isHoveredSeg ? "scale-y-[1.85]" : ""
+                        className={`relative h-full overflow-hidden rounded-full transition-all duration-150 ease-out ${
+                          isHoveredSeg ? "bg-white/40 scale-y-[1.4]" : "bg-white/25"
                         }`}
                         style={{ width: `${widthPercent}%` }}
                       >
+                        {previewPercent > fillPercent && (
+                          <div
+                            className="absolute inset-y-0 left-0 bg-white/30"
+                            style={{ width: `${previewPercent}%` }}
+                          />
+                        )}
                         <div
-                          className="h-full bg-white transition-[width] duration-75"
+                          className="relative h-full bg-white transition-[width] duration-75"
                           style={{ width: `${fillPercent}%` }}
                         />
                       </div>
@@ -609,9 +626,15 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                   })}
                 </div>
               ) : (
-                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[5px] bg-white/25 rounded-full overflow-hidden pointer-events-none z-10 transition-all duration-150">
+                <div className="relative w-full h-[3px] group-hover/timeline:h-[6px] bg-white/25 rounded-full overflow-hidden pointer-events-none z-10 transition-[height] duration-150 ease-out">
+                  {hoverTime !== null && duration > 0 && hoverPos > (currentTime / duration) * 100 && (
+                    <div
+                      className="absolute inset-y-0 left-0 bg-white/30 rounded-full"
+                      style={{ width: `${hoverPos}%` }}
+                    />
+                  )}
                   <div
-                    className="h-full bg-white"
+                    className="relative h-full bg-white rounded-full"
                     style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
                   />
                 </div>
@@ -619,7 +642,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
 
               {/* Current playhead thumb indicator on hover */}
               <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-white shadow-lg pointer-events-none transition-transform scale-0 group-hover/timeline:scale-100 z-20"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.55)] pointer-events-none transition-transform duration-150 ease-out scale-0 group-hover/timeline:scale-100 z-20"
                 style={{ left: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
               />
 
