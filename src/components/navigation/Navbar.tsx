@@ -396,7 +396,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
             {isUserMenuOpen && (
               <div
-                className="absolute right-0 top-full mt-1.5 w-52 rounded-[4px] bg-[#111111] border border-white/[0.1] shadow-2xl z-50 select-none text-white overflow-hidden"
+                className="absolute right-0 top-full mt-1.5 w-52 rounded-lg bg-[#111111] border border-white/[0.1] shadow-2xl z-50 select-none text-white overflow-hidden"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
               >
