@@ -554,29 +554,24 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               onMouseMove={handleMouseMoveTimeline}
               onMouseLeave={handleMouseLeaveTimeline}
             >
-              {/* Hover Tooltip with Chapter Title and Most Watched Indicator */}
+              {/* Hover Tooltip with Inline Time + Chapter Title */}
               {hoverTime !== null && (
                 <div
-                  className="absolute bottom-6 -translate-x-1/2 bg-[#111111]/95 backdrop-blur-md border border-white/[0.1] px-2.5 py-1.5 rounded-lg text-xs text-white pointer-events-none shadow-2xl z-30 flex flex-col items-center gap-0.5"
+                  className="absolute bottom-6 -translate-x-1/2 bg-[#111111]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs text-white pointer-events-none shadow-2xl z-30 flex items-center gap-2 whitespace-nowrap"
                   style={{ left: `${hoverPos}%` }}
                 >
-                  {hoverTime >= 480 && hoverTime <= 680 && (
-                    <span className="text-[9px] font-sans font-extrabold uppercase tracking-wider bg-white text-black px-2 py-0.5 rounded-full mb-0.5 shadow-sm">
-                      Most watched
-                    </span>
-                  )}
-                  <span className="font-mono text-xs font-semibold tabular-nums">{formatDuration(Math.floor(hoverTime))}</span>
+                  <span className="font-bold tabular-nums">{formatDuration(Math.floor(hoverTime))}</span>
                   {chapters.length > 0 && (
-                    <span className="text-[10px] text-zinc-400 max-w-[160px] truncate">
+                    <span className="text-zinc-300 font-medium max-w-[200px] truncate">
                       {(chapters.slice().reverse().find((c) => hoverTime >= c.seconds) || chapters[0]).title}
                     </span>
                   )}
                 </div>
               )}
 
-              {/* Segmented Timeline Track (YouTube Style with 2px gaps between chapters) */}
+              {/* Segmented Timeline Track (YouTube Style with 3px gaps and hovered segment pop) */}
               {duration > 0 && chapters.length > 0 ? (
-                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[5px] flex gap-[2px] transition-all duration-150 pointer-events-none z-10">
+                <div className="absolute inset-x-0 h-[3px] group-hover/timeline:h-[5px] flex items-center gap-[3px] transition-all duration-150 pointer-events-none z-10">
                   {chapters.map((ch, idx) => {
                     const nextChapter = chapters[idx + 1];
                     const chStart = ch.seconds;
@@ -592,10 +587,17 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                       fillPercent = Math.min(100, Math.max(0, ((currentTime - chStart) / chDuration) * 100));
                     }
 
+                    const isHoveredSeg =
+                      hoverTime !== null &&
+                      hoverTime >= chStart &&
+                      (nextChapter ? hoverTime < chEnd : hoverTime <= chEnd);
+
                     return (
                       <div
                         key={ch.id}
-                        className="relative h-full bg-white/25 overflow-hidden rounded-full"
+                        className={`relative h-full bg-white/30 overflow-hidden rounded-full transition-transform duration-150 ${
+                          isHoveredSeg ? "scale-y-[1.85]" : ""
+                        }`}
                         style={{ width: `${widthPercent}%` }}
                       >
                         <div
