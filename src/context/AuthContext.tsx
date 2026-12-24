@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { X, Check, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { X, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import {
   saveRegisteredUser,
   validateHandle,
@@ -687,13 +687,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                       role="checkbox"
                       aria-checked={keepLoggedIn}
                       onClick={() => setKeepLoggedIn((prev) => !prev)}
-                      className={`h-4 w-4 rounded-[3px] flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`h-5 w-5 rounded-md flex items-center justify-center transition-all cursor-pointer border-2 select-none ${
                         keepLoggedIn
-                          ? "bg-white text-black"
-                          : "bg-transparent border border-white/25 hover:border-white/50"
+                          ? "border-white bg-black shadow-sm ring-1 ring-white/10"
+                          : "border-white/20 bg-[#181818] hover:border-white/40"
                       }`}
                     >
-                      {keepLoggedIn && <Check className="h-3 w-3 stroke-[3]" />}
+                      <span
+                        className={`h-2.5 w-2.5 rounded-xs bg-white transition-all duration-150 ${
+                          keepLoggedIn ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                        }`}
+                      />
                     </button>
                     <span className="text-[13px] text-zinc-300">Keep me logged in</span>
                   </label>

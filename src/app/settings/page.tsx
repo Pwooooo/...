@@ -178,6 +178,7 @@ export default function SettingsPage() {
   const [handle, setHandle] = useState("");
   const [bio, setBio] = useState("");
   const [country, setCountry] = useState("");
+  const [birthday, setBirthday] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -212,6 +213,7 @@ export default function SettingsPage() {
       setHandle(user.handle || "");
       setBio(user.bio || "");
       setCountry(user.country || "");
+      setBirthday(user.birthday || "");
       setAvatarUrl(user.avatarUrl || "");
       setEmailDraft(user.email || "");
     }
@@ -321,11 +323,30 @@ export default function SettingsPage() {
       return;
     }
 
+    if (birthday) {
+      const birthDate = new Date(birthday + "T00:00:00");
+      if (isNaN(birthDate.getTime())) {
+        showToast("Please enter a valid birthday");
+        return;
+      }
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      if (age < 13) {
+        showToast("You must be at least 13 years old");
+        return;
+      }
+    }
+
     updateUser({
       name: name.trim(),
       handle: handleVal.cleanHandle,
       bio: bio.trim(),
       country: country.trim(),
+      birthday: birthday || undefined,
       avatarUrl: avatarUrl.trim(),
     });
 
@@ -631,6 +652,25 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
+                {/* Birthday */}
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    Birthday
+                  </label>
+                  <div className="flex items-center rounded-lg bg-[#111111] border border-white/[0.08] px-3.5 py-2.5 focus-within:border-white/25 transition-colors">
+                    <input
+                      type="date"
+                      max={new Date().toISOString().split("T")[0]}
+                      value={birthday}
+                      onChange={(e) => setBirthday(e.target.value)}
+                      className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 outline-none [color-scheme:dark]"
+                    />
+                  </div>
+                  <p className="text-[11px] text-zinc-500 mt-1">
+                    You must be at least 13 years old.
+                  </p>
+                </div>
+
                 {/* Country / Location */}
                 <div>
                   <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
@@ -665,7 +705,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-end pt-2">
                   <button
                     type="submit"
-                    className="flex items-center gap-2 rounded-[4px] bg-gradient-to-b from-white to-[#e4e4e4] hover:from-white hover:to-[#efefef] border border-white/80 text-black px-5 py-2 text-xs font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.36)] transition-all cursor-pointer"
+                    className="btn-white flex items-center gap-2 px-5 py-2 text-xs font-semibold cursor-pointer"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>Save changes</span>
