@@ -140,7 +140,7 @@ export const NAME_COLORS: NameColorOption[] = [
     title: "Christmas Frost",
     price: "Gift",
     category: "animated",
-    textClass: "bg-gradient-to-r from-[#e0f2fe] via-[#7dd3fc] via-[#ffffff] via-[#38bdf8] to-[#e0f2fe] bg-clip-text text-transparent animate-name-gradient",
+    textClass: "name-color-frost bg-gradient-to-r from-[#e0f2fe] via-[#7dd3fc] via-[#ffffff] via-[#38bdf8] to-[#e0f2fe] bg-clip-text text-transparent animate-name-gradient",
     swatchStyle: "linear-gradient(90deg, #e0f2fe, #7dd3fc, #ffffff, #38bdf8)",
   },
 ];

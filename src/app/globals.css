@@ -143,6 +143,59 @@ body {
   animation: name-gradient-shift 4s linear infinite;
 }
 
+@keyframes frost-flake-drift-a {
+  0%, 100% {
+    transform: translateY(-2px) rotate(0deg) scale(0.85);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(3px) rotate(90deg) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes frost-flake-drift-b {
+  0%, 100% {
+    transform: translateY(2px) rotate(20deg) scale(1.05);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-3px) rotate(-70deg) scale(0.8);
+    opacity: 0.35;
+  }
+}
+
+.name-color-frost {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.1em;
+}
+
+.name-color-frost::before,
+.name-color-frost::after {
+  content: "❄";
+  position: absolute;
+  font-size: 0.6em;
+  line-height: 1;
+  color: #e0f2fe;
+  -webkit-text-fill-color: #e0f2fe;
+  text-shadow: 0 0 6px rgba(125, 211, 252, 0.9);
+  pointer-events: none;
+  user-select: none;
+}
+
+.name-color-frost::before {
+  left: -0.55em;
+  top: -0.1em;
+  animation: frost-flake-drift-a 3.2s ease-in-out infinite;
+}
+
+.name-color-frost::after {
+  right: -0.55em;
+  bottom: 0.05em;
+  animation: frost-flake-drift-b 3.8s ease-in-out infinite;
+}
+
 /* Themes: Darker (AMOLED) & Light */
 html[data-theme="darker"] {
   --background: #000000;
