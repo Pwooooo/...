@@ -111,8 +111,14 @@ export default function ChristmasGiftModal() {
           />
         </div>
 
-        <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-sky-300 mb-1">
-          <Sparkles className="h-3 w-3" />
+        <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-sky-300 mb-1">
+          <img
+            src="/christmas-star.png"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="h-4 w-4 object-contain select-none"
+          />
           <span>Christmas 2026 Gift</span>
         </div>
 
