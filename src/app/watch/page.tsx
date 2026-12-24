@@ -1131,7 +1131,7 @@ function WatchContent() {
         </p>
         <Link
           href="/"
-          className="rounded-full bg-white text-black px-6 py-2.5 text-xs font-bold hover:bg-zinc-200 transition-colors shadow-lg"
+          className="btn-white px-6 py-2.5 text-xs font-semibold"
         >
           Explore Videos
         </Link>
@@ -1184,7 +1184,7 @@ function WatchContent() {
                   <button
                     type="button"
                     onClick={handleRestoreFromMiniPlayer}
-                    className="px-4 py-2 bg-white text-black font-semibold rounded-full text-xs hover:bg-zinc-200 transition-all flex items-center gap-1.5 cursor-pointer shadow"
+                    className="btn-white px-4 py-2 font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Maximize2 className="h-3.5 w-3.5" />
                     <span>Expand Video</span>

@@ -511,7 +511,7 @@ export default function StudioCommentsPage() {
                           type="button"
                           onClick={() => handleSubmitReply(videoId, comment.id)}
                           disabled={!replyText.trim()}
-                          className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 disabled:opacity-40 transition-all cursor-pointer shadow"
+                          className="btn-white flex items-center gap-1.5 px-4 py-1.5 font-semibold text-xs disabled:opacity-40 cursor-pointer"
                         >
                           <Send className="h-3 w-3" />
                           <span>Reply</span>

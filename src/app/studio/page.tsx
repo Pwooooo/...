@@ -170,7 +170,7 @@ export default function StudioDashboardPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/studio/upload"
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow-md active:scale-95 cursor-pointer"
+            className="btn-white flex items-center gap-2 px-4 py-2 font-semibold text-xs active:scale-95 cursor-pointer"
           >
             <Upload className="h-4 w-4" />
             <span>Upload video</span>
@@ -297,7 +297,7 @@ export default function StudioDashboardPage() {
                   </p>
                   <Link
                     href="/studio/upload"
-                    className="mt-4 px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow cursor-pointer"
+                    className="btn-white mt-4 px-4 py-2 font-semibold text-xs cursor-pointer"
                   >
                     Upload video
                   </Link>

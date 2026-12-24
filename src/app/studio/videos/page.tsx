@@ -432,7 +432,7 @@ function StudioVideosContent() {
         <div className="flex items-center gap-3">
           <Link
             href="/studio/upload"
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow-md active:scale-95 cursor-pointer"
+            className="btn-white flex items-center gap-2 px-4 py-2 font-semibold text-xs active:scale-95 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Upload video</span>
@@ -539,7 +539,7 @@ function StudioVideosContent() {
           <button
             type="button"
             onClick={handleBulkDelete}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black hover:bg-zinc-200 font-semibold transition-all cursor-pointer"
+            className="btn-white flex items-center gap-1.5 px-3 py-1.5 font-semibold cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Delete selected</span>
@@ -587,7 +587,7 @@ function StudioVideosContent() {
                     </p>
                     <Link
                       href="/studio/upload"
-                      className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow"
+                      className="btn-white inline-flex items-center gap-2 mt-4 px-4 py-2 font-semibold text-xs"
                     >
                       <Plus className="h-4 w-4" />
                       <span>Upload video</span>
@@ -986,7 +986,7 @@ function StudioVideosContent() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 px-5 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow cursor-pointer"
+                  className="btn-white flex items-center gap-1.5 px-5 py-2 font-semibold text-xs cursor-pointer"
                 >
                   <Check className="h-3.5 w-3.5" />
                   <span>Save changes</span>
@@ -1016,7 +1016,7 @@ function StudioVideosContent() {
               <button
                 type="button"
                 onClick={handleDeleteConfirm}
-                className="px-4 py-2 rounded-full bg-white text-black hover:bg-zinc-200 font-bold text-xs transition-colors cursor-pointer shadow"
+                className="btn-white px-4 py-2 font-semibold text-xs cursor-pointer"
               >
                 Delete permanently
               </button>

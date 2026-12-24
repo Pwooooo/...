@@ -1589,7 +1589,7 @@ export default function ChannelProfileView({
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-colors cursor-pointer shadow-md"
+                  className="btn-white w-full flex items-center justify-center gap-2 py-2.5 font-semibold text-xs cursor-pointer"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>Share Channel</span>

@@ -42,7 +42,7 @@ export default function ErrorBoundary({
         <div className="flex flex-col sm:flex-row gap-3 w-full">
           <button
             onClick={() => reset()}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors cursor-pointer"
+            className="btn-white flex-1 flex items-center justify-center gap-2 py-2.5 px-4 font-semibold text-xs cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
             <span>Try Again</span>

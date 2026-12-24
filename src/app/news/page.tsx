@@ -1164,7 +1164,7 @@ export default function GlobalNewsPage() {
                     </div>
                     <button
                       type="submit"
-                      className="w-full rounded-xl bg-white text-black py-2.5 text-xs font-bold hover:bg-zinc-200 transition-colors cursor-pointer shadow-lg"
+                      className="btn-white w-full py-2.5 text-xs font-semibold cursor-pointer"
                     >
                       Unlock Panel
                     </button>

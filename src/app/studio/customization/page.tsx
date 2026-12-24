@@ -174,7 +174,7 @@ export default function StudioCustomizationPage() {
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-5 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow cursor-pointer active:scale-95"
+            className="btn-white flex items-center gap-1.5 px-5 py-2 font-semibold text-xs cursor-pointer active:scale-95"
           >
             <Check className="h-4 w-4" />
             <span>Publish changes</span>
@@ -248,7 +248,7 @@ export default function StudioCustomizationPage() {
                   <button
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
-                    className="px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors cursor-pointer"
+                    className="btn-white px-4 py-2 font-semibold text-xs cursor-pointer"
                   >
                     Change photo
                   </button>
@@ -301,7 +301,7 @@ export default function StudioCustomizationPage() {
                 <button
                   type="button"
                   onClick={() => bannerInputRef.current?.click()}
-                  className="px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors cursor-pointer"
+                  className="btn-white px-4 py-2 font-semibold text-xs cursor-pointer"
                 >
                   {bannerPreview ? "Change banner" : "Upload banner"}
                 </button>

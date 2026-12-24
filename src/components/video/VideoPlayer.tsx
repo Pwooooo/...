@@ -518,7 +518,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
                 target="_blank"
                 rel="noopener noreferrer"
                 download
-                className="px-4 py-2 rounded-xl bg-white text-black text-xs font-bold hover:bg-zinc-200 transition-colors shadow-lg"
+                className="btn-white px-4 py-2 text-xs font-semibold"
               >
                 Download or Open Original Video
               </a>

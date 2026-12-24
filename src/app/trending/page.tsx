@@ -86,7 +86,7 @@ export default function TrendingPage() {
               </p>
               <Link
                 href="/studio/upload"
-                className="rounded-full bg-white text-black px-6 py-2.5 text-xs font-bold hover:bg-zinc-200 transition-colors shadow-lg"
+                className="btn-white px-6 py-2.5 text-xs font-semibold"
               >
                 Upload Video
               </Link>
