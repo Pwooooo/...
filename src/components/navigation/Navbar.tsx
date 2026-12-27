@@ -19,6 +19,9 @@ import {
   ThumbsUp,
   Shield,
   Snowflake,
+  Video as VideoIcon,
+  UploadCloud,
+  Radio,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import AvatarDecorationOverlay from "@/components/common/AvatarDecorationOverlay";
@@ -42,6 +45,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [localIsZero, setLocalIsZero] = useState(false);
@@ -52,6 +56,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const pathname = usePathname();
 
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const createMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -120,6 +125,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
       if (userMenuRef.current && !userMenuRef.current.contains(target)) {
         setIsUserMenuOpen(false);
       }
+      if (createMenuRef.current && !createMenuRef.current.contains(target)) {
+        setIsCreateMenuOpen(false);
+      }
       if (notificationsRef.current && !notificationsRef.current.contains(target)) {
         setIsNotificationsOpen(false);
       }
@@ -131,6 +139,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsUserMenuOpen(false);
+        setIsCreateMenuOpen(false);
         setIsNotificationsOpen(false);
         setIsMobileNavOpen(false);
       }
@@ -151,7 +160,6 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     { label: "Shorts", href: "/shorts" },
     { label: "Subscriptions", href: "/feed/subscriptions" },
     { label: "Trending", href: "/trending" },
-    { label: "Create", href: "/studio/upload" },
     { label: "Forum", href: "/news", hasExternal: true },
     ...(localIsZero ? [{ label: "Shop", href: "/shop" }] : []),
   ];
@@ -161,14 +169,27 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     return pathname === href || pathname.startsWith(href + "/");
   };
 
+  const handleCreateClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsNotificationsOpen(false);
+    setIsUserMenuOpen(false);
+    if (!user) {
+      openAuthModal();
+    } else {
+      setIsCreateMenuOpen((prev) => !prev);
+    }
+  };
+
   const handleNotificationsClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setIsCreateMenuOpen(false);
     setIsUserMenuOpen(false);
     setIsNotificationsOpen((prev) => !prev);
   };
 
   const handleUserClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setIsCreateMenuOpen(false);
     setIsNotificationsOpen(false);
     setIsUserMenuOpen((prev) => !prev);
   };
@@ -328,8 +349,46 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </div>
         </form>
 
-        {/* Right: Christmas Toggle, Notifications, Profile */}
+        {/* Right: Create, Christmas Toggle, Notifications, Profile */}
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          {/* Create Button with Menu */}
+          <div className="relative" ref={createMenuRef}>
+            <button
+              type="button"
+              onClick={handleCreateClick}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="flex items-center gap-1.5 rounded-[4px] bg-[#222222] hover:bg-[#303030] px-3 py-1.5 text-xs font-semibold text-[#f1f1f1] transition-colors cursor-pointer"
+            >
+              <VideoIcon className="h-4 w-4 text-[#f1f1f1]" />
+              <span className="hidden md:inline">Create</span>
+            </button>
+
+            {user && isCreateMenuOpen && (
+              <div
+                className="absolute right-0 top-full mt-1.5 w-44 rounded-[4px] bg-[#111111] p-1.5 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150 select-none text-white flex flex-col gap-0.5"
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Link
+                  href="/studio/upload"
+                  onClick={() => setIsCreateMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] text-xs font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
+                >
+                  <UploadCloud className="h-3.5 w-3.5 text-zinc-300" />
+                  <span>Upload video</span>
+                </Link>
+                <Link
+                  href="/studio/upload?mode=live"
+                  onClick={() => setIsCreateMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] text-xs font-semibold text-white hover:bg-[#1c1c1c] transition-colors"
+                >
+                  <Radio className="h-3.5 w-3.5 text-zinc-300" />
+                  <span>Go live</span>
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Christmas Mode Toggle */}
           <button
             type="button"
