@@ -162,7 +162,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   }, [searchQuery, searchFocused]);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,17.5rem)+1rem)] text-foreground font-taskbar">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between px-4 md:pl-[calc(var(--sidebar-width,15.25rem)+1rem)] text-foreground font-taskbar">
       {/* Smoothly fading top backdrop so there is no hard horizontal seam */}
       <div
         aria-hidden="true"
