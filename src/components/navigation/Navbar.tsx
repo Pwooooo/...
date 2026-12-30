@@ -36,6 +36,10 @@ const SUB_NAV_ITEMS = [
   { label: "Create", href: "/studio/upload", isCreate: true },
 ];
 
+// Persist last active tab rect across client-side route transitions so the
+// Chrome-style tab glides smoothly even when Navbar remounts on a new page.
+let lastTabIndicatorRect: { left: number; width: number } | null = null;
+
 export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -43,6 +47,18 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [indicatorStyle, setIndicatorStyle] = useState<{
+    left: number;
+    width: number;
+    animate: boolean;
+    visible: boolean;
+  }>(() =>
+    lastTabIndicatorRect
+      ? { left: lastTabIndicatorRect.left, width: lastTabIndicatorRect.width, animate: false, visible: true }
+      : { left: 0, width: 0, animate: false, visible: false }
+  );
   const { user, openAuthModal, logout } = useAuth();
   const { unreadCount } = useNotifications();
   const [christmasMode] = useChristmasMode();
@@ -54,6 +70,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const notificationsRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const tabRefs = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
     const handleGlobalKey = (e: KeyboardEvent) => {
@@ -113,9 +130,52 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   }, []);
 
   const isNavActive = (href: string) => {
+    if (optimisticHref) return optimisticHref === href;
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(href + "/");
   };
+
+  const activeTabIndex = SUB_NAV_ITEMS.findIndex((item) =>
+    item.isCreate ? isNavActive(item.href) || isCreateMenuOpen : isNavActive(item.href)
+  );
+
+  // Clear optimistic href once pathname catches up
+  useEffect(() => {
+    setOptimisticHref(null);
+  }, [pathname]);
+
+  // Measure active tab and smoothly glide the Chrome-style tab indicator to it
+  useEffect(() => {
+    const updateIndicator = (shouldAnimate: boolean) => {
+      if (activeTabIndex < 0) {
+        setIndicatorStyle((prev) => ({ ...prev, visible: false }));
+        return;
+      }
+      const el = tabRefs.current[activeTabIndex];
+      if (!el) return;
+      const nextLeft = el.offsetLeft;
+      const nextWidth = el.offsetWidth;
+      const prev = lastTabIndicatorRect;
+      lastTabIndicatorRect = { left: nextLeft, width: nextWidth };
+
+      if (shouldAnimate && prev && (prev.left !== nextLeft || prev.width !== nextWidth)) {
+        // Start from previous rect, then animate on next frame
+        setIndicatorStyle({ left: prev.left, width: prev.width, animate: false, visible: true });
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setIndicatorStyle({ left: nextLeft, width: nextWidth, animate: true, visible: true });
+          });
+        });
+      } else {
+        setIndicatorStyle({ left: nextLeft, width: nextWidth, animate: shouldAnimate, visible: true });
+      }
+    };
+
+    updateIndicator(true);
+    const onResize = () => updateIndicator(false);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeTabIndex]);
 
   const handleDrawerToggle = () => {
     setIsDrawerOpen((prev) => !prev);
@@ -561,59 +621,100 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </div>
         </div>
 
-        {/* Row 2: Horizontal Navigation Tab Strip (Chrome-style active tab with concave scoops) */}
+        {/* Row 2: Horizontal Navigation Tab Strip (Polished Chrome-style sliding tab) */}
         <nav
           aria-label="Primary navigation"
-          className="flex h-11 w-full items-end gap-1 px-4 md:px-6 overflow-x-auto md:overflow-visible scrollbar-none border-b border-white/[0.06]"
+          className="relative flex h-10 w-full items-end px-4 md:px-6 overflow-x-auto md:overflow-visible scrollbar-none bg-[#0a0a0a]/60"
         >
-          {SUB_NAV_ITEMS.map((item) => {
-            const active = item.isCreate
-              ? isNavActive(item.href) || isCreateMenuOpen
-              : isNavActive(item.href);
+          {/* Seamless bottom shelf matching the active Chrome tab */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--tab-active-bg,#1d1d1f)]"
+          />
 
-            const chromeScoops = active && (
-              <>
-                <svg
-                  aria-hidden="true"
-                  width="8"
-                  height="8"
-                  viewBox="0 0 8 8"
-                  className="pointer-events-none absolute -left-[8px] bottom-0 text-[var(--tab-active-bg,#1c1c1c)]"
-                >
-                  <path d="M8 0v8H0a8 8 0 0 0 8-8Z" fill="currentColor" />
-                </svg>
-                <svg
-                  aria-hidden="true"
-                  width="8"
-                  height="8"
-                  viewBox="0 0 8 8"
-                  className="pointer-events-none absolute -right-[8px] bottom-0 text-[var(--tab-active-bg,#1c1c1c)]"
-                >
-                  <path d="M0 0v8h8A8 8 0 0 1 0 0Z" fill="currentColor" />
-                </svg>
-              </>
-            );
+          {/* Smoothly sliding Chrome-style active tab backdrop with 10px concave scoops */}
+          {indicatorStyle.visible && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translateX(${indicatorStyle.left}px)`,
+                width: `${indicatorStyle.width}px`,
+                transition: indicatorStyle.animate
+                  ? "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease"
+                  : "none",
+              }}
+              className="pointer-events-none absolute left-0 bottom-[2px] h-[34px] rounded-t-[10px] bg-[var(--tab-active-bg,#1d1d1f)] will-change-transform"
+            >
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                className="absolute -left-[10px] bottom-0 text-[var(--tab-active-bg,#1d1d1f)]"
+              >
+                <path d="M10 0v10H0A10 10 0 0 0 10 0Z" fill="currentColor" />
+              </svg>
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                className="absolute -right-[10px] bottom-0 text-[var(--tab-active-bg,#1d1d1f)]"
+              >
+                <path d="M0 0v10h10A10 10 0 0 1 0 0Z" fill="currentColor" />
+              </svg>
+            </div>
+          )}
 
-            const tabClasses = active
-              ? "relative inline-flex items-center px-4 py-2 rounded-t-[10px] bg-[var(--tab-active-bg,#1c1c1c)] text-[13.5px] font-semibold text-white whitespace-nowrap select-none transition-colors -mb-px z-10"
-              : "relative inline-flex items-center px-3.5 py-1.5 mb-1 rounded-[7px] text-[13.5px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] whitespace-nowrap select-none transition-colors";
+          {SUB_NAV_ITEMS.map((item, idx) => {
+            const active = idx === activeTabIndex;
+            const showDivider =
+              idx > 0 &&
+              !active &&
+              idx - 1 !== activeTabIndex &&
+              hoveredIdx !== idx &&
+              hoveredIdx !== idx - 1;
+
+            const tabBase =
+              "relative z-10 inline-flex items-center justify-center h-[34px] mb-[2px] px-4 rounded-t-[10px] text-[13px] whitespace-nowrap select-none transition-colors duration-150";
+            const tabState = active
+              ? "text-white font-semibold"
+              : "text-zinc-400 hover:text-zinc-100 font-medium";
 
             if (item.isCreate) {
               return (
-                <div key={item.href} className="relative flex-shrink-0" ref={createMenuRef}>
+                <div
+                  key={item.href}
+                  ref={(el) => {
+                    createMenuRef.current = el;
+                    tabRefs.current[idx] = el;
+                  }}
+                  onMouseEnter={() => setHoveredIdx(idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  className="relative flex-shrink-0 flex items-end"
+                >
+                  {showDivider && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-3.5 w-px bg-white/[0.08] transition-opacity duration-150"
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={handleCreateClick}
                     onMouseDown={(e) => e.stopPropagation()}
-                    className={`${tabClasses} cursor-pointer`}
+                    className={`${tabBase} ${tabState} cursor-pointer group`}
                   >
-                    {chromeScoops}
-                    <span>{item.label}</span>
+                    {!active && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-1 inset-y-1 rounded-[7px] bg-white/0 group-hover:bg-white/[0.06] transition-colors duration-150"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
                   </button>
 
                   {user && isCreateMenuOpen && (
                     <div
-                      className="absolute left-0 top-full mt-2 w-44 rounded-[4px] bg-[#111111] p-1.5 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150 select-none text-white flex flex-col gap-0.5"
+                      className="absolute left-0 top-full mt-1.5 w-44 rounded-[4px] bg-[#111111] p-1.5 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150 select-none text-white flex flex-col gap-0.5"
                       onMouseDown={(e) => e.stopPropagation()}
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -643,10 +744,27 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`${tabClasses} flex-shrink-0`}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                onClick={() => setOptimisticHref(item.href)}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                className={`${tabBase} ${tabState} flex-shrink-0 group`}
               >
-                {chromeScoops}
-                <span>{item.label}</span>
+                {showDivider && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-3.5 w-px bg-white/[0.08] transition-opacity duration-150"
+                  />
+                )}
+                {!active && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-1 inset-y-1 rounded-[7px] bg-white/0 group-hover:bg-white/[0.06] transition-colors duration-150"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
