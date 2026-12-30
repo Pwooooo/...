@@ -71,12 +71,34 @@ function SidebarContent({
   const { unreadCount } = useNotifications();
   const [christmasMode, setChristmasMode] = useChristmasMode();
 
+  const [isCollapsed, setIsCollapsed] = useState(collapsed);
+
+  useEffect(() => {
+    setIsCollapsed(collapsed);
+  }, [collapsed]);
+
   useEffect(() => {
     if (drawer) return;
-    document.documentElement.style.setProperty("--sidebar-width", "0px");
-    document.documentElement.dataset.sidebarExpanded = "false";
+    const width = isCollapsed ? "4rem" : "15.25rem";
+    const expanded = isCollapsed ? "false" : "true";
+    document.documentElement.style.setProperty("--sidebar-width", width);
+    document.documentElement.dataset.sidebarExpanded = expanded;
     window.dispatchEvent(new Event("entropy_sidebar_layout"));
-  }, [drawer]);
+    return () => {
+      document.documentElement.style.setProperty("--sidebar-width", "0px");
+      document.documentElement.dataset.sidebarExpanded = "false";
+      window.dispatchEvent(new Event("entropy_sidebar_layout"));
+    };
+  }, [isCollapsed, drawer]);
+
+  const handleToggleCollapse = () => {
+    if (drawer) {
+      onClose?.();
+      return;
+    }
+    setIsCollapsed((prev) => !prev);
+    window.dispatchEvent(new Event("entropy_toggle_sidebar"));
+  };
 
   const isItemActive = (href: string) => {
     if (href === "/") {
@@ -379,13 +401,9 @@ function SidebarContent({
     </div>
   );
 
-  // Non-drawer mode: navigation now lives in the two-tier top bar + slide-over drawer
-  if (!drawer) {
-    return null;
-  }
-
-  // Drawer (Slide-over Navigation Menu)
-  if (!isOpen) return null;
+  // Drawer (Mobile / Overlay)
+  if (drawer) {
+    if (!isOpen) return null;
     return (
       <div className="fixed inset-0 z-50 flex">
         <div
@@ -441,6 +459,164 @@ function SidebarContent({
         </aside>
       </div>
     );
+  }
+
+  // Collapsed Sidebar (Compact Icon Rail)
+  if (isCollapsed) {
+    return (
+      <>
+        <div className="hidden md:block flex-shrink-0 w-16" aria-hidden="true" />
+        <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-16 flex-col items-center py-3 bg-[#0f0f0f] text-[#ebebeb] select-none scrollbar-none overflow-y-auto font-sidebar">
+          {christmasMode && (
+            <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-16 z-10 select-none" />
+          )}
+
+          <button
+            type="button"
+            onClick={handleToggleCollapse}
+            className="mb-2 flex h-10 w-10 items-center justify-center rounded-[4px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <img
+              src={christmasMode ? "/christmas-entropy.png" : "/entropy-icon.png"}
+              alt="Expand sidebar"
+              className={
+                christmasMode
+                  ? "h-10 w-10 scale-115 object-contain"
+                  : "h-7 w-7 object-contain"
+              }
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleCollapse}
+            className="text-zinc-500 hover:text-white p-2 rounded-[4px] hover:bg-white/[0.06] mb-3 transition-colors cursor-pointer"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeft className="h-4 w-4" strokeWidth={1.8} />
+          </button>
+
+          <div className="flex flex-col items-center gap-3 w-full px-2">
+            {navSections.map((section, sIndex) => {
+              if (section.items.length === 0) return null;
+              return (
+                <div key={sIndex} className="flex flex-col items-center gap-0.5 w-full">
+                  {section.items.map((item) => {
+                    const isActive = isItemActive(item.href);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                          "relative flex items-center justify-center w-10 h-9 rounded-[4px] transition-colors duration-150",
+                          isActive
+                            ? "bg-[#1c1c1c] text-white"
+                            : "text-zinc-500 hover:text-zinc-100 hover:bg-[#171717]"
+                        )}
+                        title={item.label}
+                      >
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2.5px] rounded-r-full bg-white"
+                          />
+                        )}
+                        <Icon
+                          className="h-[17px] w-[17px]"
+                          strokeWidth={isActive ? 2.15 : 1.75}
+                        />
+                        {item.badge !== undefined && item.badgeTone !== "tag" && (
+                          <span className="absolute top-1.5 right-2 h-1.5 w-1.5 rounded-full bg-white ring-2 ring-[#0f0f0f]" />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-auto pt-3">
+            <button
+              type="button"
+              onClick={() => setChristmasMode(!christmasMode)}
+              className={cn(
+                "flex items-center justify-center w-10 h-9 rounded-[4px] transition-colors cursor-pointer",
+                christmasMode
+                  ? "bg-sky-500/15 text-sky-300 hover:bg-sky-500/20"
+                  : "text-zinc-500 hover:text-zinc-100 hover:bg-[#171717]"
+              )}
+              title={christmasMode ? "Christmas Mode: ON" : "Christmas Mode: OFF"}
+              aria-label="Toggle Christmas Mode"
+            >
+              <Snowflake className="h-4 w-4" strokeWidth={1.8} />
+            </button>
+          </div>
+        </aside>
+      </>
+    );
+  }
+
+  // Full Expanded Sidebar (15.25rem / 244px)
+  return (
+    <>
+      <div className="hidden md:block flex-shrink-0 w-[15.25rem]" aria-hidden="true" />
+      <aside className="fixed left-0 top-0 bottom-0 z-50 hidden md:flex h-screen w-[15.25rem] flex-col overflow-y-auto px-3 py-3 bg-[#0f0f0f] text-[#ebebeb] select-none scrollbar-none font-sidebar">
+        {christmasMode && (
+          <SnowOverlay className="pointer-events-none fixed left-0 top-0 h-screen w-[15.25rem] z-10 select-none" />
+        )}
+
+        {/* Top Header: Brand Logo + Collapse Button */}
+        <div
+          className={cn(
+            "flex items-center justify-between pt-0.5 pb-4",
+            christmasMode ? "pl-0.5 pr-1.5" : "px-2"
+          )}
+        >
+          <Link
+            href="/"
+            className={cn(
+              "entropy-logo-link flex items-center group",
+              christmasMode ? "-ml-1 gap-0" : "gap-2.5"
+            )}
+          >
+            <img
+              src={christmasMode ? "/christmas-entropy.png" : "/entropy-icon.png"}
+              alt="Entropy"
+              className={cn(
+                "object-contain group-hover:scale-105 transition-transform",
+                christmasMode ? "h-13 w-13" : "h-7 w-7"
+              )}
+            />
+            <span
+              className={cn(
+                "font-bold text-[17px] tracking-tight text-white",
+                christmasMode && "-ml-1.5"
+              )}
+            >
+              Entropy
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleToggleCollapse}
+            className="text-zinc-500 hover:text-white p-1.5 rounded-[4px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+          >
+            <PanelLeft className="h-4 w-4" strokeWidth={1.8} />
+          </button>
+        </div>
+
+        {renderSections(false)}
+        {renderFooterDock(false)}
+      </aside>
+    </>
+  );
 }
 
 function SidebarWithParams(props: SidebarProps) {
