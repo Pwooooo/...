@@ -561,13 +561,42 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </div>
         </div>
 
-        {/* Row 2: Horizontal Navigation Tab Strip */}
+        {/* Row 2: Horizontal Navigation Tab Strip (Chrome-style active tab with concave scoops) */}
         <nav
           aria-label="Primary navigation"
-          className="flex h-11 w-full items-center gap-5 px-4 md:px-6 overflow-x-auto scrollbar-none"
+          className="flex h-11 w-full items-end gap-1 px-4 md:px-6 overflow-x-auto md:overflow-visible scrollbar-none border-b border-white/[0.06]"
         >
           {SUB_NAV_ITEMS.map((item) => {
-            const active = isNavActive(item.href);
+            const active = item.isCreate
+              ? isNavActive(item.href) || isCreateMenuOpen
+              : isNavActive(item.href);
+
+            const chromeScoops = active && (
+              <>
+                <svg
+                  aria-hidden="true"
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  className="pointer-events-none absolute -left-[8px] bottom-0 text-[var(--tab-active-bg,#1c1c1c)]"
+                >
+                  <path d="M8 0v8H0a8 8 0 0 0 8-8Z" fill="currentColor" />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  className="pointer-events-none absolute -right-[8px] bottom-0 text-[var(--tab-active-bg,#1c1c1c)]"
+                >
+                  <path d="M0 0v8h8A8 8 0 0 1 0 0Z" fill="currentColor" />
+                </svg>
+              </>
+            );
+
+            const tabClasses = active
+              ? "relative inline-flex items-center px-4 py-2 rounded-t-[10px] bg-[var(--tab-active-bg,#1c1c1c)] text-[13.5px] font-semibold text-white whitespace-nowrap select-none transition-colors -mb-px z-10"
+              : "relative inline-flex items-center px-3.5 py-1.5 mb-1 rounded-[7px] text-[13.5px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] whitespace-nowrap select-none transition-colors";
 
             if (item.isCreate) {
               return (
@@ -576,13 +605,10 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     type="button"
                     onClick={handleCreateClick}
                     onMouseDown={(e) => e.stopPropagation()}
-                    className={`text-[13.5px] whitespace-nowrap transition-colors cursor-pointer select-none ${
-                      active || isCreateMenuOpen
-                        ? "text-white font-semibold"
-                        : "text-zinc-400 hover:text-white font-medium"
-                    }`}
+                    className={`${tabClasses} cursor-pointer`}
                   >
-                    {item.label}
+                    {chromeScoops}
+                    <span>{item.label}</span>
                   </button>
 
                   {user && isCreateMenuOpen && (
@@ -617,13 +643,10 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-[13.5px] whitespace-nowrap flex-shrink-0 transition-colors select-none ${
-                  active
-                    ? "text-white font-semibold"
-                    : "text-zinc-400 hover:text-white font-medium"
-                }`}
+                className={`${tabClasses} flex-shrink-0`}
               >
-                {item.label}
+                {chromeScoops}
+                <span>{item.label}</span>
               </Link>
             );
           })}

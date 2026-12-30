@@ -238,6 +238,7 @@ html[data-theme="christmas2026"] {
   --card: #0e1c2e;
   --secondary: #0f1e31;
   --accent: #162a44;
+  --tab-active-bg: #12243b;
   --border: rgba(147, 197, 253, 0.12);
 }
 
