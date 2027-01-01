@@ -135,7 +135,7 @@ export default function HomePage() {
 
               {/* Dedicated Shorts Section (like YouTube) */}
               {shortsVideos.length > 0 && activeCategory === "All" && (
-                <div className="my-8 py-6 border-y border-white/[0.04]">
+                <div className="my-8 py-4">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <Flame className="h-5 w-5 text-white" />
